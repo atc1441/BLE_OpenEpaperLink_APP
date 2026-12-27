@@ -56,8 +56,19 @@ jobs:
       # Instrumented tests need a device, so only the JVM ones run here. They
       # include the layout audit, which draws every card at every panel geometry
       # this app knows and fails on ink outside the card or text on top of text.
+      #
+      # Tried more than once, because the first run on a cold cache pulls a few
+      # hundred megabytes and Maven Central answers 429 when it feels pressed.
+      # That is not a broken build and it should not be reported as one.
       - name: Unit tests
-        run: ./gradlew --no-daemon test
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon test; then exit 0; fi
+            echo "::warning::attempt $attempt failed, trying again"
+            sleep $((attempt * 30))
+          done
+          exit 1
 
       # The keystore is written to disk and handed to Gradle, which signs through
       # the signingConfig in app/build.gradle.kts - the same path a local release
