@@ -1,0 +1,236 @@
+package de.atc1441.oepllink.ui;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.DashPathEffect;
+import android.graphics.Paint;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.util.AttributeSet;
+import android.view.MotionEvent;
+import android.view.View;
+
+import androidx.annotation.Nullable;
+
+import java.util.List;
+
+import de.atc1441.oepllink.design.DesignSpec;
+
+/**
+ * The design, drawn as the panel will draw it, with the elements movable by finger.
+ * <p>
+ * Typing a percentage into a form is a poor way to place anything, and on a panel where the
+ * type is set to whatever its box allows it is worse than poor: the size follows the box, so
+ * moving a box is the design work. Here the box is the thing that is touched.
+ * <p>
+ * While a finger is down only the outline moves - a card is redrawn from the weather, the
+ * calendar and the clock, and doing that sixty times a second to follow a thumb would make the
+ * drag stutter on the panels that matter most, the large ones. The real redraw happens when the
+ * finger lifts, which is also the moment the result is worth looking at.
+ */
+public class DesignCanvasView extends View {
+
+    /** Told when an element is picked up, moved or let go. */
+    public interface Listener {
+        void onSelected(int index);
+
+        /** The element has new numbers; redraw it. */
+        void onChanged(int index);
+    }
+
+    private static final float HANDLE_DP = 22f;
+
+    @Nullable
+    private Bitmap card;
+    @Nullable
+    private DesignSpec design;
+    @Nullable
+    private Listener listener;
+    private int selected = -1;
+
+    private final RectF panel = new RectF();
+    private final Paint bitmapPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Paint outline = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint frame = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint handle = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    private int grabbed = -1;
+    private boolean resizing;
+    private float fromX;
+    private float fromY;
+    private float startX;
+    private float startY;
+    private float startW;
+    private float startH;
+
+    public DesignCanvasView(final Context context, @Nullable final AttributeSet attrs) {
+        super(context, attrs);
+        final float density = getResources().getDisplayMetrics().density;
+        outline.setStyle(Paint.Style.STROKE);
+        outline.setStrokeWidth(density);
+        outline.setColor(Color.argb(90, 0, 140, 255));
+        outline.setPathEffect(new DashPathEffect(new float[]{4 * density, 3 * density}, 0));
+        frame.setStyle(Paint.Style.STROKE);
+        frame.setStrokeWidth(2 * density);
+        frame.setColor(Color.argb(230, 0, 140, 255));
+        handle.setColor(Color.argb(230, 0, 140, 255));
+        setClickable(true);
+    }
+
+    public void show(final DesignSpec design, @Nullable final Bitmap card) {
+        this.design = design;
+        this.card = card;
+        requestLayout();
+        invalidate();
+    }
+
+    public void setListener(@Nullable final Listener listener) {
+        this.listener = listener;
+    }
+
+    public void select(final int index) {
+        selected = index;
+        invalidate();
+    }
+
+    public int selected() {
+        return selected;
+    }
+
+    @Override
+    protected void onMeasure(final int widthSpec, final int heightSpec) {
+        final int width = MeasureSpec.getSize(widthSpec);
+        int height = width / 2;
+        if (card != null && card.getWidth() > 0) {
+            height = Math.round(width * (float) card.getHeight() / card.getWidth());
+        }
+        setMeasuredDimension(width, height);
+    }
+
+    @Override
+    protected void onDraw(final Canvas canvas) {
+        super.onDraw(canvas);
+        if (card == null) {
+            return;
+        }
+        panel.set(0, 0, getWidth(), getHeight());
+        canvas.drawBitmap(card, new Rect(0, 0, card.getWidth(), card.getHeight()), panel,
+                bitmapPaint);
+        if (design == null) {
+            return;
+        }
+        final List<DesignSpec.Element> elements = design.elements;
+        for (int i = 0; i < elements.size(); i++) {
+            final RectF box = boxOf(elements.get(i));
+            if (i == selected) {
+                canvas.drawRect(box, frame);
+                final float size = HANDLE_DP * getResources().getDisplayMetrics().density / 2f;
+                canvas.drawCircle(box.right, box.bottom, size / 2f, handle);
+            } else {
+                canvas.drawRect(box, outline);
+            }
+        }
+    }
+
+    private RectF boxOf(final DesignSpec.Element element) {
+        return new RectF(getWidth() * element.x / 100f, getHeight() * element.y / 100f,
+                getWidth() * (element.x + element.w) / 100f,
+                getHeight() * (element.y + element.h) / 100f);
+    }
+
+    @Override
+    public boolean onTouchEvent(final MotionEvent event) {
+        if (design == null || design.elements.isEmpty() || getWidth() == 0) {
+            return super.onTouchEvent(event);
+        }
+        final float x = event.getX();
+        final float y = event.getY();
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN: {
+                final float reach = HANDLE_DP * getResources().getDisplayMetrics().density / 2f;
+                resizing = false;
+                if (selected >= 0 && selected < design.elements.size()) {
+                    final RectF box = boxOf(design.elements.get(selected));
+                    if (Math.hypot(x - box.right, y - box.bottom) <= reach) {
+                        // the corner of the one already picked, which is how it is resized
+                        grabbed = selected;
+                        resizing = true;
+                    }
+                }
+                if (!resizing) {
+                    grabbed = topmostAt(x, y);
+                    if (grabbed < 0) {
+                        return false;
+                    }
+                    selected = grabbed;
+                    if (listener != null) {
+                        listener.onSelected(grabbed);
+                    }
+                }
+                final DesignSpec.Element element = design.elements.get(grabbed);
+                fromX = x;
+                fromY = y;
+                startX = element.x;
+                startY = element.y;
+                startW = element.w;
+                startH = element.h;
+                getParent().requestDisallowInterceptTouchEvent(true);
+                invalidate();
+                return true;
+            }
+            case MotionEvent.ACTION_MOVE: {
+                if (grabbed < 0) {
+                    return false;
+                }
+                final DesignSpec.Element element = design.elements.get(grabbed);
+                final float dx = (x - fromX) * 100f / getWidth();
+                final float dy = (y - fromY) * 100f / getHeight();
+                if (resizing) {
+                    // never smaller than a sliver: a box of nothing cannot be grabbed again
+                    element.w = clamp(Math.round(startW + dx), 2f, 100f - element.x);
+                    element.h = clamp(Math.round(startH + dy), 2f, 100f - element.y);
+                } else {
+                    element.x = clamp(Math.round(startX + dx), 0f, 100f - element.w);
+                    element.y = clamp(Math.round(startY + dy), 0f, 100f - element.h);
+                }
+                invalidate();
+                return true;
+            }
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL: {
+                if (grabbed < 0) {
+                    return false;
+                }
+                final int moved = grabbed;
+                grabbed = -1;
+                resizing = false;
+                getParent().requestDisallowInterceptTouchEvent(false);
+                if (listener != null) {
+                    listener.onChanged(moved);
+                }
+                return true;
+            }
+            default:
+                return super.onTouchEvent(event);
+        }
+    }
+
+    /**
+     * Which element a finger landed on: the last one in the list, because that is the one on
+     * top. Picking the first would make a box behind a heading impossible to reach past it.
+     */
+    private int topmostAt(final float x, final float y) {
+        for (int i = design.elements.size() - 1; i >= 0; i--) {
+            if (boxOf(design.elements.get(i)).contains(x, y)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static float clamp(final float value, final float least, final float most) {
+        return Math.max(least, Math.min(most, value));
+    }
+}

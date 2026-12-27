@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The two languages the app is written in. Naming them lets Android offer a language of its
+     own for this app, so a phone set to English can still show the panels' app in German. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android"
+    android:defaultLocale="en">
+    <locale android:name="en" />
+    <locale android:name="de" />
+</locale-config>

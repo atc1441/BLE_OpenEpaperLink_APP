@@ -1,0 +1,113 @@
+package de.atc1441.oepllink.design;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import androidx.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import de.atc1441.oepllink.core.App;
+import de.atc1441.oepllink.core.CalendarEvent;
+import de.atc1441.oepllink.core.CalendarReader;
+import de.atc1441.oepllink.core.OeplDisplay;
+import de.atc1441.oepllink.core.log.Logger;
+import de.atc1441.oepllink.core.log.LoggerFactory;
+import de.atc1441.oepllink.oepl.OEPLPrefs;
+import de.atc1441.oepllink.oepl.OEPLStatusStore;
+import de.atc1441.oepllink.oepl.PhoneStateStore;
+import de.atc1441.oepllink.oepl.card.OeplCardFactory;
+import de.atc1441.oepllink.oepl.card.OeplReading;
+import de.atc1441.oepllink.oepl.card.OeplReadings;
+import de.atc1441.oepllink.oepl.card.OeplWeather;
+
+/**
+ * Everything a written design can draw on, gathered once for one card.
+ * <p>
+ * Gathered rather than looked up as it goes, because a design may mention the same appointment
+ * four times and the calendar is a database query. It is also what the brief for an outside
+ * author is built from: the same object answers "what is there" and "what does it say right
+ * now", so the list of variables and the example values beside them cannot drift apart.
+ */
+public final class DesignData {
+    private static final Logger LOG = LoggerFactory.getLogger(DesignData.class);
+
+    public final Context context;
+    public final OeplDisplay display;
+    public final SharedPreferences prefs;
+    @Nullable
+    public final OeplWeather weather;
+    public final List<CalendarEvent> events;
+    public final List<OeplReading> readings;
+    public final List<PhoneStateStore.Note> notifications;
+    public final int phoneBattery;
+    /** The panel this card is being drawn for, in pixels, after any turn it is given. */
+    public int panelWidth;
+    public int panelHeight;
+    public int panelColors = 3;
+
+    public DesignData(final Context context, final OeplDisplay display,
+                      final SharedPreferences prefs) {
+        this.context = context;
+        this.display = display;
+        this.prefs = prefs;
+        this.weather = OeplCardFactory.weather(prefs);
+        List<CalendarEvent> found = Collections.emptyList();
+        try {
+            found = new CalendarReader(context, prefs).upcoming();
+        } catch (final Exception e) {
+            LOG.warn("could not read the calendar for a design", e);
+        }
+        this.events = found;
+        List<OeplReading> values = Collections.emptyList();
+        try {
+            values = OeplReadings.collect(context, display, prefs, weather, found, 16);
+        } catch (final Exception e) {
+            LOG.warn("could not collect the readings for a design", e);
+        }
+        this.readings = values;
+        this.notifications = PhoneStateStore.notifications();
+        this.phoneBattery = PhoneStateStore.phoneBattery(context);
+        this.panelWidth = prefs.getInt(OEPLPrefs.PANEL_WIDTH, 296);
+        this.panelHeight = prefs.getInt(OEPLPrefs.PANEL_HEIGHT, 128);
+        this.panelColors = Math.max(2, prefs.getInt(OEPLPrefs.PANEL_COLORS, 3));
+    }
+
+    /** The display's own last readings, as the status store has them. */
+    public int batteryMillivolts() {
+        return prefs.getInt(OEPLPrefs.LAST_BATTERY_MV, -1);
+    }
+
+    public int panelTemperature() {
+        return prefs.getInt(OEPLPrefs.LAST_PANEL_TEMPERATURE, -100);
+    }
+
+    public long lastUpdate() {
+        return prefs.getLong(OEPLPrefs.LAST_UPDATE_MILLIS, 0L);
+    }
+
+    public long lastHeard() {
+        return prefs.getLong(OEPLStatusStore.LAST_ADVERT_MILLIS, 0L);
+    }
+
+    /** The text this display was given, which a design can put anywhere it likes. */
+    public String ownText() {
+        return OEPLPrefs.customText(prefs);
+    }
+
+    public static DesignData of(final Context context, final OeplDisplay display) {
+        return new DesignData(context, display,
+                App.getDeviceSpecificSharedPrefs(display.getAddress()));
+    }
+
+    /** A copy of the appointments, soonest first, so a caller may cut it without harm. */
+    public List<CalendarEvent> someEvents(final int most) {
+        final List<CalendarEvent> out = new ArrayList<>();
+        for (int i = 0; i < Math.min(most, events.size()); i++) {
+            out.add(events.get(i));
+        }
+        return out;
+    }
+}

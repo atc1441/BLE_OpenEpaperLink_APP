@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android has refused plain HTTP since Android 9, and it is right to: anything fetched from
+  the internet should be encrypted, and everything this app fetches from the internet is -
+  the forecast, the firmware, a news feed, a picture from a URL all go over https.
+
+  The two things it talks to that are not on the internet are a different matter. An
+  OpenEPaperLink access point and a Home Assistant instance sit on the same network as the
+  phone, they are named by whatever address the person types, and they have no certificate
+  anybody could validate. There is no list of hosts to allow here, because the host is their
+  box and they are the one who named it.
+
+  Without this the access point was unreachable and so was Home Assistant, and the only
+  reason it did not show up sooner is that a test server on 127.0.0.1 is exempt from the rule.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

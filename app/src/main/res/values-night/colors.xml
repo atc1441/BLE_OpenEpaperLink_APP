@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same four states on a dark ground. The daylight colours are too dark to read against
+     it, so each is the lighter variant the palette already carries for the night theme. -->
+<resources>
+    <color name="mark_working">@color/brand_primary_dark</color>
+    <color name="mark_fine">@color/state_ok_dark</color>
+    <color name="mark_watch">@color/state_warn_dark</color>
+    <color name="mark_failing">@color/spot_red_dark</color>
+</resources>

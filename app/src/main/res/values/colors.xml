@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ink and paper: the app is about panels that have exactly these colours, so the interface
+     borrows them. Slate for the ink, warm paper for the ground, and the spot colour the panels
+     themselves can print - red, with yellow as the variant some of them carry instead. -->
+<resources>
+    <color name="ink">#FF1C2634</color>
+    <color name="ink_soft">#FF2C3D52</color>
+    <color name="ink_muted">#FF5A6B80</color>
+    <color name="paper">#FFF7F4EC</color>
+    <color name="paper_dim">#FFEAE5DA</color>
+    <color name="spot_red">#FFCB3A33</color>
+    <color name="spot_red_dark">#FFFF9A91</color>
+    <color name="spot_yellow">#FFD8A217</color>
+
+    <color name="brand_primary">#FF3A5775</color>
+    <color name="brand_primary_container">#FFD5E3F5</color>
+    <color name="brand_on_primary_container">#FF14263A</color>
+    <color name="brand_primary_dark">#FFA8C8EC</color>
+    <color name="brand_primary_container_dark">#FF21384F</color>
+    <color name="brand_on_primary_container_dark">#FFD5E3F5</color>
+
+    <color name="state_ok">#FF2E7D52</color>
+    <color name="state_ok_dark">#FF8FD9AD</color>
+    <color name="state_warn">#FFB26A00</color>
+    <color name="state_warn_dark">#FFFFC46B</color>
+
+    <!-- The mark in front of a panel's name. Four states and no more: it is read at arm's
+         length, and a reader who has to work out which of six greens this one is has already
+         stopped glancing. -->
+    <color name="mark_working">@color/brand_primary</color>
+    <color name="mark_fine">@color/state_ok</color>
+    <color name="mark_watch">@color/state_warn</color>
+    <color name="mark_failing">@color/spot_red</color>
+</resources>

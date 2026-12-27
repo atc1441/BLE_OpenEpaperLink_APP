@@ -1,0 +1,106 @@
+package de.atc1441.oepllink.design;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+import java.util.List;
+
+/** The design file: what is written has to be what is read back. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, manifest = Config.NONE)
+public class DesignSpecTest {
+
+    private static DesignSpec sample() {
+        final DesignSpec design = new DesignSpec();
+        design.name = "Kitchen";
+        design.id = "kitchen";
+        final DesignSpec.Element bar = new DesignSpec.Element();
+        bar.type = DesignSpec.Element.Type.BOX;
+        bar.x = 0; bar.y = 0; bar.w = 100; bar.h = 22;
+        design.elements.add(bar);
+        final DesignSpec.Element text = new DesignSpec.Element();
+        text.type = DesignSpec.Element.Type.TEXT;
+        text.text = "{{weather.temp}}";
+        text.x = 3; text.y = 26; text.w = 62; text.h = 56;
+        text.bold = true;
+        text.align = "center";
+        text.color = "accent";
+        design.elements.add(text);
+        return design;
+    }
+
+    @Test
+    public void writesSomethingAtAll() {
+        final String json = sample().toPrettyJson();
+        assertFalse("the file must not come out empty", json.isEmpty());
+        assertTrue(json.contains("\"name\": \"Kitchen\""));
+        assertTrue(json.contains("weather.temp"));
+    }
+
+    @Test
+    public void surviveTheRoundTrip() throws Exception {
+        final DesignSpec read = DesignSpec.fromJson(sample().toPrettyJson());
+        assertEquals("Kitchen", read.name);
+        assertEquals(2, read.elements.size());
+        assertEquals(DesignSpec.Element.Type.BOX, read.elements.get(0).type);
+        final DesignSpec.Element text = read.elements.get(1);
+        assertEquals("{{weather.temp}}", text.text);
+        assertEquals(62f, text.w, 0.01f);
+        assertTrue(text.bold);
+        assertEquals("center", text.align);
+        assertEquals("accent", text.color);
+    }
+
+    @Test
+    public void readsOneOutOfWhateverItArrivedIn() {
+        final List<DesignSpec> taken = DesignStore.fromText(
+                "Here you go!\n```json\n" + sample().toPrettyJson() + "\n```\nHope that helps.");
+        assertEquals(1, taken.size());
+        assertEquals("Kitchen", taken.get(0).name);
+    }
+
+    @Test
+    public void anUnknownKindDoesNotTakeTheFileDown() throws Exception {
+        final DesignSpec read = DesignSpec.fromJson(
+                "{\"name\":\"X\",\"elements\":[{\"type\":\"something_later\"},"
+                        + "{\"type\":\"text\",\"text\":\"hello\"}]}");
+        assertEquals(2, read.elements.size());
+        assertEquals("hello", read.elements.get(1).text);
+    }
+
+    @Test
+    public void aGermanNameSurvivesIntoTheFileName() {
+        assertTrue(DesignSpec.slug("K\u00fcche").startsWith("kueche_"));
+        assertTrue(DesignSpec.slug("B\u00fcro").startsWith("buero_"));
+        assertTrue(DesignSpec.slug("Gr\u00f6\u00dfe").startsWith("groesse_"));
+        assertTrue(DesignSpec.slug("\u00c4nderung").startsWith("aenderung_"));
+        // and the rest of Latin Europe keeps its letters, loses its marks
+        assertTrue(DesignSpec.slug("Caf\u00e9").startsWith("cafe_"));
+    }
+
+    @Test
+    public void twoDesignsOfTheSameNameAreTwoDesigns() {
+        final java.util.Set<String> seen = new java.util.HashSet<>();
+        for (int i = 0; i < 200; i++) {
+            seen.add(DesignSpec.slug("Kueche"));
+        }
+        // the suffix used to be the clock modulo a hundred thousand, which comes round every
+        // hundred seconds - two of the same name made either side of that were one design
+        assertTrue("the names must not collide in a tight loop", seen.size() > 150);
+    }
+
+    @Test
+    public void anImportedDesignKeepsItsIdentity() throws Exception {
+        final DesignSpec first = sample();
+        first.id = "kueche_abc12x";
+        final DesignSpec read = DesignSpec.fromJson(first.toPrettyJson());
+        assertEquals("exporting and importing again must update, not duplicate",
+                "kueche_abc12x", read.id);
+    }
+}

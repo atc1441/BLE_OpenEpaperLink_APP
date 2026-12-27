@@ -1,0 +1,274 @@
+package de.atc1441.oepllink.design;
+
+import androidx.annotation.Nullable;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * A design somebody wrote rather than one that was programmed: a name and a list of things to
+ * draw, each placed as a percentage of whatever panel it lands on.
+ * <p>
+ * Percentages rather than pixels, and that is the whole reason the format looks the way it does.
+ * These displays run from 152x152 to 960x768 with two, three or four colours; a design pinned to
+ * pixels is a design for one shelf. A box given as "from 4% to 64% across" lands correctly on
+ * every panel, and the text inside it is set to the size the box allows rather than to a size
+ * somebody typed.
+ * <p>
+ * The format is deliberately small. Every field has a sane default, unknown fields are ignored
+ * rather than refused, and an element of a kind this version does not know is skipped instead of
+ * taking the card down with it - a design written against a later version still draws what it
+ * can. See {@code DesignBrief} for the whole of it written out for somebody - or something -
+ * composing one from the outside.
+ */
+public final class DesignSpec {
+    /** What the file says it is. Read, not trusted: an unknown version is still attempted. */
+    public static final String FORMAT = "oepl-design/1";
+
+    public String id = "";
+    public String name = "";
+    public String author = "";
+    public String note = "";
+    /** Drawn over the whole panel, title bar and all; false leaves the app's frame around it. */
+    public boolean fullBleed = true;
+    public final List<Element> elements = new ArrayList<>();
+
+    /** One thing to draw. What a field means depends on {@link Element#type}. */
+    public static final class Element {
+        public String type = Type.TEXT;
+        /** The box, in percent of the panel: 0,0 is the top left corner, 100,100 the bottom right. */
+        public float x;
+        public float y;
+        public float w = 100f;
+        public float h = 100f;
+
+        /** For text: what to write, with {{variables}} in it. For a QR: what to encode. */
+        public String text = "";
+        /** How large the text may be, in percent of the box's height; 0 means fill the box. */
+        public float size;
+        public boolean bold;
+        /** left, center, right. */
+        public String align = "left";
+        /** top, middle, bottom. */
+        public String valign = "top";
+        /** ink, accent or paper - the panel's own colours, whatever they happen to be. */
+        public String color = "ink";
+        /** For a box or a line: filled, or an outline of this thickness in percent of the panel. */
+        public boolean fill = true;
+        public float stroke = 0.5f;
+        /** For an icon: which one; see DesignBrief for the list. */
+        public String icon = "";
+        /** For a list: which source, and how many rows of it. */
+        public String source = "";
+        public int rows = 3;
+        /** For a picture: how it is fitted into its box. */
+        public String fit = "contain";
+
+        /** The kinds this version draws. */
+        public static final class Type {
+            public static final String TEXT = "text";
+            public static final String BOX = "box";
+            public static final String LINE = "line";
+            public static final String ICON = "icon";
+            public static final String WEATHER_ICON = "weather_icon";
+            public static final String IMAGE = "image";
+            public static final String QR = "qr";
+            public static final String LIST = "list";
+            public static final String BARS = "bars";
+
+            private Type() {
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ reading and writing
+
+    public static DesignSpec fromJson(final String raw) throws JSONException {
+        return fromJson(new JSONObject(raw));
+    }
+
+    public static DesignSpec fromJson(final JSONObject json) {
+        final DesignSpec design = new DesignSpec();
+        design.id = json.optString("id", "");
+        design.name = json.optString("name", "");
+        design.author = json.optString("author", "");
+        design.note = json.optString("note", "");
+        design.fullBleed = json.optBoolean("fullBleed", true);
+        final JSONArray elements = json.optJSONArray("elements");
+        for (int i = 0; elements != null && i < elements.length(); i++) {
+            final JSONObject e = elements.optJSONObject(i);
+            if (e == null) {
+                continue;
+            }
+            final Element element = new Element();
+            element.type = e.optString("type", Element.Type.TEXT);
+            element.x = (float) e.optDouble("x", 0);
+            element.y = (float) e.optDouble("y", 0);
+            element.w = (float) e.optDouble("w", 100);
+            element.h = (float) e.optDouble("h", 100);
+            element.text = e.optString("text", "");
+            element.size = (float) e.optDouble("size", 0);
+            element.bold = e.optBoolean("bold", false);
+            element.align = e.optString("align", "left");
+            element.valign = e.optString("valign", "top");
+            element.color = e.optString("color", "ink");
+            element.fill = e.optBoolean("fill", true);
+            element.stroke = (float) e.optDouble("stroke", 0.5);
+            element.icon = e.optString("icon", "");
+            element.source = e.optString("source", "");
+            element.rows = e.optInt("rows", 3);
+            element.fit = e.optString("fit", "contain");
+            design.elements.add(element);
+        }
+        if (design.id.isEmpty()) {
+            design.id = slug(design.name);
+        }
+        return design;
+    }
+
+    public JSONObject toJson() throws JSONException {
+        final JSONObject json = new JSONObject();
+        json.put("format", FORMAT);
+        json.put("id", id);
+        json.put("name", name);
+        if (!author.isEmpty()) {
+            json.put("author", author);
+        }
+        if (!note.isEmpty()) {
+            json.put("note", note);
+        }
+        json.put("fullBleed", fullBleed);
+        final JSONArray array = new JSONArray();
+        for (final Element e : elements) {
+            final JSONObject o = new JSONObject();
+            o.put("type", e.type);
+            o.put("x", round(e.x));
+            o.put("y", round(e.y));
+            o.put("w", round(e.w));
+            o.put("h", round(e.h));
+            if (!e.text.isEmpty()) {
+                o.put("text", e.text);
+            }
+            if (e.size > 0f) {
+                o.put("size", round(e.size));
+            }
+            if (e.bold) {
+                o.put("bold", true);
+            }
+            if (!"left".equals(e.align)) {
+                o.put("align", e.align);
+            }
+            if (!"top".equals(e.valign)) {
+                o.put("valign", e.valign);
+            }
+            if (!"ink".equals(e.color)) {
+                o.put("color", e.color);
+            }
+            if (Element.Type.BOX.equals(e.type) || Element.Type.LINE.equals(e.type)) {
+                o.put("fill", e.fill);
+                o.put("stroke", round(e.stroke));
+            }
+            if (!e.icon.isEmpty()) {
+                o.put("icon", e.icon);
+            }
+            if (!e.source.isEmpty()) {
+                o.put("source", e.source);
+                o.put("rows", e.rows);
+            }
+            if (Element.Type.IMAGE.equals(e.type)) {
+                o.put("fit", e.fit);
+            }
+            array.put(o);
+        }
+        json.put("elements", array);
+        return json;
+    }
+
+    public String toPrettyJson() {
+        try {
+            return toJson().toString(2);
+        } catch (final JSONException e) {
+            return "{}";
+        }
+    }
+
+    public DesignSpec copy() {
+        try {
+            return fromJson(toJson());
+        } catch (final JSONException e) {
+            return new DesignSpec();
+        }
+    }
+
+    private static double round(final float value) {
+        return Math.round(value * 100f) / 100.0;
+    }
+
+    /** A file-safe, stable name for a design, made from what it is called. */
+    public static String slug(@Nullable final String name) {
+        final StringBuilder out = new StringBuilder();
+        final String source = transliterate(name == null ? "" : name)
+                .toLowerCase(Locale.ROOT);
+        for (int i = 0; i < source.length() && out.length() < 24; i++) {
+            final char c = source.charAt(i);
+            if (c >= 'a' && c <= 'z' || c >= '0' && c <= '9') {
+                out.append(c);
+            } else if (out.length() > 0 && out.charAt(out.length() - 1) != '_') {
+                out.append('_');
+            }
+        }
+        while (out.length() > 0 && out.charAt(out.length() - 1) == '_') {
+            out.deleteCharAt(out.length() - 1);
+        }
+        if (out.length() == 0) {
+            out.append("design");
+        }
+        // Long enough that two designs made in the same minute cannot land on the same name.
+        // It used to be the clock modulo a hundred thousand, which comes round every hundred
+        // seconds - two designs called the same thing, made a hundred seconds apart, were one
+        // design and the second quietly replaced the first.
+        final String stamp = Long.toString(System.currentTimeMillis(), 36);
+        return out + "_" + stamp.substring(Math.max(0, stamp.length() - 5))
+                + Long.toString(Math.round(Math.random() * 1295), 36);
+    }
+
+    /**
+     * German, and the rest of Latin Europe, written the way a file name can hold it.
+     * <p>
+     * Without this a design called "Küche" became "k_che" and one called "Büro" "b_ro": the
+     * app is in German, people name things in German, and the name is what they see again
+     * when they export the file and look for it.
+     */
+    private static String transliterate(final String name) {
+        final StringBuilder out = new StringBuilder(name.length() + 4);
+        for (int i = 0; i < name.length(); i++) {
+            final char c = name.charAt(i);
+            switch (c) {
+                case '\u00e4': out.append("ae"); break;
+                case '\u00c4': out.append("Ae"); break;
+                case '\u00f6': out.append("oe"); break;
+                case '\u00d6': out.append("Oe"); break;
+                case '\u00fc': out.append("ue"); break;
+                case '\u00dc': out.append("Ue"); break;
+                case '\u00df': out.append("ss"); break;
+                default:
+                    // everything else that carries a mark: keep the letter, drop the mark
+                    final String one = java.text.Normalizer.normalize(String.valueOf(c),
+                            java.text.Normalizer.Form.NFD);
+                    for (int j = 0; j < one.length(); j++) {
+                        if (Character.getType(one.charAt(j))
+                                != Character.NON_SPACING_MARK) {
+                            out.append(one.charAt(j));
+                        }
+                    }
+                    break;
+            }
+        }
+        return out.toString();
+    }
+}

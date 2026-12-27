@@ -1,0 +1,334 @@
+package de.atc1441.oepllink.ui;
+
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Nullable;
+import androidx.appcompat.widget.PopupMenu;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.util.List;
+
+import de.atc1441.oepllink.R;
+import de.atc1441.oepllink.core.App;
+import de.atc1441.oepllink.core.Notify;
+import de.atc1441.oepllink.core.OeplDisplay;
+import de.atc1441.oepllink.design.DesignBrief;
+import de.atc1441.oepllink.design.DesignCard;
+import de.atc1441.oepllink.design.DesignData;
+import de.atc1441.oepllink.design.DesignSpec;
+import de.atc1441.oepllink.design.DesignStore;
+import de.atc1441.oepllink.oepl.OEPLCardPreview;
+import de.atc1441.oepllink.oepl.OEPLPrefs;
+
+/**
+ * The designs on this phone.
+ * <p>
+ * A design is a file, and this screen treats it as one: it can be written here, taken away,
+ * handed to something that composes it, and brought back. Each is previewed against the display
+ * this screen was opened from, because a design is only ever right or wrong for a particular
+ * panel - and that is also the panel the brief is written for.
+ */
+public class DesignsActivity extends BaseActivity {
+
+    private LinearLayout list;
+    private View empty;
+
+    private final ActivityResultLauncher<String[]> open = registerForActivityResult(
+            new ActivityResultContracts.OpenDocument(), this::imported);
+
+    @Override
+    protected void onCreate(@Nullable final Bundle state) {
+        super.onCreate(state);
+        setContentView(R.layout.activity_designs);
+        setScreenTitle(R.string.nav_designs);
+
+        list = findViewById(R.id.designs_list);
+        empty = findViewById(R.id.designs_empty);
+
+        findViewById(R.id.designs_new).setOnClickListener(v -> edit(starter()));
+        findViewById(R.id.designs_import).setOnClickListener(v -> {
+            try {
+                open.launch(new String[]{"*/*"});
+            } catch (final Exception e) {
+                Notify.toast(getString(R.string.oepl_image_no_picker), 3000, Notify.ERROR);
+            }
+        });
+        findViewById(R.id.designs_paste).setOnClickListener(v -> paste());
+        findViewById(R.id.designs_brief).setOnClickListener(v -> shareBrief(null));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        fill();
+    }
+
+    // ------------------------------------------------------------------ the list
+
+    private void fill() {
+        list.removeAllViews();
+        final List<DesignSpec> designs = DesignStore.all(this);
+        empty.setVisibility(designs.isEmpty() ? View.VISIBLE : View.GONE);
+        final LayoutInflater inflater = LayoutInflater.from(this);
+        for (final DesignSpec design : designs) {
+            final View row = inflater.inflate(R.layout.item_design, list, false);
+            ((TextView) row.findViewById(R.id.design_name)).setText(
+                    design.name.isEmpty() ? getString(R.string.editor_unnamed) : design.name);
+            ((TextView) row.findViewById(R.id.design_detail)).setText(
+                    detailOf(design));
+            final ImageView preview = row.findViewById(R.id.design_preview);
+            final Bitmap card = render(design);
+            if (card != null) {
+                preview.setImageBitmap(card);
+            }
+            row.setOnClickListener(v -> edit(design));
+            row.findViewById(R.id.design_more).setOnClickListener(
+                    v -> more(v, design));
+            list.addView(row);
+        }
+    }
+
+    /** How many elements it has, and which displays are showing it. */
+    private String detailOf(final DesignSpec design) {
+        final StringBuilder out = new StringBuilder(
+                getString(R.string.designs_elements, design.elements.size()));
+        for (final OeplDisplay display : de.atc1441.oepllink.core.Displays.all()) {
+            final String content = OEPLPrefs.contentType(
+                    App.getDeviceSpecificSharedPrefs(display.getAddress()));
+            if (DesignStore.contentIdOf(design).equals(content)) {
+                out.append(" · ").append(getString(R.string.designs_in_use,
+                        display.getAliasOrName()));
+            }
+        }
+        return out.toString();
+    }
+
+    /** The design drawn against this screen's display, through the quantiser the panel has. */
+    @Nullable
+    private Bitmap render(final DesignSpec design) {
+        final OeplDisplay display = displayOrFirst();
+        if (display == null) {
+            return null;
+        }
+        try {
+            final android.content.SharedPreferences prefs =
+                    App.getDeviceSpecificSharedPrefs(display.getAddress());
+            final int[] panel = OEPLCardPreview.panelSize(prefs);
+            return OEPLCardPreview.render(this, display, prefs,
+                    new DesignCard(design, new DesignData(this, display, prefs)),
+                    panel[0], panel[1], panel[2], null);
+        } catch (final Exception e) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private OeplDisplay displayOrFirst() {
+        final OeplDisplay own = display();
+        if (own != null) {
+            return own;
+        }
+        final List<OeplDisplay> all = de.atc1441.oepllink.core.Displays.all();
+        return all.isEmpty() ? null : all.get(0);
+    }
+
+    private void more(final View anchor, final DesignSpec design) {
+        final PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(R.string.designs_use).setOnMenuItemClickListener(item -> {
+            use(design);
+            return true;
+        });
+        menu.getMenu().add(R.string.designs_duplicate).setOnMenuItemClickListener(item -> {
+            final DesignSpec copy = design.copy();
+            copy.name = design.name + " ·";
+            copy.id = DesignSpec.slug(copy.name);
+            DesignStore.save(this, copy);
+            fill();
+            return true;
+        });
+        menu.getMenu().add(R.string.designs_export).setOnMenuItemClickListener(item -> {
+            share(design);
+            return true;
+        });
+        menu.getMenu().add(R.string.designs_brief).setOnMenuItemClickListener(item -> {
+            shareBrief(design);
+            return true;
+        });
+        menu.getMenu().add(R.string.designs_delete).setOnMenuItemClickListener(item -> {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(getString(R.string.designs_delete_ask, design.name))
+                    .setMessage(R.string.designs_delete_body)
+                    .setPositiveButton(R.string.designs_delete, (d, w) -> {
+                        DesignStore.delete(this, design.id);
+                        Notify.toast(getString(R.string.designs_deleted, design.name),
+                                2500, Notify.INFO);
+                        fill();
+                    })
+                    .setNegativeButton(R.string.action_cancel, null)
+                    .show();
+            return true;
+        });
+        menu.show();
+    }
+
+    // ------------------------------------------------------------------ what can be done
+
+    private void edit(final DesignSpec design) {
+        DesignStore.save(this, design);
+        final Intent intent = new Intent(this, DesignEditorActivity.class)
+                .putExtra(DesignEditorActivity.EXTRA_DESIGN, design.id);
+        final OeplDisplay display = displayOrFirst();
+        if (display != null) {
+            intent.putExtra(EXTRA_ADDRESS, display.getAddress());
+        }
+        startActivity(intent);
+    }
+
+    private void use(final DesignSpec design) {
+        final OeplDisplay display = displayOrFirst();
+        if (display == null) {
+            return;
+        }
+        App.getDeviceSpecificSharedPrefs(display.getAddress()).edit()
+                .putString(OEPLPrefs.PREF_CONTENT, DesignStore.contentIdOf(design))
+                .apply();
+        de.atc1441.oepllink.ble.TagSession.settingChanged(getApplicationContext(), display,
+                OEPLPrefs.PREF_CONTENT);
+        Notify.toast(getString(R.string.designs_used, design.name), 2500, Notify.INFO);
+        fill();
+    }
+
+    private void share(final DesignSpec design) {
+        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
+                .setType("application/json")
+                .putExtra(Intent.EXTRA_SUBJECT, design.name + ".oepldesign.json")
+                .putExtra(Intent.EXTRA_TEXT, design.toPrettyJson()),
+                getString(R.string.designs_export)));
+    }
+
+    /**
+     * Hands over everything needed to write a design for this panel. Shared as text rather than
+     * as a file, because where it is going is a chat window.
+     */
+    private void shareBrief(@Nullable final DesignSpec design) {
+        final OeplDisplay display = displayOrFirst();
+        if (display == null) {
+            return;
+        }
+        final DesignData data = DesignData.of(this, display);
+        final int[] panel = OEPLCardPreview.panelSize(
+                App.getDeviceSpecificSharedPrefs(display.getAddress()));
+        data.panelWidth = panel[0];
+        data.panelHeight = panel[1];
+        data.panelColors = panel[2];
+        final String brief = DesignBrief.compose(this, data, design);
+        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT,
+                        getString(R.string.brief_shared, display.getAliasOrName()))
+                .putExtra(Intent.EXTRA_TEXT, brief),
+                getString(R.string.designs_brief)));
+    }
+
+    private void imported(@Nullable final Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        final List<DesignSpec> taken = DesignStore.importFrom(this, uri);
+        Notify.toast(taken.isEmpty() ? getString(R.string.designs_not_a_design)
+                : getString(R.string.designs_imported, taken.size()), 3000,
+                taken.isEmpty() ? Notify.WARN : Notify.INFO);
+        fill();
+    }
+
+    /** Takes a design out of the clipboard, which is how one arrives from a chat window. */
+    private void paste() {
+        final ClipboardManager clipboard =
+                (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        final ClipData clip = clipboard == null ? null : clipboard.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) {
+            Notify.toast(getString(R.string.designs_nothing_pasted), 2500, Notify.WARN);
+            return;
+        }
+        final CharSequence text = clip.getItemAt(0).coerceToText(this);
+        final List<DesignSpec> taken = DesignStore.fromText(
+                text == null ? null : text.toString());
+        for (final DesignSpec design : taken) {
+            DesignStore.save(this, design);
+        }
+        Notify.toast(taken.isEmpty() ? getString(R.string.designs_not_a_design)
+                : getString(R.string.designs_imported, taken.size()), 3000,
+                taken.isEmpty() ? Notify.WARN : Notify.INFO);
+        fill();
+    }
+
+    /**
+     * What a new design starts as: a heading bar and the one figure most of these panels are
+     * hung for. An empty canvas is a worse starting point than something that already works.
+     */
+    private DesignSpec starter() {
+        final DesignSpec design = new DesignSpec();
+        design.name = getString(R.string.designs_new);
+        design.id = DesignSpec.slug(design.name);
+
+        final DesignSpec.Element bar = new DesignSpec.Element();
+        bar.type = DesignSpec.Element.Type.BOX;
+        bar.x = 0; bar.y = 0; bar.w = 100; bar.h = 22;
+        bar.color = "ink";
+        design.elements.add(bar);
+
+        final DesignSpec.Element place = new DesignSpec.Element();
+        place.type = DesignSpec.Element.Type.TEXT;
+        place.text = "{{weather.place}}";
+        place.x = 3; place.y = 2; place.w = 60; place.h = 18;
+        place.color = "paper";
+        place.valign = "middle";
+        place.bold = true;
+        design.elements.add(place);
+
+        final DesignSpec.Element clock = new DesignSpec.Element();
+        clock.type = DesignSpec.Element.Type.TEXT;
+        clock.text = "{{now.time}}";
+        clock.x = 60; clock.y = 2; clock.w = 37; clock.h = 18;
+        clock.color = "paper";
+        clock.align = "right";
+        clock.valign = "middle";
+        design.elements.add(clock);
+
+        final DesignSpec.Element temperature = new DesignSpec.Element();
+        temperature.type = DesignSpec.Element.Type.TEXT;
+        temperature.text = "{{weather.temp}}";
+        temperature.x = 3; temperature.y = 26; temperature.w = 62; temperature.h = 56;
+        temperature.valign = "middle";
+        temperature.bold = true;
+        design.elements.add(temperature);
+
+        final DesignSpec.Element icon = new DesignSpec.Element();
+        icon.type = DesignSpec.Element.Type.WEATHER_ICON;
+        icon.x = 66; icon.y = 26; icon.w = 32; icon.h = 50;
+        design.elements.add(icon);
+
+        final DesignSpec.Element range = new DesignSpec.Element();
+        range.type = DesignSpec.Element.Type.TEXT;
+        range.text = "{{weather.min}} / {{weather.max}}";
+        range.x = 3; range.y = 84; range.w = 60; range.h = 14;
+        range.color = "accent";
+        range.valign = "bottom";
+        design.elements.add(range);
+        return design;
+    }
+}

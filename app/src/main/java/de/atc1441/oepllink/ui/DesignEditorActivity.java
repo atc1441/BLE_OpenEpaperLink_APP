@@ -1,0 +1,381 @@
+package de.atc1441.oepllink.ui;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.Nullable;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.textfield.TextInputEditText;
+
+import java.util.List;
+import java.util.Locale;
+
+import de.atc1441.oepllink.R;
+import de.atc1441.oepllink.core.App;
+import de.atc1441.oepllink.core.Notify;
+import de.atc1441.oepllink.core.OeplDisplay;
+import de.atc1441.oepllink.design.DesignBrief;
+import de.atc1441.oepllink.design.DesignCard;
+import de.atc1441.oepllink.design.DesignData;
+import de.atc1441.oepllink.design.DesignSpec;
+import de.atc1441.oepllink.design.DesignStore;
+import de.atc1441.oepllink.design.DesignVariables;
+import de.atc1441.oepllink.oepl.OEPLCardPreview;
+import de.atc1441.oepllink.oepl.OEPLPrefs;
+
+/**
+ * Writing one design.
+ * <p>
+ * The preview is the point of the screen: every change is drawn straight away, against the real
+ * panel with the real data, through the same quantiser the display uses. Designing for e-paper
+ * without that is guessing - a layout that looks balanced on a phone can be unreadable on a
+ * three colour panel, and the only way to know is to see it in those three colours.
+ */
+public class DesignEditorActivity extends BaseActivity {
+    public static final String EXTRA_DESIGN = "design";
+
+    private DesignSpec design = new DesignSpec();
+    private LinearLayout elements;
+    private DesignCanvasView preview;
+    private TextInputEditText name;
+
+    @Override
+    protected boolean upIsBack() {
+        return true;
+    }
+
+    @Override
+    protected void onCreate(@Nullable final Bundle state) {
+        super.onCreate(state);
+        setContentView(R.layout.activity_design_editor);
+
+        final DesignSpec stored = DesignStore.byId(this,
+                getIntent().getStringExtra(EXTRA_DESIGN));
+        if (stored != null) {
+            design = stored;
+        }
+        setTitle(design.name.isEmpty() ? getString(R.string.editor_unnamed) : design.name);
+
+        elements = findViewById(R.id.editor_elements);
+        preview = findViewById(R.id.editor_preview);
+        preview.setListener(new DesignCanvasView.Listener() {
+            @Override
+            public void onSelected(final int index) {
+                // the list follows the finger, so the row being edited is the box being held
+                highlight(index);
+            }
+
+            @Override
+            public void onChanged(final int index) {
+                // the outline moved while the finger was down; now the card itself is redrawn
+                drawPreview();
+                fillList();
+                save();
+            }
+        });
+        name = findViewById(R.id.editor_name);
+        name.setText(design.name);
+        name.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(final CharSequence s, final int a, final int b,
+                                          final int c) {
+            }
+
+            @Override
+            public void onTextChanged(final CharSequence s, final int a, final int b,
+                                      final int c) {
+            }
+
+            @Override
+            public void afterTextChanged(final Editable s) {
+                design.name = s.toString();
+            }
+        });
+
+        final MaterialSwitch fullBleed = findViewById(R.id.editor_full_bleed);
+        fullBleed.setChecked(design.fullBleed);
+        fullBleed.setOnCheckedChangeListener((v, checked) -> {
+            design.fullBleed = checked;
+            refresh();
+        });
+
+        findViewById(R.id.editor_add).setOnClickListener(v -> addElement());
+        findViewById(R.id.editor_json).setOnClickListener(v -> editJson());
+        findViewById(R.id.editor_use).setOnClickListener(v -> use());
+        findViewById(R.id.editor_share).setOnClickListener(v -> share());
+        refresh();
+    }
+
+    @Override
+    protected void onPause() {
+        save();
+        super.onPause();
+    }
+
+    private void save() {
+        if (design.name.trim().isEmpty()) {
+            design.name = getString(R.string.editor_unnamed);
+        }
+        DesignStore.save(this, design);
+    }
+
+    // ------------------------------------------------------------------ the screen
+
+    private void refresh() {
+        drawPreview();
+        fillList();
+    }
+
+    /** Marks the row of the element that is being held, without redrawing the card. */
+    private void highlight(final int index) {
+        for (int i = 0; i < elements.getChildCount(); i++) {
+            elements.getChildAt(i).setActivated(i == index);
+        }
+    }
+
+    private void fillList() {
+        elements.removeAllViews();
+        final LayoutInflater inflater = LayoutInflater.from(this);
+        for (int i = 0; i < design.elements.size(); i++) {
+            final int at = i;
+            final DesignSpec.Element element = design.elements.get(i);
+            final View row = inflater.inflate(R.layout.item_design_element, elements, false);
+            ((TextView) row.findViewById(R.id.element_title)).setText(titleOf(element));
+            ((TextView) row.findViewById(R.id.element_detail)).setText(detailOf(element));
+            row.findViewById(R.id.element_open).setOnClickListener(v -> {
+                preview.select(at);
+                editElement(at);
+            });
+            row.setOnClickListener(v -> {
+                preview.select(at);
+                editElement(at);
+            });
+            row.setActivated(at == preview.selected());
+            row.findViewById(R.id.element_up).setOnClickListener(v -> move(at, -1));
+            row.findViewById(R.id.element_down).setOnClickListener(v -> move(at, 1));
+            row.findViewById(R.id.element_delete).setOnClickListener(v -> {
+                design.elements.remove(at);
+                refresh();
+            });
+            elements.addView(row);
+        }
+    }
+
+    private void move(final int at, final int by) {
+        final int to = at + by;
+        if (to < 0 || to >= design.elements.size()) {
+            return;
+        }
+        // The order is the order they are drawn in, so moving one is not cosmetic: a box that
+        // sits behind a line of text has to come before it.
+        final DesignSpec.Element element = design.elements.remove(at);
+        design.elements.add(to, element);
+        refresh();
+    }
+
+    private void drawPreview() {
+        final OeplDisplay display = displayOrFirst();
+        if (display == null) {
+            return;
+        }
+        final SharedPreferences prefs =
+                App.getDeviceSpecificSharedPrefs(display.getAddress());
+        final int[] panel = OEPLCardPreview.panelSize(prefs);
+        ((TextView) findViewById(R.id.editor_panel)).setText(getString(R.string.editor_panel,
+                display.getAliasOrName(), panel[0], panel[1], panel[2]));
+        try {
+            final DesignData data = new DesignData(this, display, prefs);
+            data.panelWidth = panel[0];
+            data.panelHeight = panel[1];
+            data.panelColors = panel[2];
+            final Bitmap card = OEPLCardPreview.render(this, display, prefs,
+                    new DesignCard(design, data), panel[0], panel[1], panel[2], null);
+            preview.show(design, card);
+        } catch (final Exception e) {
+            Notify.toast(e.getClass().getSimpleName(), 2500, Notify.WARN);
+        }
+    }
+
+    @Nullable
+    private OeplDisplay displayOrFirst() {
+        final OeplDisplay own = display();
+        if (own != null) {
+            return own;
+        }
+        final List<OeplDisplay> all = de.atc1441.oepllink.core.Displays.all();
+        return all.isEmpty() ? null : all.get(0);
+    }
+
+    private String titleOf(final DesignSpec.Element element) {
+        switch (element.type) {
+            case DesignSpec.Element.Type.TEXT: return getString(R.string.editor_text);
+            case DesignSpec.Element.Type.BOX: return getString(R.string.editor_box);
+            case DesignSpec.Element.Type.LINE: return getString(R.string.editor_line);
+            case DesignSpec.Element.Type.ICON: return getString(R.string.editor_icon);
+            case DesignSpec.Element.Type.WEATHER_ICON:
+                return getString(R.string.editor_weather_icon);
+            case DesignSpec.Element.Type.IMAGE: return getString(R.string.editor_image);
+            case DesignSpec.Element.Type.QR: return getString(R.string.editor_qr);
+            case DesignSpec.Element.Type.LIST: return getString(R.string.editor_list);
+            case DesignSpec.Element.Type.BARS: return getString(R.string.editor_bars);
+            default: return element.type;
+        }
+    }
+
+    private String detailOf(final DesignSpec.Element element) {
+        final String where = String.format(Locale.ROOT, "%.0f,%.0f  %.0f×%.0f %%",
+                element.x, element.y, element.w, element.h);
+        if (!element.text.isEmpty()) {
+            return element.text + "   ·   " + where;
+        }
+        if (!element.icon.isEmpty()) {
+            return element.icon + "   ·   " + where;
+        }
+        if (!element.source.isEmpty()) {
+            return element.source + " ×" + element.rows + "   ·   " + where;
+        }
+        return where;
+    }
+
+    // ------------------------------------------------------------------ editing
+
+    private void addElement() {
+        final String[] kinds = {
+                getString(R.string.editor_text), getString(R.string.editor_box),
+                getString(R.string.editor_line), getString(R.string.editor_icon),
+                getString(R.string.editor_weather_icon), getString(R.string.editor_image),
+                getString(R.string.editor_qr), getString(R.string.editor_list),
+                getString(R.string.editor_bars)};
+        final String[] types = {
+                DesignSpec.Element.Type.TEXT, DesignSpec.Element.Type.BOX,
+                DesignSpec.Element.Type.LINE, DesignSpec.Element.Type.ICON,
+                DesignSpec.Element.Type.WEATHER_ICON, DesignSpec.Element.Type.IMAGE,
+                DesignSpec.Element.Type.QR, DesignSpec.Element.Type.LIST,
+                DesignSpec.Element.Type.BARS};
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.editor_kind)
+                .setItems(kinds, (dialog, which) -> {
+                    final DesignSpec.Element element = new DesignSpec.Element();
+                    element.type = types[which];
+                    element.x = 5;
+                    element.y = 30;
+                    element.w = 60;
+                    element.h = 25;
+                    if (DesignSpec.Element.Type.TEXT.equals(element.type)) {
+                        element.text = "{{weather.temp}}";
+                    } else if (DesignSpec.Element.Type.LIST.equals(element.type)) {
+                        element.source = "calendar";
+                    } else if (DesignSpec.Element.Type.ICON.equals(element.type)) {
+                        element.icon = "clock";
+                    } else if (DesignSpec.Element.Type.QR.equals(element.type)) {
+                        element.text = "https://";
+                    }
+                    design.elements.add(element);
+                    refresh();
+                    editElement(design.elements.size() - 1);
+                })
+                .show();
+    }
+
+    private void editElement(final int at) {
+        if (at < 0 || at >= design.elements.size()) {
+            return;
+        }
+        DesignElementSheet.show(this, design.elements.get(at), displayOrFirst(), () -> refresh());
+    }
+
+    /**
+     * The design as JSON, to read, to change by hand, or to replace with one that arrived from
+     * somewhere else. This is the other half of the handoff: the brief goes out of the app as
+     * text, and what comes back comes in here.
+     */
+    private void editJson() {
+        final android.widget.EditText field = new android.widget.EditText(this);
+        field.setText(design.toPrettyJson());
+        field.setTextSize(12f);
+        field.setTypeface(android.graphics.Typeface.MONOSPACE);
+        field.setGravity(android.view.Gravity.TOP);
+        field.setMinLines(12);
+        final int pad = Math.round(getResources().getDisplayMetrics().density * 16);
+        final android.widget.FrameLayout wrapper = new android.widget.FrameLayout(this);
+        wrapper.setPadding(pad, pad / 2, pad, 0);
+        wrapper.addView(field);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.editor_json_title)
+                .setMessage(R.string.editor_json_about)
+                .setView(wrapper)
+                .setPositiveButton(R.string.action_save, (dialog, which) -> {
+                    final List<DesignSpec> read =
+                            DesignStore.fromText(field.getText().toString());
+                    if (read.isEmpty()) {
+                        Notify.toast(getString(R.string.editor_json_bad), 3000, Notify.WARN);
+                        return;
+                    }
+                    final String id = design.id;
+                    design = read.get(0);
+                    design.id = id;             // it stays the same design, however it was rewritten
+                    name.setText(design.name);
+                    refresh();
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private void use() {
+        save();
+        final OeplDisplay display = displayOrFirst();
+        if (display == null) {
+            return;
+        }
+        App.getDeviceSpecificSharedPrefs(display.getAddress()).edit()
+                .putString(OEPLPrefs.PREF_CONTENT, DesignStore.contentIdOf(design))
+                .apply();
+        de.atc1441.oepllink.ble.TagSession.settingChanged(getApplicationContext(), display,
+                OEPLPrefs.PREF_CONTENT);
+        Notify.toast(getString(R.string.designs_used, design.name), 2500, Notify.INFO);
+    }
+
+    private void share() {
+        save();
+        final OeplDisplay display = displayOrFirst();
+        final String[] choices = {getString(R.string.designs_export),
+                getString(R.string.designs_brief)};
+        new MaterialAlertDialogBuilder(this)
+                .setItems(choices, (dialog, which) -> {
+                    if (which == 0) {
+                        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
+                                .setType("application/json")
+                                .putExtra(Intent.EXTRA_SUBJECT,
+                                        design.name + ".oepldesign.json")
+                                .putExtra(Intent.EXTRA_TEXT, design.toPrettyJson()),
+                                getString(R.string.designs_export)));
+                    } else if (display != null) {
+                        final SharedPreferences prefs =
+                                App.getDeviceSpecificSharedPrefs(display.getAddress());
+                        final int[] panel = OEPLCardPreview.panelSize(prefs);
+                        final DesignData data = new DesignData(this, display, prefs);
+                        data.panelWidth = panel[0];
+                        data.panelHeight = panel[1];
+                        data.panelColors = panel[2];
+                        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
+                                .setType("text/plain")
+                                .putExtra(Intent.EXTRA_SUBJECT, getString(
+                                        R.string.brief_shared, display.getAliasOrName()))
+                                .putExtra(Intent.EXTRA_TEXT,
+                                        DesignBrief.compose(this, data, design)),
+                                getString(R.string.designs_brief)));
+                    }
+                })
+                .show();
+    }
+}

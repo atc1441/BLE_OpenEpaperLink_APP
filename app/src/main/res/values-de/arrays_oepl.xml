@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="oepl_weather_accent">
+        <item>@string/oepl_weather_accent_auto</item>
+        <item>Rot</item>
+        <item>Gelb</item>
+    </string-array>
+    <string-array name="oepl_weather_catch_up">
+        <item>5 Minuten</item>
+        <item>10 Minuten</item>
+        <item>15 Minuten</item>
+        <item>30 Minuten</item>
+        <item>1 Stunde</item>
+        <item>2 Stunden</item>
+    </string-array>
+    <string-array name="oepl_weather_connect_window">
+        <item>10 Sekunden</item>
+        <item>20 Sekunden</item>
+        <item>30 Sekunden</item>
+        <item>45 Sekunden</item>
+        <item>60 Sekunden</item>
+    </string-array>
+    <string-array name="oepl_weather_forecast_days">
+        <item>keine</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+    </string-array>
+    <string-array name="oepl_weather_update_interval">
+        <item>5 Minuten</item>
+        <item>10 Minuten</item>
+        <item>15 Minuten</item>
+        <item>30 Minuten</item>
+        <item>1 Stunde</item>
+        <item>2 Stunden</item>
+        <item>4 Stunden</item>
+        <item>8 Stunden</item>
+        <item>12 Stunden</item>
+        <item>24 Stunden</item>
+    </string-array>
+    <string-array name="oepl_weather_min_gap">
+        <item>1 Minute</item>
+        <item>2 Minuten</item>
+        <item>5 Minuten</item>
+        <item>10 Minuten</item>
+        <item>20 Minuten</item>
+    </string-array>
+    <string-array name="oepl_weather_calendar_days">
+        <item>1 Tag</item>
+        <item>2 Tage</item>
+        <item>3 Tage</item>
+        <item>4 Tage</item>
+        <item>5 Tage</item>
+        <item>7 Tage</item>
+    </string-array>
+    <string-array name="oepl_weather_calendar_events">
+        <item>2 Termine</item>
+        <item>3 Termine</item>
+        <item>4 Termine</item>
+        <item>6 Termine</item>
+        <item>8 Termine</item>
+    </string-array>
+    <string-array name="oepl_weather_connect_attempts">
+        <item>1 Versuch</item>
+        <item>2 Versuche</item>
+        <item>3 Versuche</item>
+        <item>4 Versuche</item>
+        <item>5 Versuche</item>
+    </string-array>
+    <string-array name="oepl_weather_forecast_hours">
+        <item>6 Stunden</item>
+        <item>12 Stunden</item>
+        <item>18 Stunden</item>
+        <item>24 Stunden</item>
+    </string-array>
+    <string-array name="oepl_weather_notification_count">
+        <item>2 Benachrichtigungen</item>
+        <item>3 Benachrichtigungen</item>
+        <item>4 Benachrichtigungen</item>
+        <item>6 Benachrichtigungen</item>
+        <item>8 Benachrichtigungen</item>
+    </string-array>
+</resources>

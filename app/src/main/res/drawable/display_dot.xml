@@ -1,0 +1,10 @@
+<!-- The round mark in front of a display's name. Its colour is set in code: outline while all
+     is well, the accent once an update is overdue, the error colour once attempts are failing.
+     A list of five panels is read at a glance or not at all, and a glance does not read dates. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <size
+        android:width="10dp"
+        android:height="10dp" />
+    <solid android:color="#FFFFFF" />
+</shape>

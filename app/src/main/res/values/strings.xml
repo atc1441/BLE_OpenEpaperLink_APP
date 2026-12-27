@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BLE OpenEPaperLink</string>
+
+    <!-- notification channels -->
+    <string name="channel_service">Running in the background</string>
+    <string name="channel_service_about">Keeps the schedule alive so the panels are updated even while the phone sleeps.</string>
+    <string name="channel_progress">Transfers</string>
+    <string name="channel_alert">Problems</string>
+
+    <!-- the ongoing notification -->
+    <string name="service_title">%1$s watching</string>
+    <plurals name="service_displays">
+        <item quantity="one">%d display</item>
+        <item quantity="other">%d displays</item>
+    </plurals>
+    <string name="service_idle">Waiting for the next update</string>
+    <string name="service_next">Next: %1$s</string>
+    <string name="service_working">%1$s: %2$s</string>
+    <string name="service_stop">Pause</string>
+    <string name="service_update_all">Update all</string>
+
+    <!-- navigation -->
+    <string name="nav_displays">Displays</string>
+    <string name="nav_add">Add a display</string>
+    <string name="nav_overview">Overview</string>
+    <string name="nav_design">Design</string>
+    <string name="nav_picture">Picture</string>
+    <string name="nav_tools">Hardware</string>
+    <string name="nav_blink">LED</string>
+    <string name="nav_firmware">Firmware update</string>
+    <string name="nav_log">Log</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_app_settings">App settings</string>
+    <string name="nav_background">Background and permissions</string>
+    <string name="nav_about">About</string>
+    <string name="nav_this_display">This display</string>
+    <string name="nav_open_drawer">Open the menu</string>
+
+    <!-- the display list -->
+    <string name="list_empty_title">No displays yet</string>
+    <string name="list_empty_body">Put a tag running the OpenEPaperLink BLE firmware within reach and look for it. It is found by what it broadcasts, so it has to be awake - a tag that has just been given its battery is.</string>
+    <string name="list_add">Look for displays</string>
+    <string name="list_update_now">Update now</string>
+    <string name="list_never_updated">Never updated</string>
+    <string name="list_updated">Updated %1$s</string>
+    <string name="list_heard">Heard %1$s</string>
+    <string name="list_never_heard">Not heard yet</string>
+    <string name="list_sending">Sending…</string>
+    <string name="list_connecting">Connecting…</string>
+
+    <!-- pairing -->
+    <string name="pair_title">Look for displays</string>
+    <string name="pair_scanning">Listening…</string>
+    <string name="pair_stopped">Listening stopped</string>
+    <string name="pair_none">Nothing heard yet. A tag broadcasts every few seconds while it is awake.</string>
+    <string name="pair_add">Add</string>
+    <string name="pair_added">%1$s added</string>
+    <string name="pair_already">%1$s is already in the list</string>
+    <string name="pair_rssi">%1$d dBm</string>
+    <string name="pair_details">Firmware %1$d · %2$d mV · %3$s</string>
+    <string name="pair_needs_bluetooth">Bluetooth is off</string>
+    <string name="pair_needs_permission">The app may not scan yet</string>
+    <string name="pair_grant">Allow</string>
+
+    <!-- removing -->
+    <string name="remove_title">Remove %1$s?</string>
+    <string name="remove_body">Its settings, its log and what it was last asked to show are forgotten. The display itself keeps the picture it has.</string>
+    <string name="remove_confirm">Remove</string>
+    <string name="action_rename">Rename</string>
+    <string name="rename_title">Name for this display</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_close">Close</string>
+    <string name="action_ok">OK</string>
+
+    <!-- background health -->
+    <string name="health_title">Background and permissions</string>
+    <string name="health_intro">A display is asleep most of the time and is updated from an alarm, which only goes off if Android lets the app run. These are the settings that decide whether it does.</string>
+    <string name="health_ok">In order</string>
+    <string name="health_missing">Needs attention</string>
+    <string name="health_fix">Settle this</string>
+    <string name="health_bluetooth">Bluetooth permissions</string>
+    <string name="health_bluetooth_about">Needed to hear the displays and to connect to them.</string>
+    <string name="health_battery">Battery optimisation</string>
+    <string name="health_battery_about">While the app is optimised, Android delays its alarms and the pictures arrive hours late.</string>
+    <string name="health_battery_exempt">Not optimised</string>
+    <string name="health_alarms">Exact alarms</string>
+    <string name="health_alarms_about">The schedule is an alarm. Without this it is moved to whenever the system feels like it.</string>
+    <string name="health_notifications">Notifications</string>
+    <string name="health_notifications_about">The background service needs one notification of its own, which is as quiet as Android allows.</string>
+    <string name="health_service">Background service</string>
+    <string name="health_service_about">Holds the schedule and the link to the displays.</string>
+    <string name="health_service_running">Running</string>
+    <string name="health_service_stopped">Stopped</string>
+    <string name="health_calendar">Calendar</string>
+    <string name="health_calendar_about">Only needed for the cards that show appointments.</string>
+    <string name="health_listener">Notification access</string>
+    <string name="health_listener_about">Only needed for the cards that show what arrived on the phone.</string>
+    <string name="health_samsung">Samsung: sleeping apps</string>
+    <string name="health_samsung_about">Device care puts apps to sleep on its own. This app has to be excluded there, or the schedule stops after a day or two.</string>
+    <string name="health_samsung_open">Open device care</string>
+    <string name="health_granted">Granted</string>
+    <string name="health_denied">Not granted</string>
+    <string name="health_unknown">Unknown</string>
+    <string name="health_not_needed">Not needed - nothing asks for it</string>
+
+    <!-- app settings -->
+    <string name="app_settings_title">App settings</string>
+    <string name="pref_app_units">Units and look</string>
+    <string name="pref_app_fahrenheit_title">Fahrenheit</string>
+    <string name="pref_app_fahrenheit_summary">Draw temperatures in degrees fahrenheit</string>
+    <string name="pref_app_name_tags_title">Write names on the panels</string>
+    <string name="pref_app_name_tags_summary">Puts each display\'s own Bluetooth name in the corner of its card, to tell two panels apart</string>
+    <string name="pref_app_theme_title">Theme</string>
+    <string name="pref_app_background">Background</string>
+    <string name="pref_app_background_service_title">Keep running in the background</string>
+    <string name="pref_app_background_service_summary">Holds a quiet notification so Android keeps the schedule alive</string>
+    <string name="pref_app_read_notifications_title">Read the phone\'s notifications</string>
+    <string name="pref_app_read_notifications_summary">For the cards that show what arrived on the phone</string>
+    <string name="pref_app_diagnostics">Diagnostics</string>
+    <string name="pref_app_health_title">Background and permissions</string>
+    <string name="pref_app_health_summary">What Android currently lets this app do</string>
+
+    <!-- about -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_body">A standalone app for e-paper displays running the OpenEPaperLink BLE firmware. The phone draws the card, reduces it to the colours the panel has, packs it and pushes it over Bluetooth, with no server in between. A display that is out of range can be served instead through an OpenEPaperLink access point on the same network.</string>
+    <string name="about_author">Written by atc1441.</string>
+    <string name="about_fonts">Fonts</string>
+
+    <!-- what the sky is doing, by WMO code -->
+    <string name="wmo_clear">clear</string>
+    <string name="wmo_mostly_clear">mostly clear</string>
+    <string name="wmo_partly_cloudy">partly cloudy</string>
+    <string name="wmo_overcast">overcast</string>
+    <string name="wmo_fog">fog</string>
+    <string name="wmo_rime_fog">freezing fog</string>
+    <string name="wmo_drizzle_light">light drizzle</string>
+    <string name="wmo_drizzle">drizzle</string>
+    <string name="wmo_drizzle_heavy">heavy drizzle</string>
+    <string name="wmo_freezing_drizzle">freezing drizzle</string>
+    <string name="wmo_rain_light">light rain</string>
+    <string name="wmo_rain">rain</string>
+    <string name="wmo_rain_heavy">heavy rain</string>
+    <string name="wmo_freezing_rain">freezing rain</string>
+    <string name="wmo_snow_light">light snow</string>
+    <string name="wmo_snow">snow</string>
+    <string name="wmo_snow_heavy">heavy snow</string>
+    <string name="wmo_snow_grains">snow grains</string>
+    <string name="wmo_showers_light">light showers</string>
+    <string name="wmo_showers">showers</string>
+    <string name="wmo_showers_heavy">heavy showers</string>
+    <string name="wmo_snow_showers_light">light snow showers</string>
+    <string name="wmo_snow_showers">snow showers</string>
+    <string name="wmo_thunderstorm">thunderstorm</string>
+    <string name="wmo_thunderstorm_hail">thunderstorm with hail</string>
+    <string name="ago_now">just now</string>
+    <string name="ago_minutes">%1$d min ago</string>
+    <string name="ago_hours">%1$d h ago</string>
+    <string name="ago_days">%1$d d ago</string>
+    <string name="oepl_info_state_connected">Connected</string>
+    <string name="oepl_info_state_idle">Asleep, as it should be</string>
+    <string name="pair_added_short">Added</string>
+    <string name="firmware_fetch">Fetch the latest firmware</string>
+    <string name="firmware_fetch_about">Downloads the build the firmware\u2019s author publishes. It is checked before anything is written to a display.</string>
+    <string name="firmware_fetching">Fetching\u2026</string>
+    <string name="firmware_fetch_failed">Could not fetch the firmware: %1$s</string>
+    <string name="firmware_fetched">Latest firmware, %1$d kB</string>
+    <string name="brief_intro">You are writing a design for an e-paper display. The display is driven by a phone app over Bluetooth; it has no backlight, it is read from across a room, and it refreshes a few times an hour. What you produce is one JSON file in the format below. Everything about the panel it has to fit is in this document, including what every variable says at this moment.</string>
+    <string name="brief_panel_heading">The panel you are designing for</string>
+    <string name="brief_panel_size">Resolution, in the orientation the card is drawn</string>
+    <string name="brief_panel_colors">Colours</string>
+    <string name="brief_panel_display">This panel is called %1$s</string>
+    <string name="brief_palette_two">The palette is black on white. \u201caccent\u201d is black as well, so use weight and boxes rather than colour to separate things.</string>
+    <string name="brief_palette_three">The palette is black and red on white. \u201cink\u201d is black, \u201caccent\u201d is red, \u201cpaper\u201d is white. Red is for one thing per card, not for decoration.</string>
+    <string name="brief_palette_four">The palette is black, red and yellow on white. \u201cink\u201d is black, \u201caccent\u201d is the spot colour, \u201cpaper\u201d is white.</string>
+    <string name="brief_rules_heading">What makes a design work here</string>
+    <string name="brief_rules">- E-paper has no grey. Every stroke is either there or not, so thin type and fine lines disappear. Nothing smaller than about a twelfth of the panel height is read from a distance.\n- Leave the edges alone: a panel sits in a frame, and the outermost two percent is often behind it.\n- One thing should be the largest thing. A card where everything is the same size says nothing from across the room.\n- Text is set as large as its box allows, so give a box the room the text deserves rather than guessing a point size.\n- A variable that has nothing to say draws nothing at all. Do not build a layout that only works when every value is present.</string>
+    <string name="brief_schema_heading">The file</string>
+    <string name="brief_schema_about">Comments are shown here for explanation only; leave them out of what you send back.</string>
+    <string name="brief_variables_heading">What you can put in a text</string>
+    <string name="brief_variables_about">Write a name in double braces anywhere in a text, for example `{{weather.temp}}`. Several in one line is fine. A name nothing knows becomes an empty string. The third column is what each one says right now, on this phone, for this display.</string>
+    <string name="brief_icons_heading">Icons</string>
+    <string name="brief_icons_about">An `icon` element takes one of these names. A `weather_icon` element needs no name \u2014 it draws whatever the sky is doing.</string>
+    <string name="brief_current_heading">The design as it stands</string>
+    <string name="brief_current_about">This is what is on the display now. Change it, or start again \u2014 whichever the request calls for.</string>
+    <string name="brief_answer_heading">What to send back</string>
+    <string name="brief_answer">One JSON object, nothing else around it. It may be pasted straight into the app. If you want to offer several, send a JSON array of them.</string>
+    <string name="nav_designs">Designs</string>
+    <string name="designs_intro">Designs you wrote yourself, or that something wrote for you. Each one is a small file you can take away and bring back.</string>
+    <string name="designs_empty">Nothing here yet. Start one, or hand the brief to something that writes it for you and paste the answer back.</string>
+    <string name="designs_new">New design</string>
+    <string name="designs_import">Import</string>
+    <string name="designs_paste">Paste</string>
+    <string name="designs_brief">Brief for an AI</string>
+    <string name="designs_more">More</string>
+    <string name="designs_preview">What the design looks like</string>
+    <string name="designs_elements">%1$d elements</string>
+    <string name="designs_in_use">on %1$s</string>
+    <string name="designs_use">Show on this display</string>
+    <string name="designs_duplicate">Duplicate</string>
+    <string name="designs_export">Export</string>
+    <string name="designs_delete">Delete</string>
+    <string name="designs_deleted">%1$s deleted</string>
+    <string name="designs_imported">%1$d design(s) imported</string>
+    <string name="designs_not_a_design">That is not a design</string>
+    <string name="designs_nothing_pasted">Nothing to paste</string>
+    <string name="designs_copied">Copied</string>
+    <string name="designs_used">Now showing %1$s</string>
+    <string name="designs_delete_ask">Delete %1$s?</string>
+    <string name="designs_delete_body">The file goes. A display set to it falls back to the weather.</string>
+    <string name="editor_name">Name</string>
+    <string name="editor_full_bleed">Draw the whole panel</string>
+    <string name="editor_elements">Elements</string>
+    <string name="editor_add">Add an element</string>
+    <string name="editor_json">Edit as JSON</string>
+    <string name="editor_use">Show on this display</string>
+    <string name="editor_share">Share</string>
+    <string name="editor_up">Move up</string>
+    <string name="editor_down">Move down</string>
+    <string name="editor_delete">Remove</string>
+    <string name="editor_panel">Preview on %1$s, %2$d x %3$d, %4$d colours</string>
+    <string name="editor_kind">What kind of element?</string>
+    <string name="editor_text">Text</string>
+    <string name="editor_box">Box</string>
+    <string name="editor_line">Line</string>
+    <string name="editor_icon">Icon</string>
+    <string name="editor_weather_icon">Weather icon</string>
+    <string name="editor_image">Picture</string>
+    <string name="editor_qr">QR code</string>
+    <string name="editor_list">List</string>
+    <string name="editor_bars">Rain bars</string>
+    <string name="editor_field_text">Text, with {{variables}}</string>
+    <string name="editor_field_x" formatted="false">From the left, %</string>
+    <string name="editor_field_y" formatted="false">From the top, %</string>
+    <string name="editor_field_w" formatted="false">Width, %</string>
+    <string name="editor_field_h" formatted="false">Height, %</string>
+    <string name="editor_field_size" formatted="false">Text size, % of the box (0 = fill it)</string>
+    <string name="editor_field_stroke" formatted="false">Line thickness, % of the panel</string>
+    <string name="editor_field_icon">Icon name</string>
+    <string name="editor_field_source">List source</string>
+    <string name="editor_field_rows">Rows</string>
+    <string name="editor_field_bold">Bold</string>
+    <string name="editor_field_fill">Filled</string>
+    <string name="editor_field_align">Across</string>
+    <string name="editor_field_valign">Down</string>
+    <string name="editor_field_color">Colour</string>
+    <string name="editor_field_fit">Fit</string>
+    <string name="editor_variables">Variables</string>
+    <string name="editor_json_title">The design as JSON</string>
+    <string name="editor_json_about">Edit it here, or paste one somebody else wrote.</string>
+    <string name="editor_json_bad">That JSON is not a design</string>
+    <string name="editor_unnamed">Unnamed design</string>
+    <string name="brief_shared">Brief for %1$s</string>
+    <string name="editor_drag_hint">Drag an element to move it; drag its corner to resize. Tap it for everything else.</string>
+    <string name="pref_app_ap">Access point</string>
+    <string name="pref_app_ap_url_title">Access point address</string>
+    <string name="pref_app_ap_url_summary">The OpenEPaperLink access point on your network, if you have one. Displays added from it are reached over WiFi instead of Bluetooth.</string>
+    <string name="pref_app_ap_check_title">Check the connection</string>
+    <string name="pref_app_ap_check_summary">Ask the access point what it is and how many displays it knows.</string>
+    <string name="ap_none">No access point address set yet.</string>
+    <string name="ap_checking">Asking the access point…</string>
+    <string name="ap_unreachable">Could not reach %1$s.</string>
+    <string name="ap_found">%1$s, firmware %2$s, %3$d displays</string>
+    <string name="ap_add_title">From the access point</string>
+    <string name="ap_add_summary">Displays your OpenEPaperLink access point knows. Pictures for these go over WiFi, so they do not have to be within Bluetooth range of the phone.</string>
+    <string name="ap_add_button">Add</string>
+    <string name="ap_added">%1$s added</string>
+    <string name="ap_already">Already in the list</string>
+    <string name="ap_no_tags">The access point knows no displays yet.</string>
+    <string name="ap_tag_line">Type %1$s · %2$s · last seen %3$s</string>
+    <string name="ap_transport">over WiFi, through the access point</string>
+    <string name="pair_in_list">In the list</string>
+    <string name="oepl_info_rotation_by_ap">the access point turns it</string>
+    <string name="oepl_info_ap_url">Access point</string>
+    <string name="oepl_info_ap_mac">Address there</string>
+</resources>

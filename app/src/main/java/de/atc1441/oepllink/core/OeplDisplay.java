@@ -1,0 +1,163 @@
+package de.atc1441.oepllink.core;
+
+import android.content.Context;
+import android.content.Intent;
+
+import androidx.annotation.Nullable;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * One e-paper display the app knows about: its address, the name it is shown under, and what the
+ * link to it is doing at this moment.
+ * <p>
+ * A display is not a device that stays connected. It is asleep between two advertisements and a
+ * connection costs it dearly, so the state here is mostly {@link State#NOT_CONNECTED} and
+ * everything worth showing about it - battery, temperature, what is on the panel - lives in its
+ * settings file rather than in this object.
+ */
+public class OeplDisplay {
+    /** What the link is doing. The order matters: {@link #equalsOrHigherThan} reads it. */
+    public enum State {
+        NOT_CONNECTED,
+        WAITING_FOR_RECONNECT,
+        CONNECTING,
+        CONNECTED,
+        INITIALIZING,
+        INITIALIZED;
+
+        public boolean equalsOrHigherThan(final State other) {
+            return ordinal() >= other.ordinal();
+        }
+    }
+
+    /** Broadcast whenever anything about a display changes, so every open screen can follow. */
+    public static final String ACTION_CHANGED = "de.atc1441.oepllink.DISPLAY_CHANGED";
+    public static final String EXTRA_ADDRESS = "address";
+
+    private final String address;
+    private String name;
+    @Nullable
+    private String alias;
+    private volatile State state = State.NOT_CONNECTED;
+    private volatile int batteryLevel = -1;
+    private volatile float batteryVoltage = -1f;
+    @Nullable
+    private volatile String busyTask;
+
+    public OeplDisplay(final String address, final String name) {
+        this.address = address;
+        this.name = name == null || name.trim().isEmpty() ? address : name.trim();
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(final String name) {
+        if (name != null && !name.trim().isEmpty()) {
+            this.name = name.trim();
+        }
+    }
+
+    @Nullable
+    public String getAlias() {
+        return alias;
+    }
+
+    public void setAlias(@Nullable final String alias) {
+        this.alias = alias == null || alias.trim().isEmpty() ? null : alias.trim();
+    }
+
+    /** What the user calls this display, falling back to what it calls itself. */
+    public String getAliasOrName() {
+        return alias != null ? alias : name;
+    }
+
+    public State getState() {
+        return state;
+    }
+
+    public void setState(final State state) {
+        this.state = state;
+    }
+
+    public boolean isConnected() {
+        return state.equalsOrHigherThan(State.CONNECTED);
+    }
+
+    public boolean isInitialized() {
+        return state == State.INITIALIZED;
+    }
+
+    public boolean isBusy() {
+        return busyTask != null;
+    }
+
+    @Nullable
+    public String getBusyTask() {
+        return busyTask;
+    }
+
+    public void setBusyTask(@Nullable final String task) {
+        busyTask = task;
+    }
+
+    public void unsetBusyTask() {
+        busyTask = null;
+    }
+
+    /** The last battery level worked out from the display's voltage, or -1. */
+    public int getBatteryLevel() {
+        return batteryLevel;
+    }
+
+    public void setBattery(final int percent, final float volts) {
+        batteryLevel = percent;
+        batteryVoltage = volts;
+    }
+
+    public float getBatteryVoltage() {
+        return batteryVoltage;
+    }
+
+    /** Tells every open screen that something about this display has moved. */
+    public void sendDeviceUpdateIntent(final Context context) {
+        if (context == null) {
+            return;
+        }
+        LocalBroadcastManager.getInstance(context).sendBroadcast(
+                new Intent(ACTION_CHANGED).putExtra(EXTRA_ADDRESS, address));
+    }
+
+    JSONObject toJson() throws JSONException {
+        final JSONObject json = new JSONObject();
+        json.put("address", address);
+        json.put("name", name);
+        if (alias != null) {
+            json.put("alias", alias);
+        }
+        return json;
+    }
+
+    static OeplDisplay fromJson(final JSONObject json) {
+        final OeplDisplay display = new OeplDisplay(json.optString("address"),
+                json.optString("name"));
+        final String alias = json.optString("alias", null);
+        if (alias != null && !alias.isEmpty()) {
+            display.setAlias(alias);
+        }
+        return display;
+    }
+
+    @Override
+    public String toString() {
+        return getAliasOrName() + " (" + address + ")";
+    }
+}

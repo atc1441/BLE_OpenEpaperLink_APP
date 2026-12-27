@@ -1,0 +1,147 @@
+# BLE OpenEPaperLink - Android app
+
+[![Build APK](https://github.com/atc1441/BLE_OpenEpaperLink_APP/actions/workflows/release.yml/badge.svg)](https://github.com/atc1441/BLE_OpenEpaperLink_APP/actions/workflows/release.yml)
+
+**[⬇ Download the latest APK](https://github.com/atc1441/BLE_OpenEpaperLink_APP/releases/latest)** - every push to `main` publishes a new signed release.
+
+Android 8.0 (API 26) or newer. See [BUILDING.md](BUILDING.md) to build it yourself.
+
+---
+
+An Android app for electronic shelf labels running the ATC_BLE_OEPL firmware.
+The phone draws the card, reduces it to the two to four colours the panel
+actually has, packs it and pushes it over Bluetooth LE. No server, no companion
+app, nothing else running in the middle.
+
+The firmware itself, and a browser tool that explains it and can put an image on
+a tag without any app at all, live here:
+**[ATC_BLE_OEPL_Image_Upload](https://atc1441.github.io/ATC_BLE_OEPL_Image_Upload.html)**.
+The binary this app offers to flash over the air is the one published at
+[ATC_BLE_OEPL.bin](https://atc1441.github.io/ATC_BLE_OEPL.bin).
+
+A display out of Bluetooth range can be served instead through an
+[OpenEPaperLink](https://github.com/jjwbruijn/OpenEPaperLink) access point on the
+same network - another floor, a shop, anywhere the access point can hear the tag
+and the phone can reach the access point.
+
+<p align="center">
+  <img src="docs/screenshots/displays.png" width="31%" alt="The list of displays">
+  <img src="docs/screenshots/overview.png" width="31%" alt="What one display is doing">
+  <img src="docs/screenshots/design-editor.png" width="31%" alt="The design editor">
+</p>
+
+## What it does
+
+- **Finds displays by what they broadcast.** Model, firmware and cell voltage are
+  in the list before you add anything, so you know what you are adding.
+- **Every display has its own settings** - content, look, interval, quiet hours.
+  Two panels on the same wall can show different things on different schedules.
+- **Around forty card layouts**, every one previewed live with that display's own
+  data: weather now, forecast, rain, clock, date, appointments, a week view, a
+  month sheet, a news feed, a QR code, countdowns, dashboards, a poster, a
+  picture, free text, what is playing, what just arrived on the phone.
+- **Your own designs.** A design is a small file, not code: boxes in percent of
+  the panel, text set as large as its box allows, variables like
+  `{{weather.temp}}`. Drag an element to move it, drag its corner to resize.
+- **A brief for an AI.** One button produces everything something else would need
+  to design for exactly this panel - resolution, colours, the rules e-paper
+  imposes, the annotated schema and every variable with what it says right now.
+  Paste the answer back and it draws.
+- **Firmware updates over the air**, one display or several.
+- **Home Assistant**: pick entities out of your instance, grouped by area, and
+  put them on a panel.
+- **English and German**, everywhere.
+
+## Staying alive in the background
+
+This is where apps like this usually fail. A display is asleep almost all the
+time and is updated from an alarm - and an alarm only goes off if Android lets
+the app run. There is a whole screen about it, and it tells you exactly which
+setting is in the way.
+
+<p align="center">
+  <img src="docs/screenshots/background.png" width="31%" alt="Background and permissions">
+</p>
+
+1. **Exact alarms** (`setExactAndAllowWhileIdle`, `USE_EXACT_ALARM`). An inexact
+   alarm gets a window of ten minutes to an hour, which is a panel showing the
+   weather from earlier.
+2. **A foreground service** of type `connectedDevice` with its notification at
+   `IMPORTANCE_MIN`. It does almost nothing; it tells Android the app has a
+   reason to exist, and shows which display is due next.
+3. **Battery optimisation**, read out and fixed with one tap - including
+   Samsung's own "sleeping apps" list, which Android does not know about and no
+   app can read.
+4. **Background listening.** A batched scan registered with the Bluetooth
+   controller. The phone learns a display is in range without ever running a scan
+   itself, and an overdue picture goes out at that moment.
+5. **A watchdog** every thirty minutes that puts the service and the alarms back
+   if a vendor tool has cleared them.
+6. **A wake lock** for the length of a transfer. A tag hangs up by itself; a
+   phone that falls asleep halfway through loses the picture.
+
+## The cards
+
+Every layout is drawn by the app at the panel's exact geometry and quantised to
+its palette, so what the preview shows is what the panel gets.
+
+<p align="center">
+  <img src="docs/screenshots/cards.png" width="92%" alt="Card layouts at 296x128">
+</p>
+
+The test suite draws all of them at every panel geometry the catalogue knows -
+over eight thousand cards - and fails on ink outside the card, on text drawn on
+top of text, and on an appointment listed twice.
+
+## Access point
+
+<p align="center">
+  <img src="docs/screenshots/access-point.png" width="31%" alt="Displays from an access point">
+  <img src="docs/screenshots/home-assistant.png" width="31%" alt="Picking Home Assistant entities">
+</p>
+
+Put the access point's address in the app settings and its tags appear under
+*From the access point*. A display added that way carries `ap:` in front of its
+address and is reached over WiFi for good: the phone never opens a Bluetooth link
+to it.
+
+Two habits of the access point decide how this works, and both are worth knowing
+if you are reading the code: it takes **JPEG only**, and in a multipart body every
+ordinary field has to come **before** the file, because that is where it reads
+them. What it is handed is the panel size as the access point itself publishes it
+- 296 by 128, not 128 by 296 - because the access point applies the buffer
+rotation on its own side. Hand it the buffer instead and the picture arrives
+sideways and cropped.
+
+An upload the access point accepted means **handed over, not displayed**: it
+converts in the background and the tag gets it at its next check-in. The app says
+so rather than claiming more.
+
+## How a picture gets to a panel
+
+Worth writing down, because the protocol is small and the details are where the
+time goes.
+
+The tag advertises; the phone connects and the tag answers over GATT. One
+operation may be outstanding at a time, so everything goes through a single
+serialised queue. The card is drawn at the panel's buffer geometry, quantised to
+its palette, packed into one bit plane per colour and deflated. The phone
+announces the payload - its CRC32, its length, its type - and the tag asks for it
+in four kilobyte blocks, which go over in 235 byte chunks. The tag acknowledges
+each block and the next one starts.
+
+A firmware image is the same path with a different data type, which is why an
+update is a transfer like any other, only longer.
+
+## Credits
+
+The protocol, the firmware and the card layouts are by
+[atc1441](https://github.com/atc1441). The access point this app can talk to is
+[OpenEPaperLink](https://github.com/jjwbruijn/OpenEPaperLink) by Jelmer Bruijn and
+contributors.
+
+Two fonts are bundled unmodified and are licensed under the SIL Open Font
+License 1.1 - [Signika](https://github.com/googlefonts/Signika) and
+[Weather Icons](https://github.com/erikflowers/weather-icons). Their licence text
+travels with them in `app/src/main/assets/oepl/FONTS_LICENSE.txt` and is shown in
+full on the app's About screen.

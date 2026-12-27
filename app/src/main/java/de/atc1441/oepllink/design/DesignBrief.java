@@ -1,0 +1,143 @@
+package de.atc1441.oepllink.design;
+
+import android.content.Context;
+
+import androidx.annotation.Nullable;
+
+import java.util.List;
+import java.util.Locale;
+
+import de.atc1441.oepllink.R;
+
+/**
+ * Everything somebody - or something - needs in order to write a design for one particular
+ * panel, as one piece of text to hand over.
+ * <p>
+ * This exists because the useful way to get a new design is to ask for one, and the thing being
+ * asked has never seen the display. It does not know how many pixels there are, how many
+ * colours, which way round the panel sits, what the app can tell it about the weather, or what
+ * the file is supposed to look like. All of that is here, together with what the variables say
+ * at this moment - an author who can see that {@code weather.temp} currently reads "6.2°" needs
+ * no further explanation of it.
+ * <p>
+ * The prose follows the app's language; the schema does not, because the field names in the
+ * file are English and a translated schema would be a schema nobody can use.
+ */
+public final class DesignBrief {
+
+    private DesignBrief() {
+    }
+
+    /**
+     * The whole handoff.
+     *
+     * @param current the design being worked on, or null when asking for a new one
+     */
+    public static String compose(final Context context, final DesignData data,
+                                 @Nullable final DesignSpec current) {
+        final StringBuilder out = new StringBuilder(4096);
+
+        out.append(context.getString(R.string.brief_intro)).append("\n\n");
+
+        out.append("## ").append(context.getString(R.string.brief_panel_heading)).append('\n');
+        out.append(String.format(Locale.ROOT,
+                "- %s: %d x %d px\n", context.getString(R.string.brief_panel_size),
+                data.panelWidth, data.panelHeight));
+        out.append(String.format(Locale.ROOT, "- %s: %d\n",
+                context.getString(R.string.brief_panel_colors), data.panelColors));
+        out.append("- ").append(context.getString(data.panelColors >= 4
+                ? R.string.brief_palette_four : data.panelColors == 3
+                ? R.string.brief_palette_three : R.string.brief_palette_two)).append('\n');
+        out.append("- ").append(context.getString(R.string.brief_panel_display,
+                data.display.getAliasOrName())).append("\n\n");
+
+        out.append("## ").append(context.getString(R.string.brief_rules_heading)).append('\n');
+        out.append(context.getString(R.string.brief_rules)).append("\n\n");
+
+        out.append("## ").append(context.getString(R.string.brief_schema_heading)).append('\n');
+        out.append(context.getString(R.string.brief_schema_about)).append("\n\n");
+        out.append("```json\n").append(SCHEMA).append("\n```\n\n");
+
+        out.append("## ").append(context.getString(R.string.brief_variables_heading))
+                .append('\n');
+        out.append(context.getString(R.string.brief_variables_about)).append("\n\n");
+        out.append("| name | meaning | right now |\n|---|---|---|\n");
+        final List<DesignVariables.Variable> variables = DesignVariables.catalogue(data);
+        for (final DesignVariables.Variable v : variables) {
+            out.append("| `{{").append(v.name).append("}}` | ").append(v.about).append(" | ")
+                    .append(v.example.isEmpty() ? "-" : v.example.replace('|', '/'))
+                    .append(" |\n");
+        }
+        out.append('\n');
+
+        out.append("## ").append(context.getString(R.string.brief_icons_heading)).append('\n');
+        out.append(context.getString(R.string.brief_icons_about)).append("\n\n");
+        final StringBuilder names = new StringBuilder();
+        for (final de.atc1441.oepllink.oepl.card.OeplGlyphs.Glyph glyph
+                : de.atc1441.oepllink.oepl.card.OeplGlyphs.Glyph.values()) {
+            if (names.length() > 0) {
+                names.append(", ");
+            }
+            names.append('`').append(glyph.name().toLowerCase(Locale.ROOT)).append('`');
+        }
+        out.append(names).append("\n\n");
+
+        if (current != null) {
+            out.append("## ").append(context.getString(R.string.brief_current_heading))
+                    .append('\n');
+            out.append(context.getString(R.string.brief_current_about)).append("\n\n");
+            out.append("```json\n").append(current.toPrettyJson()).append("\n```\n\n");
+        }
+
+        out.append("## ").append(context.getString(R.string.brief_answer_heading)).append('\n');
+        out.append(context.getString(R.string.brief_answer));
+        return out.toString();
+    }
+
+    /** The format itself, written out as an annotated example rather than as a grammar. */
+    private static final String SCHEMA =
+            "{\n"
+            + "  \"format\": \"oepl-design/1\",\n"
+            + "  \"name\": \"Kitchen\",\n"
+            + "  \"fullBleed\": true,        // true: you draw the whole panel. false: the app\n"
+            + "                            //   puts its own title bar and footer around you.\n"
+            + "  \"elements\": [\n"
+            + "    // Every box is given in percent of the panel. 0,0 is the top left corner,\n"
+            + "    // 100,100 the bottom right. w and h are widths, not second corners.\n"
+            + "    {\n"
+            + "      \"type\": \"box\",       // a filled or outlined rectangle\n"
+            + "      \"x\": 0, \"y\": 0, \"w\": 100, \"h\": 16,\n"
+            + "      \"color\": \"ink\",      // ink | accent | paper\n"
+            + "      \"fill\": true,\n"
+            + "      \"stroke\": 0.5         // percent of the panel, when fill is false\n"
+            + "    },\n"
+            + "    {\n"
+            + "      \"type\": \"text\",\n"
+            + "      \"text\": \"{{weather.place}}\",\n"
+            + "      \"x\": 3, \"y\": 1, \"w\": 60, \"h\": 14,\n"
+            + "      \"size\": 0,            // 0: as large as the box allows.\n"
+            + "                            //   otherwise a percentage of the box height,\n"
+            + "                            //   and still shrunk if it would not fit.\n"
+            + "      \"bold\": true,\n"
+            + "      \"align\": \"left\",     // left | center | right\n"
+            + "      \"valign\": \"middle\",  // top | middle | bottom\n"
+            + "      \"color\": \"paper\"\n"
+            + "    },\n"
+            + "    { \"type\": \"line\", \"x\": 0, \"y\": 50, \"w\": 100, \"h\": 0,\n"
+            + "      \"color\": \"ink\", \"stroke\": 0.4 },\n"
+            + "    { \"type\": \"weather_icon\", \"x\": 70, \"y\": 20, \"w\": 28, \"h\": 50 },\n"
+            + "    { \"type\": \"icon\", \"icon\": \"battery\", \"x\": 90, \"y\": 2, \"w\": 8, \"h\": 10 },\n"
+            + "    { \"type\": \"qr\", \"text\": \"https://example.org\",\n"
+            + "      \"x\": 72, \"y\": 40, \"w\": 26, \"h\": 55 },\n"
+            + "    { \"type\": \"image\", \"x\": 0, \"y\": 0, \"w\": 100, \"h\": 100,\n"
+            + "      \"fit\": \"cover\" },   // contain | cover; uses the picture chosen for\n"
+            + "                            //   this display in its settings\n"
+            + "    { \"type\": \"list\", \"source\": \"calendar\", \"rows\": 4,\n"
+            + "      \"x\": 2, \"y\": 55, \"w\": 66, \"h\": 42 },\n"
+            + "                            // source: calendar | notifications | readings |\n"
+            + "                            //   forecast\n"
+            + "    { \"type\": \"bars\", \"x\": 2, \"y\": 70, \"w\": 96, \"h\": 28 }\n"
+            + "                            // the rain of the hours ahead\n"
+            + "  ]\n"
+            + "}";
+}

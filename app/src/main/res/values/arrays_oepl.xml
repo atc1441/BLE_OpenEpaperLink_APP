@@ -1,0 +1,784 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="atc_ble_oepl_ble_adv_interval">
+        <item name="1000">625ms</item>
+        <item name="3200">2000ms</item>
+        <item name="4000">2500ms</item>
+        <item name="5000">3125ms</item>
+        <item name="6000">3750ms</item>
+        <item name="7000">4375ms</item>
+        <item name="8000">5000ms</item>
+        <item name="10000">6250ms</item>
+    </string-array>
+    <string-array name="atc_ble_oepl_ble_adv_interval_values">
+        <item>1000</item>
+        <item>3200</item>
+        <item>4000</item>
+        <item>5000</item>
+        <item>6000</item>
+        <item>7000</item>
+        <item>8000</item>
+        <item>10000</item>
+    </string-array>
+    <string-array name="atc_ble_oepl_models">
+        <item name="29">Gici 213 BW SSD</item>
+        <item name="13">Gici 213 BW ST</item>
+        <item name="30">Gici 213 BW UC</item>
+
+        <item name="11">Gici 213 BWR SSD</item>
+        <item name="28">Gici 213 BWR UC</item>
+        <item name="12">Gici 290 BWR SSD</item>
+        <item name="22">Gici 420 BWR SSD</item>
+
+        <item name="25">HS 213 BW SSD</item>
+        <item name="10">HS 213 BW UC</item>
+        <item name="32">HS 350 BW SSD</item>
+        <item name="4">HS 350 BW UC</item>
+
+        <item name="18">HS 154 BWR H SSD</item>
+        <item name="16">HS 213 BWR SSD</item>
+        <item name="19">HS 213 BWR UC</item>
+        <item name="9">HS 266 BWR SSD</item>
+        <item name="33">HS 266 BWR SSD Offset</item>
+        <item name="24">HS 290 BWR SSD</item>
+        <item name="8">HS 350 BWR SSD</item>
+        <item name="7">HS 350 BWR UC</item>
+        <item name="20">HS 420 BWR SSD</item>
+        <item name="21">HS 420 BWR UC</item>
+
+        <item name="5">HS 200 BWY SSD</item>
+        <item name="35">HS 346 BWY UC</item>
+        <item name="3">HS 350 BWY SSD</item>
+        <item name="1">HS 350 BWY UC</item>
+        <item name="2">HS 350 BWY UC Inverted</item>
+        <item name="31">HS 583 BWY UC</item>
+        <item name="6">HS 750 BWY UC</item>
+
+        <!-- hack, not officially in the list -->
+        <item name="10000">HS 154 BWRY JD</item>
+
+        <item name="38">HS 200 BWRY JD</item>
+        <item name="40">HS 260 BWRY JD</item>
+        <item name="17">HS 350 BWRY JD</item>
+        <item name="37">HS 750 BWRY JD</item>
+
+        <item name="26">TI 581 BW</item>
+        <item name="27">TI 581 BWR</item>
+        <item name="34">TI 581 BWR UC</item>
+        <item name="14">TI 970 BWR</item>
+        <item name="15">TI 1200 BWR</item>
+        <item name="23">TI 1200 BWR V2</item>
+
+        <item name="41">WO 260 BWRY JD V2</item>
+        <item name="36">WO 290 BWRY JD</item>
+        <item name="39">WO 290 BWRY JD V2</item>
+
+    </string-array>
+    <string-array name="atc_ble_oepl_models_values">
+        <item>29</item>
+        <item>13</item>
+        <item>30</item>
+
+        <item>11</item>
+        <item>28</item>
+        <item>12</item>
+        <item>22</item>
+
+        <item>25</item>
+        <item>10</item>
+        <item>32</item>
+        <item>4</item>
+
+        <item>18</item>
+        <item>16</item>
+        <item>19</item>
+        <item>9</item>
+        <item>33</item>
+        <item>24</item>
+        <item>8</item>
+        <item>7</item>
+        <item>20</item>
+        <item>21</item>
+
+        <item>5</item>
+        <item>35</item>
+        <item>3</item>
+        <item>1</item>
+        <item>2</item>
+        <item>31</item>
+        <item>6</item>
+
+        <!-- hack, not officially in the list -->
+        <item>10000</item>
+
+        <item>38</item>
+        <item>40</item>
+        <item>17</item>
+        <item>37</item>
+
+        <item>26</item>
+        <item>27</item>
+        <item>34</item>
+        <item>14</item>
+        <item>15</item>
+        <item>23</item>
+
+        <item>41</item>
+        <item>36</item>
+        <item>39</item>
+    </string-array>
+    <string-array name="oepl_weather_accent">
+        <item>@string/oepl_weather_accent_auto</item>
+        <item>Red</item>
+        <item>Yellow</item>
+    </string-array>
+    <string-array name="oepl_weather_accent_values" translatable="false">
+        <item>auto</item>
+        <item>red</item>
+        <item>yellow</item>
+    </string-array>
+    <string-array name="oepl_weather_calendar_days">
+        <item>1 day</item>
+        <item>2 days</item>
+        <item>3 days</item>
+        <item>4 days</item>
+        <item>5 days</item>
+        <item>7 days</item>
+    </string-array>
+    <string-array name="oepl_weather_calendar_days_values" translatable="false">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>7</item>
+    </string-array>
+    <string-array name="oepl_weather_calendar_events">
+        <item>2 appointments</item>
+        <item>3 appointments</item>
+        <item>4 appointments</item>
+        <item>6 appointments</item>
+        <item>8 appointments</item>
+    </string-array>
+    <string-array name="oepl_weather_calendar_events_values" translatable="false">
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>6</item>
+        <item>8</item>
+    </string-array>
+    <string-array name="oepl_weather_catch_up">
+        <item>5 minutes</item>
+        <item>10 minutes</item>
+        <item>15 minutes</item>
+        <item>30 minutes</item>
+        <item>1 hour</item>
+        <item>2 hours</item>
+    </string-array>
+    <string-array name="oepl_weather_catch_up_values" translatable="false">
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>120</item>
+    </string-array>
+    <string-array name="oepl_weather_connect_attempts">
+        <item>1 attempt</item>
+        <item>2 attempts</item>
+        <item>3 attempts</item>
+        <item>4 attempts</item>
+        <item>5 attempts</item>
+    </string-array>
+    <string-array name="oepl_weather_connect_attempts_values" translatable="false">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+    <string-array name="oepl_weather_connect_window">
+        <item>10 seconds</item>
+        <item>20 seconds</item>
+        <item>30 seconds</item>
+        <item>45 seconds</item>
+        <item>60 seconds</item>
+    </string-array>
+    <string-array name="oepl_weather_connect_window_values" translatable="false">
+        <item>10</item>
+        <item>20</item>
+        <item>30</item>
+        <item>45</item>
+        <item>60</item>
+    </string-array>
+    <string-array name="oepl_weather_content">
+        <item>@string/oepl_content_oepl_weather</item>
+        <item>@string/oepl_content_oepl_forecast</item>
+        <item>@string/oepl_content_oepl_rain</item>
+        <item>@string/oepl_content_oepl_date</item>
+        <item>@string/oepl_content_oepl_clock</item>
+        <item>@string/oepl_content_oepl_calendar</item>
+        <item>@string/oepl_content_oepl_calendar_week</item>
+        <item>@string/oepl_content_panel_month</item>
+        <item>@string/oepl_content_oepl_rss</item>
+        <item>@string/oepl_content_oepl_qr</item>
+        <item>@string/oepl_content_oepl_count_days</item>
+        <item>@string/oepl_content_oepl_count_hours</item>
+        <item>@string/oepl_content_oepl_info</item>
+        <item>@string/oepl_content_panel_big</item>
+        <item>@string/oepl_content_panel_bars</item>
+        <item>@string/oepl_content_panel_sun</item>
+        <item>@string/oepl_content_panel_tiles</item>
+        <item>@string/oepl_content_panel_board</item>
+        <item>@string/oepl_content_panel_poster</item>
+        <item>@string/oepl_content_panel_grid</item>
+        <item>@string/oepl_content_panel_hero</item>
+        <item>@string/oepl_content_panel_list</item>
+        <item>@string/oepl_content_panel_graph</item>
+        <item>@string/oepl_content_panel_quad</item>
+        <item>@string/oepl_content_panel_wall</item>
+        <item>@string/oepl_content_weather</item>
+        <item>@string/oepl_content_date</item>
+        <item>@string/oepl_content_calendar</item>
+        <item>@string/oepl_content_text</item>
+        <item>@string/oepl_content_status</item>
+        <item>@string/oepl_content_weather_calendar</item>
+        <item>@string/oepl_content_weather_date</item>
+        <item>@string/oepl_content_date_calendar</item>
+        <item>@string/oepl_content_clock</item>
+        <item>@string/oepl_content_notifications</item>
+        <item>@string/oepl_content_music</item>
+        <item>@string/oepl_content_hourly</item>
+        <item>@string/oepl_content_forecast</item>
+        <item>@string/oepl_content_clock_weather</item>
+        <item>@string/oepl_content_weather_notifications</item>
+        <item>@string/oepl_content_calendar_notifications</item>
+        <item>@string/oepl_content_dashboard</item>
+        <item>@string/oepl_content_image</item>
+        <item>@string/oepl_content_image_url</item>
+    </string-array>
+    <string-array name="oepl_weather_content_values" translatable="false">
+        <item>oepl_4</item>
+        <item>oepl_8</item>
+        <item>oepl_16</item>
+        <item>oepl_1</item>
+        <item>oepl_29</item>
+        <item>oepl_11</item>
+        <item>oepl_11w</item>
+        <item>panel_month</item>
+        <item>oepl_9</item>
+        <item>oepl_10</item>
+        <item>oepl_2</item>
+        <item>oepl_3</item>
+        <item>oepl_21</item>
+        <item>panel_big</item>
+        <item>panel_bars</item>
+        <item>panel_sun</item>
+        <item>panel_tiles</item>
+        <item>panel_board</item>
+        <item>panel_poster</item>
+        <item>panel_grid</item>
+        <item>panel_hero</item>
+        <item>panel_list</item>
+        <item>panel_graph</item>
+        <item>panel_quad</item>
+        <item>panel_wall</item>
+        <item>weather</item>
+        <item>date</item>
+        <item>calendar</item>
+        <item>text</item>
+        <item>status</item>
+        <item>weather_calendar</item>
+        <item>weather_date</item>
+        <item>date_calendar</item>
+        <item>clock</item>
+        <item>notifications</item>
+        <item>music</item>
+        <item>hourly</item>
+        <item>forecast</item>
+        <item>clock_weather</item>
+        <item>weather_notifications</item>
+        <item>calendar_notifications</item>
+        <item>dashboard</item>
+        <item>image</item>
+        <item>image_url</item>
+    </string-array>
+    <string-array name="oepl_weather_forecast_days">
+        <item>none</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+    </string-array>
+    <string-array name="oepl_weather_forecast_days_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+    </string-array>
+    <string-array name="oepl_weather_forecast_hours">
+        <item>6 hours</item>
+        <item>12 hours</item>
+        <item>18 hours</item>
+        <item>24 hours</item>
+    </string-array>
+    <string-array name="oepl_weather_forecast_hours_values" translatable="false">
+        <item>6</item>
+        <item>12</item>
+        <item>18</item>
+        <item>24</item>
+    </string-array>
+    <string-array name="oepl_weather_frame">
+        <item>@string/oepl_frame_bars</item>
+        <item>@string/oepl_frame_clean</item>
+        <item>@string/oepl_frame_bold</item>
+    </string-array>
+    <string-array name="oepl_weather_frame_values" translatable="false">
+        <item>BARS</item>
+        <item>CLEAN</item>
+        <item>BOLD</item>
+    </string-array>
+    <string-array name="oepl_weather_image_dither">
+        <item>@string/oepl_image_dither_diffusion</item>
+        <item>@string/oepl_image_dither_ordered</item>
+        <item>@string/oepl_image_dither_none</item>
+    </string-array>
+    <string-array name="oepl_weather_image_dither_values" translatable="false">
+        <item>diffusion</item>
+        <item>ordered</item>
+        <item>none</item>
+    </string-array>
+    <string-array name="oepl_weather_image_fit">
+        <item>@string/oepl_image_fit_contain</item>
+        <item>@string/oepl_image_fit_cover</item>
+        <item>@string/oepl_image_fit_stretch</item>
+    </string-array>
+    <string-array name="oepl_weather_image_fit_values" translatable="false">
+        <item>contain</item>
+        <item>cover</item>
+        <item>stretch</item>
+    </string-array>
+    <string-array name="oepl_weather_min_gap">
+        <item>1 minute</item>
+        <item>2 minutes</item>
+        <item>5 minutes</item>
+        <item>10 minutes</item>
+        <item>20 minutes</item>
+    </string-array>
+    <string-array name="oepl_weather_min_gap_values" translatable="false">
+        <item>1</item>
+        <item>2</item>
+        <item>5</item>
+        <item>10</item>
+        <item>20</item>
+    </string-array>
+    <string-array name="oepl_weather_models">
+        <item>@string/oepl_weather_model_auto</item>
+        <item>0x00  M2 1.54&quot;  152x152</item>
+        <item>0x01  M2 2.9&quot;  296x128</item>
+        <item>0x02  M2 4.2&quot;  400x300</item>
+        <item>0x03  M2 2.2&quot;  212x104</item>
+        <item>0x04  M2 2.6&quot;  296x152</item>
+        <item>0x05  M2 7.4&quot;  640x384</item>
+        <item>0x06  Opticon 2.2&quot;  250x128</item>
+        <item>0x07  Opticon 2.9&quot;  296x128</item>
+        <item>0x08  Opticon 4.2&quot;  400x300</item>
+        <item>0x09  Opticon 7.5&quot;  640x384</item>
+        <item>0x11  M2 2.9&quot; (UC8151)  296x128</item>
+        <item>0x12  M2 4.2&quot; UC  400x300</item>
+        <item>0x21  ST‐GM29XXF 2.9&quot;  296x128</item>
+        <item>0x22  M2 2.7&quot;  264x176</item>
+        <item>0x26  M2 7.5&quot; BW  640x384</item>
+        <item>0x27  ST‐GM29MT1 2.9&quot;  296x128</item>
+        <item>0x28  M3 1.6&quot; BWRY  168x168</item>
+        <item>0x29  M3 2.4&quot; BWRY  296x168</item>
+        <item>0x2A  M3 3.0&quot; BWRY  400x168</item>
+        <item>0x2B  M3 2.9&quot; BWRY  384x168</item>
+        <item>0x2C  M3 4.3&quot; BWRY  522x152</item>
+        <item>0x2D  M3 12.2&quot;  960x768</item>
+        <item>0x2E  M3 9.7&quot;  960x672</item>
+        <item>0x2F  M3 4.3&quot;  522x152</item>
+        <item>0x30  M3 1.6&quot;  200x200</item>
+        <item>0x31  M3 2.2&quot;  296x160</item>
+        <item>0x32  M3 2.6&quot;  360x184</item>
+        <item>0x33  M3 2.9&quot;  384x168</item>
+        <item>0x34  M3 4.2&quot;  400x300</item>
+        <item>0x35  M3 6.0&quot;  600x448</item>
+        <item>0x36  M3 7.5&quot;  800x480</item>
+        <item>0x37  M3 11.6&quot;  960x640</item>
+        <item>0x38  M3 8.2&quot; BWRY  1024x576</item>
+        <item>0x3C  M3 4.2&quot; BWY  400x300</item>
+        <item>0x40  M3 2.9&quot; BW  384x168</item>
+        <item>0x41  M3 5.85&quot;  792x272</item>
+        <item>0x42  M3 5.85&quot; BW  792x272</item>
+        <item>0x43  M3 1.3&quot; Peghook  144x200</item>
+        <item>0x44  M3 5.81&quot; BW  720x256</item>
+        <item>0x45  M3 2.2 Lite&quot;  250x128</item>
+        <item>0x46  M3 2.2&quot; BW  296x160</item>
+        <item>0x47  M3 2.7&quot;  300x200</item>
+        <item>0x48  M3 5.81&quot; BWR  720x256</item>
+        <item>0x49  M3 5.81&quot; V2 BWR  720x256</item>
+        <item>0x4A  M3 1.6&quot; 200px BWRY  200x200</item>
+        <item>0x4B  M3 2.2&quot; BWRY  296x160</item>
+        <item>0x4C  M3 7.5&quot; BWRY  800x480</item>
+        <item>0x4D  M3 11.6&quot; BWRY  960x640</item>
+        <item>0x4E  M3 2.6&quot; BW  360x184</item>
+        <item>0x4F  M3 2.6&quot; BWRY  360x184</item>
+        <item>0x50  HD150 5.83&quot; BWR  648x480</item>
+        <item>0x53  M3 3.5&quot; BWRY RTL  480x224</item>
+        <item>0x54  HS BW 2.13&quot;  256x128</item>
+        <item>0x55  HS BWR 2.13&quot;  256x128</item>
+        <item>0x56  HS BWR 2.66&quot;  296x152</item>
+        <item>0x57  TLSR BWR 1.54&quot;  200x200</item>
+        <item>0x58  TLSR BW 2.13&quot;  256x128</item>
+        <item>0x59  TLSR BWR 2.13&quot;  264x136</item>
+        <item>0x5A  HS BW 2.13&quot; LowRes  212x104</item>
+        <item>0x60  HS BWY 3.5&quot;  384x184</item>
+        <item>0x61  HS BWR 3.5&quot;  384x184</item>
+        <item>0x62  HS BW 3.5&quot;  384x184</item>
+        <item>0x63  TLSR BWR 4.2&quot;  400x300</item>
+        <item>0x66  HS BWY 7,5&quot;  800x480</item>
+        <item>0x67  HS 2.00&quot; BWY  152x200</item>
+        <item>0x68  HS BWY 3.46&quot;  480x176</item>
+        <item>0x69  TLSR BW 2.13&quot;  250x136</item>
+        <item>0x6A  HS BWR 5,83&quot;  648x480</item>
+        <item>0x6B  HS BWRY 7,5&quot;  800x480</item>
+        <item>0x6C  HS BWRY 2,00&quot;  152x200</item>
+        <item>0x6D  HS BWRY 3,5&quot;  384x184</item>
+        <item>0x6E  HS BWRY 2,9&quot;  296x128</item>
+        <item>0x6F  HS BWRY 2,60&quot;  296x152</item>
+        <item>0x70  HS 2.9&quot; HighRes  384x168</item>
+        <item>0x71  HS 2.13&quot; BWR High Res  296x144</item>
+        <item>0x80  Chroma 7.4&quot;  640x384</item>
+        <item>0x81  Chroma Aeon 74 7.4&quot;  800x480</item>
+        <item>0x82  Chroma29 2.9&quot;  296x128</item>
+        <item>0x83  Chroma42 4.2&quot;  400x300</item>
+        <item>0x90  M3 4.2&quot; BWRY  400x300</item>
+        <item>0x91  M3 1.6&quot; 200px BWRY  200x200</item>
+        <item>0x92  M3 3.5&quot; BWRY  384x184</item>
+        <item>0x93  M3 6.0&quot; BWRY  600x448</item>
+        <item>0xB0  Gicisky BLE EPD BW 2.13&quot;  250x128</item>
+        <item>0xB1  Gicisky BLE EPD BWR 2.13&quot;  250x128</item>
+        <item>0xB2  Gicisky BLE EPD BW 2.9&quot;  296x128</item>
+        <item>0xB3  Gicisky BLE EPD BWR 2.9&quot;  296x128</item>
+        <item>0xB5  Gicisky BLE EPD BWR 4.2&quot;  400x300</item>
+        <item>0xBA  Gicisky BLE TFT 2.13&quot;  250x136</item>
+        <item>0xBB  Gicisky BLE EPD BWRY 2.9&quot;  296x128</item>
+        <item>0xBD  BLE EPD BWR 2.9&quot; Silabs  384x168</item>
+        <item>0xBE  ATC MiThermometer BLE  6x8</item>
+        <item>0xC0  BWRY example  360x184</item>
+        <item>0xC1  ACeP 4.01  640x400</item>
+        <item>0xC2  Spectra 7.3  800x480</item>
+        <item>0xD0  GFSK10 2.7&quot; BWR 176x264  264x176</item>
+        <item>0xD1  GFSK10 1.54&quot; BWR 152x152  152x152</item>
+        <item>0xD2  GFSK10 2.13&quot; BWR 212x104  212x104</item>
+        <item>0xD3  GFSK10 7.4&quot; BWR 800x480  800x480</item>
+        <item>0xD4  GFSK10 12.2&quot; BWR 960x768  960x768</item>
+        <item>0xD5  GFSK10 9.7&quot; BWR 960x672  960x672</item>
+        <item>0xE0  TFT 320x172  320x172</item>
+        <item>0xE1  TFT 160x80  160x80</item>
+        <item>0xE2  LILYGO TPANEL 4&quot;  480x480</item>
+        <item>0xE3  GDEM1085Z51 10.85&quot;  1360x480</item>
+        <item>0xE4  BLE TFT 128x128  128x128</item>
+        <item>0xE5  TFT 240x320  320x172</item>
+        <item>0xF0  SLT‐EM007 Segmented  0x0</item>
+        <item>0xFA  ConfigMode  0x0</item>
+    </string-array>
+    <string-array name="oepl_weather_models_values" translatable="false">
+        <item>-1</item>
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>17</item>
+        <item>18</item>
+        <item>33</item>
+        <item>34</item>
+        <item>38</item>
+        <item>39</item>
+        <item>40</item>
+        <item>41</item>
+        <item>42</item>
+        <item>43</item>
+        <item>44</item>
+        <item>45</item>
+        <item>46</item>
+        <item>47</item>
+        <item>48</item>
+        <item>49</item>
+        <item>50</item>
+        <item>51</item>
+        <item>52</item>
+        <item>53</item>
+        <item>54</item>
+        <item>55</item>
+        <item>56</item>
+        <item>60</item>
+        <item>64</item>
+        <item>65</item>
+        <item>66</item>
+        <item>67</item>
+        <item>68</item>
+        <item>69</item>
+        <item>70</item>
+        <item>71</item>
+        <item>72</item>
+        <item>73</item>
+        <item>74</item>
+        <item>75</item>
+        <item>76</item>
+        <item>77</item>
+        <item>78</item>
+        <item>79</item>
+        <item>80</item>
+        <item>83</item>
+        <item>84</item>
+        <item>85</item>
+        <item>86</item>
+        <item>87</item>
+        <item>88</item>
+        <item>89</item>
+        <item>90</item>
+        <item>96</item>
+        <item>97</item>
+        <item>98</item>
+        <item>99</item>
+        <item>102</item>
+        <item>103</item>
+        <item>104</item>
+        <item>105</item>
+        <item>106</item>
+        <item>107</item>
+        <item>108</item>
+        <item>109</item>
+        <item>110</item>
+        <item>111</item>
+        <item>112</item>
+        <item>113</item>
+        <item>128</item>
+        <item>129</item>
+        <item>130</item>
+        <item>131</item>
+        <item>144</item>
+        <item>145</item>
+        <item>146</item>
+        <item>147</item>
+        <item>176</item>
+        <item>177</item>
+        <item>178</item>
+        <item>179</item>
+        <item>181</item>
+        <item>186</item>
+        <item>187</item>
+        <item>189</item>
+        <item>190</item>
+        <item>192</item>
+        <item>193</item>
+        <item>194</item>
+        <item>208</item>
+        <item>209</item>
+        <item>210</item>
+        <item>211</item>
+        <item>212</item>
+        <item>213</item>
+        <item>224</item>
+        <item>225</item>
+        <item>226</item>
+        <item>227</item>
+        <item>228</item>
+        <item>229</item>
+        <item>240</item>
+        <item>250</item>
+    </string-array>
+    <string-array name="oepl_weather_notification_count">
+        <item>2 notifications</item>
+        <item>3 notifications</item>
+        <item>4 notifications</item>
+        <item>6 notifications</item>
+        <item>8 notifications</item>
+    </string-array>
+    <string-array name="oepl_weather_notification_count_values" translatable="false">
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>6</item>
+        <item>8</item>
+    </string-array>
+    <string-array name="oepl_weather_quad">
+        <item>@string/oepl_quad_none</item>
+        <item>@string/oepl_content_oepl_weather</item>
+        <item>@string/oepl_content_oepl_forecast</item>
+        <item>@string/oepl_content_oepl_rain</item>
+        <item>@string/oepl_content_oepl_date</item>
+        <item>@string/oepl_content_oepl_clock</item>
+        <item>@string/oepl_content_oepl_calendar</item>
+        <item>@string/oepl_content_oepl_calendar_week</item>
+        <item>@string/oepl_content_panel_month</item>
+        <item>@string/oepl_content_oepl_rss</item>
+        <item>@string/oepl_content_oepl_qr</item>
+        <item>@string/oepl_content_oepl_count_days</item>
+        <item>@string/oepl_content_oepl_count_hours</item>
+        <item>@string/oepl_content_oepl_info</item>
+        <item>@string/oepl_content_panel_big</item>
+        <item>@string/oepl_content_panel_bars</item>
+        <item>@string/oepl_content_panel_sun</item>
+        <item>@string/oepl_content_panel_tiles</item>
+        <item>@string/oepl_content_panel_board</item>
+        <item>@string/oepl_content_panel_poster</item>
+        <item>@string/oepl_content_panel_grid</item>
+        <item>@string/oepl_content_panel_hero</item>
+        <item>@string/oepl_content_panel_list</item>
+        <item>@string/oepl_content_panel_graph</item>
+        <item>@string/oepl_content_panel_wall</item>
+        <item>@string/oepl_content_weather</item>
+        <item>@string/oepl_content_date</item>
+        <item>@string/oepl_content_calendar</item>
+        <item>@string/oepl_content_text</item>
+        <item>@string/oepl_content_status</item>
+        <item>@string/oepl_content_weather_calendar</item>
+        <item>@string/oepl_content_weather_date</item>
+        <item>@string/oepl_content_date_calendar</item>
+        <item>@string/oepl_content_clock</item>
+        <item>@string/oepl_content_notifications</item>
+        <item>@string/oepl_content_music</item>
+        <item>@string/oepl_content_hourly</item>
+        <item>@string/oepl_content_forecast</item>
+        <item>@string/oepl_content_clock_weather</item>
+        <item>@string/oepl_content_weather_notifications</item>
+        <item>@string/oepl_content_calendar_notifications</item>
+        <item>@string/oepl_content_dashboard</item>
+        <item>@string/oepl_content_image</item>
+        <item>@string/oepl_content_image_url</item>
+    </string-array>
+    <string-array name="oepl_weather_quad_values" translatable="false">
+        <item></item>
+        <item>oepl_4</item>
+        <item>oepl_8</item>
+        <item>oepl_16</item>
+        <item>oepl_1</item>
+        <item>oepl_29</item>
+        <item>oepl_11</item>
+        <item>oepl_11w</item>
+        <item>panel_month</item>
+        <item>oepl_9</item>
+        <item>oepl_10</item>
+        <item>oepl_2</item>
+        <item>oepl_3</item>
+        <item>oepl_21</item>
+        <item>panel_big</item>
+        <item>panel_bars</item>
+        <item>panel_sun</item>
+        <item>panel_tiles</item>
+        <item>panel_board</item>
+        <item>panel_poster</item>
+        <item>panel_grid</item>
+        <item>panel_hero</item>
+        <item>panel_list</item>
+        <item>panel_graph</item>
+        <item>panel_wall</item>
+        <item>weather</item>
+        <item>date</item>
+        <item>calendar</item>
+        <item>text</item>
+        <item>status</item>
+        <item>weather_calendar</item>
+        <item>weather_date</item>
+        <item>date_calendar</item>
+        <item>clock</item>
+        <item>notifications</item>
+        <item>music</item>
+        <item>hourly</item>
+        <item>forecast</item>
+        <item>clock_weather</item>
+        <item>weather_notifications</item>
+        <item>calendar_notifications</item>
+        <item>dashboard</item>
+        <item>image</item>
+        <item>image_url</item>
+    </string-array>
+    <string-array name="oepl_weather_reading_groups">
+        <item>@string/oepl_group_weather</item>
+        <item>@string/oepl_group_house</item>
+        <item>@string/oepl_group_events</item>
+        <item>@string/oepl_group_devices</item>
+    </string-array>
+    <string-array name="oepl_weather_reading_groups_values" translatable="false">
+        <item>weather</item>
+        <item>house</item>
+        <item>events</item>
+        <item>devices</item>
+    </string-array>
+    <string-array name="oepl_weather_rotation">
+        <item>@string/oepl_weather_rotation_auto</item>
+        <item>0°</item>
+        <item>90°</item>
+        <item>180°</item>
+        <item>270°</item>
+    </string-array>
+    <string-array name="oepl_weather_rotation_values" translatable="false">
+        <item>-1</item>
+        <item>0</item>
+        <item>90</item>
+        <item>180</item>
+        <item>270</item>
+    </string-array>
+    <string-array name="oepl_weather_update_interval">
+        <item>5 minutes</item>
+        <item>10 minutes</item>
+        <item>15 minutes</item>
+        <item>30 minutes</item>
+        <item>1 hour</item>
+        <item>2 hours</item>
+        <item>4 hours</item>
+        <item>8 hours</item>
+        <item>12 hours</item>
+        <item>24 hours</item>
+    </string-array>
+    <string-array name="oepl_weather_update_interval_values" translatable="false">
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+        <item>120</item>
+        <item>240</item>
+        <item>480</item>
+        <item>720</item>
+        <item>1440</item>
+    </string-array>
+    <string-array name="oepl_weather_wind_unit">
+        <item>@string/oepl_wind_beaufort</item>
+        <item>@string/oepl_wind_ms</item>
+    </string-array>
+    <string-array name="oepl_weather_wind_unit_values" translatable="false">
+        <item>beaufort</item>
+        <item>ms</item>
+    </string-array>
+    <string-array name="oepl_weather_led_colors">
+        <item>@string/red</item>
+        <item>@string/green</item>
+        <item>@string/blue</item>
+        <item>@string/yellow</item>
+        <item>@string/white</item>
+    </string-array>
+    <string-array name="oepl_weather_led_colors_values" translatable="false">
+        <item>red</item>
+        <item>green</item>
+        <item>blue</item>
+        <item>yellow</item>
+        <item>white</item>
+    </string-array>
+</resources>

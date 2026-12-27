@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="@string/pref_app_units">
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="pref_app_fahrenheit"
+            android:summary="@string/pref_app_fahrenheit_summary"
+            android:title="@string/pref_app_fahrenheit_title" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="pref_app_name_tags"
+            android:summary="@string/pref_app_name_tags_summary"
+            android:title="@string/pref_app_name_tags_title" />
+        <ListPreference
+            android:defaultValue="system"
+            android:entries="@array/app_theme"
+            android:entryValues="@array/app_theme_values"
+            android:key="pref_app_theme"
+            android:title="@string/pref_app_theme_title"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_app_background">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="pref_app_background_service"
+            android:summary="@string/pref_app_background_service_summary"
+            android:title="@string/pref_app_background_service_title" />
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="pref_app_read_notifications"
+            android:summary="@string/pref_app_read_notifications_summary"
+            android:title="@string/pref_app_read_notifications_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_app_ap">
+        <EditTextPreference
+            android:defaultValue=""
+            android:key="pref_access_point"
+            android:summary="@string/pref_app_ap_url_summary"
+            android:title="@string/pref_app_ap_url_title" />
+        <Preference
+            android:key="pref_app_ap_check"
+            android:summary="@string/pref_app_ap_check_summary"
+            android:title="@string/pref_app_ap_check_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_app_diagnostics">
+        <Preference
+            android:key="pref_app_health"
+            android:summary="@string/pref_app_health_summary"
+            android:title="@string/pref_app_health_title" />
+    </PreferenceCategory>
+</androidx.preference.PreferenceScreen>

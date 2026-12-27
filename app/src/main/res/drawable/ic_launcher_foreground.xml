@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- a panel with three lines of ink on it, inside the safe zone of an adaptive icon -->
+    <path
+        android:fillColor="#FFF7F4EC"
+        android:pathData="M30,32h48a3,3 0,0 1,3 3v38a3,3 0,0 1,-3 3H30a3,3 0,0 1,-3 -3V35a3,3 0,0 1,3 -3z" />
+    <path
+        android:fillColor="#FF1C2634"
+        android:pathData="M34,41h20v5H34zM34,52h40v4H34zM34,61h30v4H34z" />
+    <path
+        android:fillColor="#FFCB3A33"
+        android:pathData="M58,41h16v5H58z" />
+</vector>
