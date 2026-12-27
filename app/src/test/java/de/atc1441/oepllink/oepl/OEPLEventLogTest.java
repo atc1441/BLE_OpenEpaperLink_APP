@@ -23,8 +23,8 @@ import java.util.List;
 @Config(sdk = 34, manifest = Config.NONE)
 public class OEPLEventLogTest {
 
-    private static final String ONE = "FF:FC:4F:05:E4:31";
-    private static final String OTHER = "FF:FC:4F:05:E4:32";
+    private static final String ONE = "AC:DE:48:00:E4:31";
+    private static final String OTHER = "AC:DE:48:00:E4:32";
 
     private Context context;
 

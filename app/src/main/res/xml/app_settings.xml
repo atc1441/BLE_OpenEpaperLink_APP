@@ -36,6 +36,17 @@
             android:title="@string/pref_app_read_notifications_title" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/pref_app_updates">
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            android:key="pref_app_check_for_updates"
+            android:summary="@string/pref_app_check_for_updates_summary"
+            android:title="@string/pref_app_check_for_updates_title" />
+        <Preference
+            android:key="pref_app_check_now"
+            android:title="@string/pref_app_check_now_title" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/pref_app_ap">
         <EditTextPreference
             android:defaultValue=""

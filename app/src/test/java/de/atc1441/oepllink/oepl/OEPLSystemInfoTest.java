@@ -28,7 +28,7 @@ import de.atc1441.oepllink.core.App;
 @Config(sdk = 34, manifest = Config.NONE)
 public class OEPLSystemInfoTest {
 
-    private static final String ADDRESS = "FF:FC:4F:05:E4:41";
+    private static final String ADDRESS = "AC:DE:48:00:E4:41";
 
     @Before
     public void setUp() {

@@ -24,6 +24,8 @@ public final class AppPrefs {
     public static final String PREF_DISPLAY_ORDER = "pref_app_display_order";
     /** Whether the ones marked as favourites are lifted above the rest. */
     public static final String PREF_FAVOURITES_FIRST = "pref_app_favourites_first";
+    /** Whether the app asks the release page now and then whether a newer build exists. */
+    public static final String PREF_CHECK_FOR_UPDATES = "pref_app_check_for_updates";
 
     private AppPrefs() {
     }
@@ -62,6 +64,10 @@ public final class AppPrefs {
 
     public static void setFavouritesFirst(final boolean first) {
         prefs().edit().putBoolean(PREF_FAVOURITES_FIRST, first).apply();
+    }
+
+    public static boolean checkForUpdates() {
+        return prefs().getBoolean(PREF_CHECK_FOR_UPDATES, true);
     }
 
     public static String theme() {

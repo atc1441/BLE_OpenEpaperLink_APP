@@ -36,10 +36,12 @@ import de.atc1441.oepllink.core.Notify;
 import de.atc1441.oepllink.core.OeplDisplay;
 import de.atc1441.oepllink.core.Permissions;
 import de.atc1441.oepllink.net.ApTransport;
+import de.atc1441.oepllink.net.AppUpdates;
 import de.atc1441.oepllink.oepl.OEPLPrefs;
 import de.atc1441.oepllink.oepl.OEPLStatusStore;
 import de.atc1441.oepllink.oepl.OEPLTagTypes;
 import de.atc1441.oepllink.service.OeplService;
+import de.atc1441.oepllink.service.UpdateCheck;
 import de.atc1441.oepllink.service.UpdateScheduler;
 
 /**
@@ -50,6 +52,8 @@ import de.atc1441.oepllink.service.UpdateScheduler;
  * still alive: when it was last heard of its own accord, and what its cell is down to.
  */
 public class MainActivity extends BaseActivity {
+    private static final de.atc1441.oepllink.core.log.Logger LOG =
+            de.atc1441.oepllink.core.log.LoggerFactory.getLogger(MainActivity.class);
 
     private RecyclerView list;
     private View empty;
@@ -85,7 +89,44 @@ public class MainActivity extends BaseActivity {
             Permissions.askForNotifications(this);
         }
         OeplService.start(this);
+        UpdateCheck.schedule(this);
     }
+
+    /**
+     * Asks about a newer build when the last answer has gone stale, which is what opening the
+     * app counts as. The job does the same every few hours; this is for the person who opens
+     * the app after a week and would otherwise wait for the next slot.
+     */
+    private void lookForANewerBuild() {
+        // What is already known is said at once, without asking anybody: the answer may have
+        // come in hours ago, while the app was shut.
+        final AppUpdates.Release known = AppUpdates.pending(this);
+        if (known != null && !AppUpdates.quietAbout(known.version)) {
+            tellAboutIt(known);
+            return;
+        }
+        if (!AppUpdates.worthAsking()) {
+            return;
+        }
+        new Thread(() -> {
+            final AppUpdates.Release release = UpdateCheck.look(getApplicationContext(), false);
+            if (release == null || AppUpdates.quietAbout(release.version)) {
+                return;
+            }
+            runOnUiThread(() -> tellAboutIt(release));
+        }, "update-check").start();
+    }
+
+    private void tellAboutIt(final AppUpdates.Release release) {
+        runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                UpdateUi.offer(this, release);
+        });
+    }
+
+
 
     @Override
     public boolean onCreateOptionsMenu(final Menu menu) {
@@ -184,6 +225,7 @@ public class MainActivity extends BaseActivity {
         super.onResume();
         adapter.reload();
         updateEmptyState();
+        lookForANewerBuild();
     }
 
     @Override

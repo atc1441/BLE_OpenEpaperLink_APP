@@ -17,6 +17,9 @@
         android:maxSdkVersion="30" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only to hand the downloaded app to Android's own installer. Android asks the person
+         before it lets this app do that at all, and the installer asks again. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- The schedule. An update is an alarm, and an alarm the system is free to postpone is a
@@ -117,6 +120,16 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.bluetooth.adapter.action.STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The system says here when the new app has finished downloading; usually nothing
+             of this app is open at that moment, so it cannot be a screen that listens. -->
+        <receiver
+            android:name=".service.UpdateDownload$Finished"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
             </intent-filter>
         </receiver>
     </application>

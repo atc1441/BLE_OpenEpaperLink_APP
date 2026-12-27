@@ -277,7 +277,7 @@ public final class OeplDemo {
                             new OeplInfoCard.Row("Firmware", "124 (OpenEPaperLink)"),
                             new OeplInfoCard.Row("Akku", "3,07 V (95%), gemessen 12:40"),
                             new OeplInfoCard.Row("Temperatur", "23 °C am Panel"),
-                            new OeplInfoCard.Row("MAC", "FF:FC:4F:05:E4:11"),
+                            new OeplInfoCard.Row("MAC", "AC:DE:48:00:E4:11"),
                             new OeplInfoCard.Row("Telefon", "64%, laedt nicht"),
                             new OeplInfoCard.Row("Stand", "15.10.2026 22:15:43")));
                 }
@@ -287,7 +287,7 @@ public final class OeplDemo {
                         new OeplInfoCard.Row("Firmware", "124"),
                         new OeplInfoCard.Row("Akku", "3,07 V (95%)"),
                         new OeplInfoCard.Row("Temperatur", "23 °C"),
-                        new OeplInfoCard.Row("MAC", "FF:FC:4F:05:E4:11"),
+                        new OeplInfoCard.Row("MAC", "AC:DE:48:00:E4:11"),
                         new OeplInfoCard.Row("Telefon", "64%"),
                         new OeplInfoCard.Row("Stand", "15.10. 22:15")));
 

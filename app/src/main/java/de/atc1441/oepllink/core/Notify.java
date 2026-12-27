@@ -78,6 +78,26 @@ public final class Notify {
                 .build());
     }
 
+    /**
+     * The same, with a fixed id so it replaces itself rather than stacking up, and with
+     * somewhere to go when it is tapped.
+     */
+    public static void say(final Context context, final int id, final String title,
+            final String message, final android.app.PendingIntent tap) {
+        final NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager == null) {
+            return;
+        }
+        manager.notify(id, new NotificationCompat.Builder(context, App.CHANNEL_ALERT)
+                .setSmallIcon(R.drawable.ic_stat_oepl)
+                .setContentTitle(title)
+                .setContentText(message)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(message))
+                .setContentIntent(tap)
+                .setAutoCancel(true)
+                .build());
+    }
+
     public static void removeNotification(final int id, final Context context) {
         final NotificationManager manager = context.getSystemService(NotificationManager.class);
         if (manager != null) {

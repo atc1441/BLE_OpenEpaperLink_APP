@@ -155,7 +155,7 @@ public class ApClientTest {
     @Test
     public void anAddressWithAPrefixOfItsOwnIsNotABluetoothOne() {
         assertTrue(ApTransport.isAccessPoint("ap:0000021EA1B2C3D4"));
-        assertFalse(ApTransport.isAccessPoint("33:61:33:97:18:42"));
+        assertFalse(ApTransport.isAccessPoint("AC:DE:48:00:18:42"));
         assertEquals("0000021EA1B2C3D4", ApTransport.macOf("ap:0000021EA1B2C3D4"));
         assertEquals("ap:0000021EA1B2C3D4", ApTransport.addressOf("0000021ea1b2c3d4"));
     }

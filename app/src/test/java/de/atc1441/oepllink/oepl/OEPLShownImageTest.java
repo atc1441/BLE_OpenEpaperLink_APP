@@ -29,7 +29,7 @@ import de.atc1441.oepllink.oepl.Advertisement;
 @Config(sdk = 34, manifest = Config.NONE)
 public class OEPLShownImageTest {
 
-    private static final String ADDRESS = "FF:FC:4F:05:E4:22";
+    private static final String ADDRESS = "AC:DE:48:00:E4:22";
 
     /** The dataVer a picture of ours was announced with, i.e. its CRC32. */
     private static final long OURS = 0x9A3C21F7L;

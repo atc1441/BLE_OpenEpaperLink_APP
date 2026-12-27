@@ -186,7 +186,7 @@ public final class SettingsCustomizer {
         final String unset = context.getString(R.string.oepl_screen_unset);
 
         // The picked place already carries its coordinates, so adding the stored location
-        // after it printed the same numbers twice: "Kassel - 51.3167,9.5000 - 51.3167,9.5000".
+        // after it printed the same numbers twice: "Nordstadt - 52.0,10.0 - 52.0,10.0".
         final String place = pickedPlace(handler);
         summary(handler, SCREEN_WEATHER, place != null ? place
                 : text(handler, OEPLPrefs.PREF_WEATHER_LOCATION, unset));

@@ -27,7 +27,7 @@ public class DesignBriefTest {
 
     private String brief() {
         final Context context = ApplicationProvider.getApplicationContext();
-        final OeplDisplay display = new OeplDisplay("33:61:33:97:18:42", "ATC_971842");
+        final OeplDisplay display = new OeplDisplay("AC:DE:48:00:18:42", "ATC_001842");
         return DesignBrief.compose(context, DesignData.of(context, display), null);
     }
 
@@ -87,7 +87,7 @@ public class DesignBriefTest {
         // the tag's own address is a variable a design may use, but its value has no business
         // being in a document whose whole purpose is to be handed to somebody else
         assertFalse("the brief must not carry the display's real address",
-                text.contains("33:61:33:97:18:42"));
+                text.contains("AC:DE:48:00:18:42"));
     }
 
     @Test

@@ -26,8 +26,8 @@ import de.atc1441.oepllink.core.App;
 @Config(sdk = 34)
 public class OeplHomeAssistantDefaultsTest {
 
-    private static final String HALL = "FF:FC:4F:05:E4:12";
-    private static final String DESK = "FF:FC:4F:05:E4:13";
+    private static final String HALL = "AC:DE:48:00:E4:12";
+    private static final String DESK = "AC:DE:48:00:E4:13";
     private static final String URL = "http://homeassistant.local:8123";
     private static final String TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.not-a-real-one";
 

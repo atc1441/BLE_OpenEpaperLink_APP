@@ -49,6 +49,16 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Everything this display can be taken to, on the display's own page. It used to
+             live only in the side menu, where a person had to know it was there and then read
+             a list to find the one entry they wanted. -->
+        <LinearLayout
+            android:id="@+id/oepl_info_tiles"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="vertical" />
+
         <LinearLayout
             android:id="@+id/oepl_info_sections"
             android:layout_width="match_parent"

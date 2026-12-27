@@ -1215,7 +1215,7 @@ public final class OeplSettings {
                 {"Firmware", spelledOut ? "124 (OpenEPaperLink)" : "124"},
                 {"Akku", spelledOut ? "3,07 V (95%), gemessen 12:40" : "3,07 V"},
                 {"Temperatur", spelledOut ? "23 °C am Panel" : "23 °C"},
-                {"MAC", "FF:FC:4F:05:E4:11"},
+                {"MAC", "AC:DE:48:00:E4:11"},
                 {"Telefon", spelledOut ? "64%, laedt nicht" : "64%"},
                 {"Stand", spelledOut ? "26.10.2026 22:15:43" : "26.10. 22:15"}};
         final List<OeplInfoCard.Row> out = new ArrayList<>();

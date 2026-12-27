@@ -30,7 +30,7 @@ import de.atc1441.oepllink.core.App;
 @Config(sdk = 34)
 public class OeplDisplayCommandsTest {
 
-    private static final String ADDRESS = "FF:FC:4F:05:E4:12";
+    private static final String ADDRESS = "AC:DE:48:00:E4:12";
 
     private SharedPreferences prefs;
 

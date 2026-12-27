@@ -10,6 +10,10 @@ import androidx.preference.PreferenceFragmentCompat;
 
 import de.atc1441.oepllink.R;
 import de.atc1441.oepllink.core.AppPrefs;
+import de.atc1441.oepllink.core.Notify;
+import de.atc1441.oepllink.net.AppUpdates;
+import de.atc1441.oepllink.service.UpdateCheck;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import de.atc1441.oepllink.net.ApClient;
 import de.atc1441.oepllink.net.ApTransport;
 import de.atc1441.oepllink.core.Permissions;
@@ -62,6 +66,26 @@ public class AppSettingsActivity extends BaseActivity {
                 });
             }
 
+            final Preference updates = findPreference("pref_app_check_now");
+            if (updates != null) {
+                sayWhenItLastLooked(updates);
+                updates.setOnPreferenceClickListener(p -> {
+                    lookNow(updates);
+                    return true;
+                });
+            }
+            final Preference updateSwitch = findPreference(AppPrefs.PREF_CHECK_FOR_UPDATES);
+            if (updateSwitch != null) {
+                updateSwitch.setOnPreferenceChangeListener((p, value) -> {
+                    // the job is armed or dropped straight away, not at the next start
+                    p.getSharedPreferences().edit()
+                            .putBoolean(AppPrefs.PREF_CHECK_FOR_UPDATES,
+                                    Boolean.TRUE.equals(value)).apply();
+                    UpdateCheck.schedule(requireContext());
+                    return true;
+                });
+            }
+
             final Preference notifications = findPreference(AppPrefs.PREF_READ_NOTIFICATIONS);
             if (notifications != null) {
                 notifications.setOnPreferenceChangeListener((p, value) -> {
@@ -83,6 +107,48 @@ public class AppSettingsActivity extends BaseActivity {
          * wrong by one character behaves exactly like an access point that is switched off,
          * and the first a display would otherwise know of it is an update that never arrives.
          */
+        /** Which version is installed, and when the release page was last asked. */
+        private void sayWhenItLastLooked(final Preference entry) {
+            final long last = AppUpdates.lastCheck();
+            final String version = AppUpdates.installedVersion(requireContext());
+            final String newest = AppUpdates.lastSeenVersion();
+            if (last <= 0) {
+                entry.setSummary(getString(R.string.pref_app_check_now_never, version));
+            } else if (newest.isEmpty()) {
+                entry.setSummary(getString(R.string.pref_app_check_now_summary, version,
+                        Ago.of(requireContext(), last)));
+            } else {
+                entry.setSummary(getString(R.string.pref_app_check_now_newest, version,
+                        Ago.of(requireContext(), last), newest));
+            }
+        }
+
+        /** Looks right now, because somebody asked, and says what came back either way. */
+        private void lookNow(final Preference entry) {
+            // Asking by hand means wanting to be told, so anything snoozed wakes up.
+            AppUpdates.askAgain();
+            entry.setSummary(R.string.pref_app_check_now_running);
+            new Thread(() -> {
+                final AppUpdates.Release release = AppUpdates.check(requireContext());
+                final android.app.Activity activity = getActivity();
+                if (activity == null) {
+                    return;
+                }
+                activity.runOnUiThread(() -> {
+                    if (!isAdded()) {
+                        return;
+                    }
+                    sayWhenItLastLooked(entry);
+                    if (release == null) {
+                        Notify.toast(getString(R.string.update_none),
+                                android.widget.Toast.LENGTH_SHORT, Notify.INFO);
+                        return;
+                    }
+                    UpdateUi.offer(activity, release);
+                });
+            }, "update-check-now").start();
+        }
+
         private void askTheAccessPoint(final Preference row) {
             final ApClient client = ApTransport.client();
             if (!client.configured()) {

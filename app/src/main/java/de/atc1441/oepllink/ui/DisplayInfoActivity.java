@@ -70,6 +70,73 @@ public class DisplayInfoActivity extends BaseActivity {
         }
     };
 
+    /**
+     * Fills the row of tiles under the picture: everything this display can be taken to, where
+     * a person is already looking.
+     * <p>
+     * These are the same places the side menu lists, and they stay there - but a menu behind an
+     * edge is a poor home for the things somebody came to the page to do. A display served over
+     * an access point gets fewer of them, because the ones that are missing talk Bluetooth and
+     * would only fail.
+     */
+    private void buildTiles() {
+        final LinearLayout host = findViewById(R.id.oepl_info_tiles);
+        if (host == null || device == null) {
+            return;
+        }
+        host.removeAllViews();
+        final boolean overTheAir = !ApTransport.isAccessPoint(device.getAddress());
+        final java.util.List<int[]> tiles = new java.util.ArrayList<>();
+        final java.util.List<Class<?>> targets = new java.util.ArrayList<>();
+        tiles.add(new int[]{R.string.nav_design, R.drawable.ic_design});
+        targets.add(OEPLDesignPickerActivity.class);
+        tiles.add(new int[]{R.string.nav_picture, R.drawable.ic_image});
+        targets.add(OEPLImageActivity.class);
+        tiles.add(new int[]{R.string.nav_settings, R.drawable.ic_settings});
+        targets.add(DisplaySettingsActivity.class);
+        if (overTheAir) {
+            tiles.add(new int[]{R.string.nav_tools, R.drawable.ic_tools});
+            targets.add(OEPLToolsActivity.class);
+            tiles.add(new int[]{R.string.nav_blink, R.drawable.ic_led});
+            targets.add(OEPLBlinkActivity.class);
+            tiles.add(new int[]{R.string.nav_firmware, R.drawable.ic_firmware});
+            targets.add(OEPLFirmwareActivity.class);
+        }
+        tiles.add(new int[]{R.string.nav_log, R.drawable.ic_log});
+        targets.add(OEPLLogActivity.class);
+
+        final int perRow = 4;
+        final LayoutInflater inflater = LayoutInflater.from(this);
+        LinearLayout row = null;
+        for (int i = 0; i < tiles.size(); i++) {
+            if (i % perRow == 0) {
+                row = new LinearLayout(this);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT));
+                host.addView(row);
+            }
+            final View tile = inflater.inflate(R.layout.item_display_tile, row, false);
+            final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            tile.setLayoutParams(params);
+            ((ImageView) tile.findViewById(R.id.tile_icon)).setImageResource(tiles.get(i)[1]);
+            ((TextView) tile.findViewById(R.id.tile_label)).setText(tiles.get(i)[0]);
+            final Class<?> target = targets.get(i);
+            tile.setOnClickListener(v -> open(target, device.getAddress()));
+            row.addView(tile);
+        }
+        // The last row is padded with empty space so four tiles and six tiles are the same
+        // width apiece, instead of the last row stretching to fill.
+        final int missing = (perRow - tiles.size() % perRow) % perRow;
+        for (int i = 0; i < missing && row != null; i++) {
+            final View filler = new View(this);
+            filler.setLayoutParams(new LinearLayout.LayoutParams(0, 1, 1f));
+            row.addView(filler);
+        }
+    }
+
     @Override
     protected void onCreate(@Nullable final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -82,6 +149,7 @@ public class DisplayInfoActivity extends BaseActivity {
         }
         setTitle(device.getAliasOrName());
 
+        buildTiles();
         sections = findViewById(R.id.oepl_info_sections);
         preview = findViewById(R.id.oepl_info_preview);
         previewNote = findViewById(R.id.oepl_info_preview_note);
