@@ -52,8 +52,6 @@ import de.atc1441.oepllink.service.UpdateScheduler;
  * still alive: when it was last heard of its own accord, and what its cell is down to.
  */
 public class MainActivity extends BaseActivity {
-    private static final de.atc1441.oepllink.core.log.Logger LOG =
-            de.atc1441.oepllink.core.log.LoggerFactory.getLogger(MainActivity.class);
 
     private RecyclerView list;
     private View empty;
