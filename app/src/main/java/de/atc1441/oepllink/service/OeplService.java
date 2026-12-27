@@ -52,10 +52,21 @@ public class OeplService extends Service {
     public static final String ACTION_UPDATE_ALL = "de.atc1441.oepllink.service.UPDATE_ALL";
 
     private static volatile boolean running;
+    private static volatile boolean inForeground;
 
     /** Whether the service is up, which the health screen reports. */
     public static boolean isRunning() {
         return running;
+    }
+
+    /**
+     * Whether Android actually let the service into the foreground. On a first run the service
+     * starts before the person has allowed notifications, and that attempt fails; nothing used
+     * to try again, so the service stayed an ordinary one until the app was killed. Every screen
+     * checks this when it comes forward and asks again if the answer is no.
+     */
+    public static boolean isInForeground() {
+        return inForeground;
     }
 
     /** Starts it, unless the user has switched it off. */
@@ -127,7 +138,9 @@ public class OeplService extends Service {
             } else {
                 startForeground(NOTIFICATION_ID, build());
             }
+            inForeground = true;
         } catch (final Exception e) {
+            inForeground = false;
             LOG.error("Android would not let the service into the foreground", e);
         }
     }
@@ -212,6 +225,7 @@ public class OeplService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        inForeground = false;
         try {
             LocalBroadcastManager.getInstance(this).unregisterReceiver(changes);
         } catch (final Exception e) {

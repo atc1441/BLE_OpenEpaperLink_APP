@@ -27,6 +27,7 @@ import com.google.android.material.navigation.NavigationView;
 import de.atc1441.oepllink.R;
 import de.atc1441.oepllink.core.AppPrefs;
 import de.atc1441.oepllink.core.Displays;
+import de.atc1441.oepllink.service.OeplService;
 import de.atc1441.oepllink.net.ApTransport;
 import de.atc1441.oepllink.core.OeplDisplay;
 
@@ -218,6 +219,17 @@ public abstract class BaseActivity extends AppCompatActivity {
         local.registerReceiver(changes, new IntentFilter(Displays.ACTION_LIST_CHANGED));
         fillNavHeader();
         buildMenu();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // On a first run the service is started before notifications are allowed, and Android
+        // refuses it the foreground. Coming back from that dialog lands here, so this is where
+        // it gets asked again; when the service is already in the foreground this does nothing.
+        if (!OeplService.isInForeground()) {
+            OeplService.start(this);
+        }
     }
 
     @Override
