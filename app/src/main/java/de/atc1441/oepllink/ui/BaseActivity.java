@@ -26,6 +26,7 @@ import com.google.android.material.navigation.NavigationView;
 
 import de.atc1441.oepllink.R;
 import de.atc1441.oepllink.core.AppPrefs;
+import de.atc1441.oepllink.core.DisplayOrder;
 import de.atc1441.oepllink.core.Displays;
 import de.atc1441.oepllink.service.OeplService;
 import de.atc1441.oepllink.net.ApTransport;
@@ -284,12 +285,15 @@ public abstract class BaseActivity extends AppCompatActivity {
         final OeplDisplay current = display();
 
         final android.view.SubMenu displays = menu.addSubMenu(R.string.nav_displays);
-        for (final OeplDisplay display : Displays.all()) {
+        // The same order the list uses, so the menu and the list never disagree about which
+        // panel comes first.
+        for (final OeplDisplay display : DisplayOrder.sorted(this)) {
             final MenuItem item = displays.add(display.getAliasOrName());
             // the symbol says how this one is reached, which is the only thing about a panel
             // that changes what every other screen can offer for it
-            item.setIcon(ApTransport.isAccessPoint(display.getAddress())
-                    ? R.drawable.ic_wifi : R.drawable.ic_display);
+            item.setIcon(display.isFavourite() ? R.drawable.ic_star
+                    : ApTransport.isAccessPoint(display.getAddress())
+                            ? R.drawable.ic_wifi : R.drawable.ic_display);
             item.setCheckable(true);
             item.setChecked(current != null
                     && current.getAddress().equals(display.getAddress())

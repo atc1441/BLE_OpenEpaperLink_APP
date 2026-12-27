@@ -57,6 +57,16 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
+
+                    <ImageView
+                        android:id="@+id/card_star"
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:layout_marginStart="8dp"
+                        android:contentDescription="@string/action_favourite"
+                        android:src="@drawable/ic_star"
+                        android:visibility="gone"
+                        app:tint="?attr/colorPrimary" />
                 </LinearLayout>
 
                 <TextView

@@ -68,6 +68,16 @@
     <string name="remove_body">Its settings, its log and what it was last asked to show are forgotten. The display itself keeps the picture it has.</string>
     <string name="remove_confirm">Remove</string>
     <string name="action_rename">Rename</string>
+    <string name="action_favourite">Pin to the top</string>
+    <string name="action_unfavourite">Unpin</string>
+    <string name="sort_title">Sort the list</string>
+    <string name="sort_manual">Own order, drag to rearrange</string>
+    <string name="sort_name">By name</string>
+    <string name="sort_updated">Most recently updated first</string>
+    <string name="sort_heard">Most recently heard first</string>
+    <string name="sort_signal">Strongest signal first</string>
+    <string name="sort_battery">Emptiest cell first</string>
+    <string name="sort_favourites_first">Pinned displays above the rest</string>
     <string name="rename_title">Name for this display</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_save">Save</string>

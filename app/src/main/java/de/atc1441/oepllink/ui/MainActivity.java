@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -12,6 +14,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
@@ -26,6 +29,8 @@ import java.util.Locale;
 import de.atc1441.oepllink.R;
 import de.atc1441.oepllink.ble.LinkManager;
 import de.atc1441.oepllink.core.App;
+import de.atc1441.oepllink.core.AppPrefs;
+import de.atc1441.oepllink.core.DisplayOrder;
 import de.atc1441.oepllink.core.Displays;
 import de.atc1441.oepllink.core.Notify;
 import de.atc1441.oepllink.core.OeplDisplay;
@@ -62,6 +67,7 @@ public class MainActivity extends BaseActivity {
         refresh = findViewById(R.id.displays_refresh);
         list.setLayoutManager(new LinearLayoutManager(this));
         list.setAdapter(adapter);
+        dragging.attachToRecyclerView(list);
 
         findViewById(R.id.displays_empty_add).setOnClickListener(v ->
                 startActivity(new Intent(this, PairActivity.class)));
@@ -80,6 +86,98 @@ public class MainActivity extends BaseActivity {
         }
         OeplService.start(this);
     }
+
+    @Override
+    public boolean onCreateOptionsMenu(final Menu menu) {
+        final MenuItem sort = menu.add(R.string.sort_title);
+        sort.setIcon(R.drawable.ic_sort);
+        sort.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+        sort.setOnMenuItemClickListener(item -> {
+            askForOrder();
+            return true;
+        });
+        return true;
+    }
+
+    /**
+     * Asks how the list should run. The modes sit in one dialog with the favourites switch
+     * under them, because the two belong together: the sorting decides the body of the list and
+     * the switch decides whether anything is lifted out of it.
+     */
+    private void askForOrder() {
+        final String[] keys = {DisplayOrder.MANUAL, DisplayOrder.NAME, DisplayOrder.UPDATED,
+                DisplayOrder.HEARD, DisplayOrder.SIGNAL, DisplayOrder.BATTERY};
+        final String[] labels = {getString(R.string.sort_manual), getString(R.string.sort_name),
+                getString(R.string.sort_updated), getString(R.string.sort_heard),
+                getString(R.string.sort_signal), getString(R.string.sort_battery)};
+        int checked = 0;
+        for (int i = 0; i < keys.length; i++) {
+            if (keys[i].equals(AppPrefs.displayOrder())) {
+                checked = i;
+            }
+        }
+        final android.widget.CheckBox favourites = new android.widget.CheckBox(this);
+        favourites.setText(R.string.sort_favourites_first);
+        favourites.setChecked(AppPrefs.favouritesFirst());
+        final int pad = Math.round(getResources().getDisplayMetrics().density * 20);
+        final FrameLayoutWithPadding wrapper = new FrameLayoutWithPadding(this, pad);
+        wrapper.addView(favourites);
+        final int[] choice = {checked};
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.sort_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> choice[0] = which)
+                .setView(wrapper)
+                .setPositiveButton(R.string.action_save, (dialog, which) -> {
+                    AppPrefs.setDisplayOrder(keys[choice[0]]);
+                    AppPrefs.setFavouritesFirst(favourites.isChecked());
+                    adapter.reload();
+                    buildMenu();
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    /**
+     * Dragging a card to another place, which only means anything in the manual order: in every
+     * other one the list would spring back as soon as it was drawn again, so the handle is not
+     * offered there at all.
+     */
+    private final ItemTouchHelper dragging = new ItemTouchHelper(
+            new ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
+                @Override
+                public boolean isLongPressDragEnabled() {
+                    return adapter.draggable();
+                }
+
+                @Override
+                public boolean onMove(@NonNull final RecyclerView view,
+                        @NonNull final RecyclerView.ViewHolder held,
+                        @NonNull final RecyclerView.ViewHolder target) {
+                    adapter.swap(held.getBindingAdapterPosition(),
+                            target.getBindingAdapterPosition());
+                    return true;
+                }
+
+                @Override
+                public void clearView(@NonNull final RecyclerView view,
+                        @NonNull final RecyclerView.ViewHolder held) {
+                    super.clearView(view, held);
+                    // Written down once the finger lifts rather than on every step, so a drag
+                    // across the whole list is one write instead of a dozen.
+                    final int position = held.getBindingAdapterPosition();
+                    final OeplDisplay moved = adapter.at(position);
+                    if (moved != null) {
+                        Displays.move(MainActivity.this, moved.getAddress(), position);
+                        buildMenu();
+                    }
+                }
+
+                @Override
+                public void onSwiped(@NonNull final RecyclerView.ViewHolder held,
+                        final int direction) {
+                    // nothing is swiped away here; removing a display asks first
+                }
+            });
 
     @Override
     protected void onResume() {
@@ -103,12 +201,30 @@ public class MainActivity extends BaseActivity {
     // ------------------------------------------------------------------ the list
 
     private class Adapter extends RecyclerView.Adapter<Holder> {
-        private final List<OeplDisplay> items = new ArrayList<>(Displays.all());
+        private final List<OeplDisplay> items = new ArrayList<>(DisplayOrder.sorted(null));
 
         void reload() {
             items.clear();
-            items.addAll(Displays.all());
+            items.addAll(DisplayOrder.sorted(MainActivity.this));
             notifyDataSetChanged();
+        }
+
+        /** Whether a card may be dragged, which only the manual order allows. */
+        boolean draggable() {
+            return DisplayOrder.MANUAL.equals(AppPrefs.displayOrder());
+        }
+
+        /** Carries a drag one step, so the list follows the finger. */
+        void swap(final int from, final int to) {
+            if (from < 0 || to < 0 || from >= items.size() || to >= items.size()) {
+                return;
+            }
+            items.add(to, items.remove(from));
+            notifyItemMoved(from, to);
+        }
+
+        OeplDisplay at(final int position) {
+            return position >= 0 && position < items.size() ? items.get(position) : null;
         }
 
         @NonNull
@@ -138,6 +254,7 @@ public class MainActivity extends BaseActivity {
         private final LinearProgressIndicator progress;
         private final LinearProgressIndicator battery;
         private final View dot;
+        private final View star;
         private final View frame;
 
         Holder(final View view) {
@@ -154,12 +271,14 @@ public class MainActivity extends BaseActivity {
             // On a bar this thin it reads as a speck of dirt beside the line, not as a scale.
             battery.setTrackStopIndicatorSize(0);
             dot = view.findViewById(R.id.card_dot);
+            star = view.findViewById(R.id.card_star);
         }
 
         void bind(final OeplDisplay display) {
             final SharedPreferences prefs =
                     App.getDeviceSpecificSharedPrefs(display.getAddress());
             name.setText(display.getAliasOrName());
+            star.setVisibility(display.isFavourite() ? View.VISIBLE : View.GONE);
             panel.setText(panelLine(prefs, display));
 
             final boolean busy = display.isBusy();
@@ -355,6 +474,15 @@ public class MainActivity extends BaseActivity {
                 open(OEPLFirmwareActivity.class, display.getAddress());
                 return true;
             });
+            menu.getMenu().add(display.isFavourite()
+                            ? R.string.action_unfavourite : R.string.action_favourite)
+                    .setOnMenuItemClickListener(item -> {
+                        display.setFavourite(!display.isFavourite());
+                        Displays.save(MainActivity.this);
+                        adapter.reload();
+                        buildMenu();
+                        return true;
+                    });
             menu.getMenu().add(R.string.action_rename).setOnMenuItemClickListener(item -> {
                 rename(display);
                 return true;

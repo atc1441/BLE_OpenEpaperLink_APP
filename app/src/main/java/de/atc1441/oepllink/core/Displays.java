@@ -56,6 +56,27 @@ public final class Displays {
         return Collections.unmodifiableList(new ArrayList<>(DISPLAYS));
     }
 
+    /**
+     * Moves one display to another place in the stored order, which is what dragging a card
+     * does. Only the manual order uses this; the other orders are worked out as the list is
+     * drawn and leave what is stored here alone.
+     */
+    public static synchronized void move(final Context context, final String address,
+            final int to) {
+        int from = -1;
+        for (int i = 0; i < DISPLAYS.size(); i++) {
+            if (DISPLAYS.get(i).getAddress().equals(address)) {
+                from = i;
+                break;
+            }
+        }
+        if (from < 0 || to < 0 || to >= DISPLAYS.size() || from == to) {
+            return;
+        }
+        DISPLAYS.add(to, DISPLAYS.remove(from));
+        save(context);
+    }
+
     public static synchronized int count() {
         return DISPLAYS.size();
     }

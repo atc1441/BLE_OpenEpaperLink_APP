@@ -60,6 +60,16 @@
     <string name="remove_body">Einstellungen, Protokoll und der zuletzt gesendete Stand werden vergessen. Das Display selbst behält sein Bild.</string>
     <string name="remove_confirm">Entfernen</string>
     <string name="action_rename">Umbenennen</string>
+    <string name="action_favourite">Nach oben heften</string>
+    <string name="action_unfavourite">Nicht mehr heften</string>
+    <string name="sort_title">Liste sortieren</string>
+    <string name="sort_manual">Eigene Reihenfolge, zum Umsortieren ziehen</string>
+    <string name="sort_name">Nach Name</string>
+    <string name="sort_updated">Zuletzt aktualisierte zuerst</string>
+    <string name="sort_heard">Zuletzt gehörte zuerst</string>
+    <string name="sort_signal">Stärkstes Signal zuerst</string>
+    <string name="sort_battery">Leerste Zelle zuerst</string>
+    <string name="sort_favourites_first">Geheftete über den anderen</string>
     <string name="rename_title">Name für dieses Display</string>
     <string name="action_cancel">Abbrechen</string>
     <string name="action_save">Speichern</string>

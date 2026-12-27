@@ -41,6 +41,7 @@ public class OeplDisplay {
     private String name;
     @Nullable
     private String alias;
+    private boolean favourite;
     private volatile State state = State.NOT_CONNECTED;
     private volatile int batteryLevel = -1;
     private volatile float batteryVoltage = -1f;
@@ -76,6 +77,19 @@ public class OeplDisplay {
     }
 
     /** What the user calls this display, falling back to what it calls itself. */
+    /**
+     * Whether this one is pinned to the top of the list. With a handful of panels in a flat
+     * list the one that matters is as easy to miss as any other; marking it puts it first,
+     * in the list and in the menu, whatever the sorting says about the rest.
+     */
+    public boolean isFavourite() {
+        return favourite;
+    }
+
+    public void setFavourite(final boolean favourite) {
+        this.favourite = favourite;
+    }
+
     public String getAliasOrName() {
         return alias != null ? alias : name;
     }
@@ -143,6 +157,9 @@ public class OeplDisplay {
         if (alias != null) {
             json.put("alias", alias);
         }
+        if (favourite) {
+            json.put("favourite", true);
+        }
         return json;
     }
 
@@ -153,6 +170,7 @@ public class OeplDisplay {
         if (alias != null && !alias.isEmpty()) {
             display.setAlias(alias);
         }
+        display.setFavourite(json.optBoolean("favourite", false));
         return display;
     }
 

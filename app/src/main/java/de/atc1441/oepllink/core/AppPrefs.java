@@ -20,6 +20,10 @@ public final class AppPrefs {
     /** The theme: follow the system, or force light or dark. */
     public static final String PREF_ACCESS_POINT = "pref_access_point";
     public static final String PREF_THEME = "pref_app_theme";
+    /** How the display list is ordered: see {@link DisplayOrder}. */
+    public static final String PREF_DISPLAY_ORDER = "pref_app_display_order";
+    /** Whether the ones marked as favourites are lifted above the rest. */
+    public static final String PREF_FAVOURITES_FIRST = "pref_app_favourites_first";
 
     private AppPrefs() {
     }
@@ -42,6 +46,22 @@ public final class AppPrefs {
 
     public static boolean readNotifications() {
         return prefs().getBoolean(PREF_READ_NOTIFICATIONS, false);
+    }
+
+    public static String displayOrder() {
+        return prefs().getString(PREF_DISPLAY_ORDER, DisplayOrder.MANUAL);
+    }
+
+    public static void setDisplayOrder(final String order) {
+        prefs().edit().putString(PREF_DISPLAY_ORDER, order).apply();
+    }
+
+    public static boolean favouritesFirst() {
+        return prefs().getBoolean(PREF_FAVOURITES_FIRST, true);
+    }
+
+    public static void setFavouritesFirst(final boolean first) {
+        prefs().edit().putBoolean(PREF_FAVOURITES_FIRST, first).apply();
     }
 
     public static String theme() {
