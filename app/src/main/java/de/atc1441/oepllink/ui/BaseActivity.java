@@ -354,6 +354,11 @@ public abstract class BaseActivity extends AppCompatActivity {
                 HealthActivity.class, null);
         section(app, R.string.nav_about, R.drawable.ic_info,
                 AboutActivity.class, null);
+        // Last, and reachable without a display being picked first: the firmware screen lists
+        // every display with a tick box, so writing new firmware to a roomful of them is one
+        // trip rather than one trip per display.
+        section(app, R.string.nav_firmware_all, R.drawable.ic_firmware,
+                OEPLFirmwareActivity.class, null);
     }
 
     private void section(final android.view.SubMenu menu, final int title, final int icon,

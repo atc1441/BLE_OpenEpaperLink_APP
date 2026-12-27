@@ -224,7 +224,13 @@ public class OEPLDisplayConfig {
      */
     public int autoRotationDegrees() {
         final OEPLTagTypes.TagType type = tagType();
-        return type != null ? type.rotationDegrees() : 0;
+        if (type != null) {
+            return type.rotationDegrees();
+        }
+        // The type is not in the catalogue - a new tag, or one nobody has written down yet.
+        // The shape of the buffer is still evidence, and the catalogue can be asked about it.
+        final int fromShape = OEPLTagTypes.turnForBufferShape(bufferWidth, bufferHeight);
+        return fromShape >= 0 ? fromShape : 0;
     }
 
     /** Whether the accent colour is yellow. The firmware only ever reports a colour count. */

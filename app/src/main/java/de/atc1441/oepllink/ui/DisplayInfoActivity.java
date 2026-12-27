@@ -507,7 +507,7 @@ public class DisplayInfoActivity extends BaseActivity {
         final String result = p.getString(OEPLStatusStore.LAST_RESULT, null);
         final long at = p.getLong(OEPLStatusStore.LAST_RESULT_MILLIS, 0L);
         row(getString(R.string.oepl_info_result), result == null ? dash()
-                : describeResult(result) + (at > 0 ? ", " + ago(at) : ""));
+                : TransferResult.inWords(this, result) + (at > 0 ? ", " + ago(at) : ""));
 
         final int raw = p.getInt(OEPLStatusStore.LAST_BYTES_RAW, 0);
         final int sent = p.getInt(OEPLStatusStore.LAST_BYTES_SENT, 0);
@@ -614,17 +614,6 @@ public class DisplayInfoActivity extends BaseActivity {
             }
         }
         return id;
-    }
-
-    private String describeResult(final String result) {
-        switch (result) {
-            case "ok":
-                return getString(R.string.oepl_info_result_ok);
-            case "unchanged":
-                return getString(R.string.oepl_info_result_unchanged);
-            default:
-                return getString(R.string.oepl_info_result_failed);
-        }
     }
 
     private String signalWords(final int rssi) {

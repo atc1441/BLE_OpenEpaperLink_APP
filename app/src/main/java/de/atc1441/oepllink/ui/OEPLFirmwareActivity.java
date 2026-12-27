@@ -184,7 +184,7 @@ public class OEPLFirmwareActivity extends BaseActivity {
         }
         final String result = prefs.getString(OEPLStatusStore.LAST_RESULT, "");
         if (!result.isEmpty()) {
-            out.append(" · ").append(result);
+            out.append(" · ").append(TransferResult.inWords(this, result));
         }
         return out.toString();
     }

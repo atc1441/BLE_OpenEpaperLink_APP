@@ -15,7 +15,7 @@ public class OEPLTagTypesTest {
 
     @Test
     public void catalogueCoversTheKnownHardware() {
-        assertEquals("tag types bundled from OpenEPaperLink", 109, OEPLTagTypes.all().size());
+        assertEquals("tag types bundled from OpenEPaperLink", 114, OEPLTagTypes.all().size());
         for (final OEPLTagTypes.TagType t : OEPLTagTypes.all().values()) {
             assertTrue("name for 0x" + Integer.toHexString(t.hardwareType), !t.name.isEmpty());
             assertTrue("rotation of 0x" + Integer.toHexString(t.hardwareType),
@@ -148,6 +148,70 @@ public class OEPLTagTypesTest {
             // and it has to be a plausible one: no panel sold is a tenth of an inch or forty
             final float value = Float.parseFloat(inches.substring(0, inches.length() - 1));
             assertTrue(type.name + " reported " + inches, value >= 1f && value <= 32f);
+        }
+    }
+
+    @Test
+    public void theFiveTypesAnAccessPointKnowsAreHereToo() {
+        // 0x76 was the one that showed: a 2.9" BW tag reported it, the catalogue had nothing,
+        // and the card was drawn standing on end.
+        assertNotNull(OEPLTagTypes.byHardwareType(0x72));
+        assertNotNull(OEPLTagTypes.byHardwareType(0x73));
+        assertNotNull(OEPLTagTypes.byHardwareType(0x74));
+        assertNotNull(OEPLTagTypes.byHardwareType(0x75));
+        final OEPLTagTypes.TagType bw = OEPLTagTypes.byHardwareType(0x76);
+        assertNotNull(bw);
+        assertEquals(296, bw.width);
+        assertEquals(128, bw.height);
+        assertEquals(270, bw.rotationDegrees());
+        assertEquals(2, bw.colorCount);
+    }
+
+    @Test
+    public void anUnknownTypeIsTurnedByItsBufferShape() {
+        // what 0x76 would have got before it was written down, and what the next new type gets
+        assertEquals(270, OEPLTagTypes.turnForBufferShape(128, 296));
+        assertEquals(0, OEPLTagTypes.turnForBufferShape(400, 300));
+        // For this one the catalogue is split three to two on which quarter, and the common
+        // answer wins. What matters is that it is a quarter at all: upside down is a setting,
+        // on end is unreadable.
+        assertEquals(90, OEPLTagTypes.turnForBufferShape(168, 384));
+        assertTrue(OEPLTagTypes.turnForBufferShape(168, 384) % 180 != 0);
+    }
+
+    @Test
+    public void aShapeTheCatalogueDoesNotHoldIsNotGuessedAt() {
+        assertEquals(-1, OEPLTagTypes.turnForBufferShape(123, 457));
+        assertEquals(-1, OEPLTagTypes.turnForBufferShape(0, 0));
+    }
+
+    @Test
+    public void aSquareBufferIsLeftAlone() {
+        // the only two shapes whose panels disagree about turning are square, and turning a
+        // square changes nothing about whether the card fits
+        assertEquals(-1, OEPLTagTypes.turnForBufferShape(152, 152));
+        assertEquals(-1, OEPLTagTypes.turnForBufferShape(200, 200));
+    }
+
+    @Test
+    public void everyNonSquareShapeAgreesWithItselfAboutTurning() {
+        // the claim the fallback rests on, checked against the catalogue rather than asserted
+        final java.util.Map<String, Boolean> quarterBy = new java.util.HashMap<>();
+        for (final OEPLTagTypes.TagType type : OEPLTagTypes.all().values()) {
+            final boolean turned = type.rotateBuffer % 2 != 0;
+            final int w = turned ? type.height : type.width;
+            final int h = turned ? type.width : type.height;
+            if (w == h) {
+                continue;
+            }
+            final String shape = w + "x" + h;
+            final boolean quarter = type.rotationDegrees() % 180 != 0;
+            final Boolean before = quarterBy.get(shape);
+            if (before != null) {
+                assertEquals("buffer shape " + shape + " disagrees with itself",
+                        before, (Boolean) quarter);
+            }
+            quarterBy.put(shape, quarter);
         }
     }
 }

@@ -15,7 +15,9 @@ import java.util.Map;
  * yellow - the firmware only reports a colour count - and how far the image buffer is turned
  * against the physical panel.
  * <p>
- * Generated from 109 definitions; do not edit by hand.
+ * Generated from the OpenEPaperLink definitions, with five added by hand after an access
+ * point was asked about every type it carries: 0x72 to 0x76 were missing, and a missing type
+ * has no rotation either. The forty types both sides know agree on size, turn and colours.
  */
 public final class OEPLTagTypes {
 
@@ -105,7 +107,7 @@ public final class OEPLTagTypes {
     }
 
     static {
-        final Map<Integer, TagType> map = new LinkedHashMap<>(109);
+        final Map<Integer, TagType> map = new LinkedHashMap<>(114);
         for (final TagType t : new TagType[]{
             e(0x00, "M2 1.54\"", 152, 152, 0, 3, true, false),
             e(0x01, "M2 2.9\"", 296, 128, 1, 3, true, false),
@@ -182,6 +184,15 @@ public final class OEPLTagTypes {
             e(0x6F, "HS BWRY 2,60\"", 296, 152, 1, 4, true, true),
             e(0x70, "HS 2.9\" HighRes", 384, 168, 1, 3, true, false),
             e(0x71, "HS 2.13\" BWR High Res", 296, 144, 1, 3, true, false),
+            // 0x72 to 0x76 were missing here, and a type that is missing has no rotation
+            // either: a 2.9" BW tag reported 0x76, found nothing, kept the zero and drew its
+            // card standing on end. Read back from an access point's own tag type files, and
+            // every one of the forty types both sides know agrees on size, turn and colours.
+            e(0x72, "11.6\" BWR", 960, 640, 0, 3, true, false),
+            e(0x73, "7.5\" BWR", 880, 528, 0, 3, true, false),
+            e(0x74, "13.3\" BWR", 960, 680, 0, 3, true, false),
+            e(0x75, "2.13\" BWRY", 250, 122, 0, 4, true, true),
+            e(0x76, "2.9\" BW", 296, 128, 1, 2, false, false),
             e(0x80, "Chroma 7.4\"", 640, 384, 0, 3, true, false),
             e(0x81, "Chroma Aeon 74 7.4\"", 800, 480, 0, 3, true, false),
             e(0x82, "Chroma29 2.9\"", 296, 128, 1, 3, true, false),
@@ -232,6 +243,57 @@ public final class OEPLTagTypes {
 
     public static Map<Integer, TagType> all() {
         return TYPES;
+    }
+
+    /**
+     * How far to turn a card for a panel whose hardware type is not in the catalogue, worked
+     * out from the shape of the buffer the tag reports.
+     * <p>
+     * A tag that reports a type nobody has written down used to get no turn at all, and a
+     * landscape panel then showed its card standing on end. The catalogue can still answer,
+     * though, because the buffer's shape is a fact about the panel: of the forty-eight buffer
+     * shapes in it, every one that is not square agrees with itself about whether a quarter
+     * turn is needed. They do not always agree on which quarter - a 128 by 296 buffer is ten
+     * panels turned one way and one turned the other - so the common answer is taken. Being
+     * upside down is a setting away; being on end is unreadable.
+     * <p>
+     * Square buffers are left alone: the two that disagree are both square, and for a square
+     * a quarter turn changes nothing about whether the card fits.
+     *
+     * @return the angle, or -1 when the catalogue has nothing to say about this shape
+     */
+    public static int turnForBufferShape(final int bufferWidth, final int bufferHeight) {
+        if (bufferWidth <= 0 || bufferHeight <= 0 || bufferWidth == bufferHeight) {
+            return -1;
+        }
+        final Map<Integer, Integer> seen = new LinkedHashMap<>();
+        Boolean quarter = null;
+        for (final TagType type : TYPES.values()) {
+            final boolean turned = type.rotateBuffer % 2 != 0;
+            final int width = turned ? type.height : type.width;
+            final int height = turned ? type.width : type.height;
+            if (width != bufferWidth || height != bufferHeight) {
+                continue;
+            }
+            final int degrees = type.rotationDegrees();
+            final boolean isQuarter = degrees % 180 != 0;
+            if (quarter == null) {
+                quarter = isQuarter;
+            } else if (quarter != isQuarter) {
+                return -1; // the known panels of this shape do not agree; do not guess
+            }
+            final Integer count = seen.get(degrees);
+            seen.put(degrees, count == null ? 1 : count + 1);
+        }
+        int best = -1;
+        int most = 0;
+        for (final Map.Entry<Integer, Integer> entry : seen.entrySet()) {
+            if (entry.getValue() > most) {
+                most = entry.getValue();
+                best = entry.getKey();
+            }
+        }
+        return best;
     }
 
     public static String nameOf(final int hardwareType) {
