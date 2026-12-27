@@ -33,6 +33,7 @@ import de.atc1441.oepllink.R;
 
 import de.atc1441.oepllink.core.Displays;
 import de.atc1441.oepllink.core.OeplDisplay;
+import de.atc1441.oepllink.net.ApTransport;
 import de.atc1441.oepllink.oepl.OEPLFirmware;
 import de.atc1441.oepllink.oepl.OEPLPrefs;
 import de.atc1441.oepllink.oepl.OEPLProtocol;
@@ -151,6 +152,14 @@ public class OEPLFirmwareActivity extends BaseActivity {
         final LayoutInflater inflater = LayoutInflater.from(this);
         for (final OeplDisplay device : Displays.all()) {
             final String address = device.getAddress();
+            // A display served through an access point is reached over WiFi by something else
+            // entirely; there is no Bluetooth link here to write firmware down. Its own page
+            // hides the firmware entry for that reason, and a list that offers it anyway would
+            // promise something that could only fail - the more so when the button says how
+            // many displays are about to be written to.
+            if (ApTransport.isAccessPoint(address)) {
+                continue;
+            }
             displays.put(address, device);
 
             final View row = inflater.inflate(R.layout.item_oepl_firmware_display, list, false);
