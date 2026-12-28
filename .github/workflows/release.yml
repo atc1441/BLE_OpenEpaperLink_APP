@@ -75,6 +75,33 @@ jobs:
           done
           exit 1
 
+      # A failing test is only useful if its name reaches somebody. The log of a
+      # run is readable to whoever can sign in; an annotation is readable from
+      # the outside, so the name and the message of every test that failed are
+      # written out as one, and a red run says what broke rather than only that
+      # something did.
+      - name: Which tests failed
+        if: failure()
+        run: |
+          python3 - <<'REPORT'
+          import glob, xml.etree.ElementTree as ET
+          seen = 0
+          for path in glob.glob('app/build/test-results/**/*.xml', recursive=True):
+              try:
+                  root = ET.parse(path).getroot()
+              except Exception:
+                  continue
+              for case in root.iter('testcase'):
+                  for bad in list(case.findall('failure')) + list(case.findall('error')):
+                      text = (bad.get('message') or bad.text or '').replace('\n', ' ')
+                      print('::error::%s.%s: %s' % (case.get('classname'),
+                                                    case.get('name'), text[:500]))
+                      seen += 1
+          if seen == 0:
+              print('::error::no test report names a failure - the build broke before '
+                    'the tests ran, or the tests could not start at all')
+          REPORT
+
       # The keystore is written to disk and handed to Gradle, which signs through
       # the signingConfig in app/build.gradle.kts - the same path a local release
       # build takes. One signing path means an APK built here and one built by
