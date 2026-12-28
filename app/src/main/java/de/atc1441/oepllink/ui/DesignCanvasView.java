@@ -127,9 +127,11 @@ public class DesignCanvasView extends View {
             // A tall panel drawn to the full width of a phone is taller than the phone, and
             // everything below it - the side switch, the name, the elements - is pushed off
             // the screen. It gets the height a card of any shape gets, and the width that
-            // leaves it the shape it is.
+            // leaves it the shape it is. The ceiling is a third of the screen rather than
+            // more, because the panel no longer scrolls away: it sits above the list for as
+            // long as the screen is open, and the list needs room of its own under it.
             final int ceiling = Math.round(
-                    getResources().getDisplayMetrics().heightPixels * 0.42f);
+                    getResources().getDisplayMetrics().heightPixels * 0.36f);
             if (height > ceiling) {
                 height = ceiling;
                 width = Math.max(1, Math.round(

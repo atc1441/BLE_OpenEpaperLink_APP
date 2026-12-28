@@ -71,9 +71,12 @@ and the phone can reach the access point.
 - **The editor snaps** while you drag: a box lines up with the panel's edges and
   middle, and with the edges and middles of everything already on it, and the
   line it landed on is drawn while your finger is down. Any element can be
-  duplicated in one tap, which is how a row of three days gets built. Whatever
-  you move is picked out in the list below and brought into view when you let
-  go, so its text, its size and its colour are where your eye already is.
+  duplicated in one tap, which is how a row of three days gets built. The panel itself
+  never scrolls: it stays above the list of elements for as long as the screen
+  is open. Move a box and its row is picked out below and brought into view
+  while the picture stays where it is; change a figure in that row and the
+  panel above shows it at once, so both halves of the work are in sight
+  together.
 - **Thirteen of them come with the app**, written in that same format rather than
   in code: weather, a three day forecast, rain as bars, a clock, today with the
   agenda beside it, appointments, notifications, readings, what the tag says
