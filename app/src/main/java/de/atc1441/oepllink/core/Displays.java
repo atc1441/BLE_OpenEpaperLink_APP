@@ -12,7 +12,9 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import de.atc1441.oepllink.core.log.Logger;
 import de.atc1441.oepllink.core.log.LoggerFactory;
@@ -49,7 +51,100 @@ public final class Displays {
         } catch (final Exception e) {
             LOG.error("could not read the list of displays", e);
         }
+        retag();
         LOG.info("{} display(s) known", DISPLAYS.size());
+    }
+
+    /**
+     * Works out, for every display that would be shown under a name another one already uses,
+     * the shortest piece of its address that tells the two apart.
+     * <p>
+     * A tag names itself after the last three bytes of its own address, which is no name at
+     * all when two of them end the same way: a list with two cards reading ATC_05E411 and
+     * nothing to choose between them. The addresses do differ, somewhere, so the answer is to
+     * show where.
+     * <p>
+     * Only the byte positions on which the group actually disagrees are kept. Two addresses of
+     * FF:FC:49:05:E4:11 and FF:FC:4F:05:E4:11 part company in one byte, so that one byte is
+     * the whole tie-breaker - 49 and 4F - and the fifteen characters they have in common are
+     * left out of it. Keeping every position that disagrees is also what makes the result
+     * unique: two different addresses differ somewhere, and wherever that is, it is kept.
+     * <p>
+     * Displays whose name is already their own get nothing, which is nearly all of them.
+     */
+    private static void retag() {
+        retag(DISPLAYS);
+    }
+
+    /** The working out above, on any list, so a test can hand it one. */
+    static void retag(final List<OeplDisplay> displays) {
+        final Map<String, List<OeplDisplay>> byName = new HashMap<>();
+        for (final OeplDisplay display : displays) {
+            List<OeplDisplay> group = byName.get(display.getPlainName());
+            if (group == null) {
+                group = new ArrayList<>();
+                byName.put(display.getPlainName(), group);
+            }
+            group.add(display);
+        }
+        for (final List<OeplDisplay> group : byName.values()) {
+            if (group.size() < 2) {
+                group.get(0).setTieBreaker(null);
+                continue;
+            }
+            final List<List<String>> cut = new ArrayList<>();
+            int longest = 0;
+            for (final OeplDisplay display : group) {
+                final List<String> mine = pieces(display.getAddress());
+                longest = Math.max(longest, mine.size());
+                cut.add(mine);
+            }
+            final List<Integer> differing = new ArrayList<>();
+            for (int i = 0; i < longest; i++) {
+                final String first = pieceAt(cut.get(0), i);
+                for (int who = 1; who < cut.size(); who++) {
+                    if (!first.equals(pieceAt(cut.get(who), i))) {
+                        differing.add(i);
+                        break;
+                    }
+                }
+            }
+            for (int who = 0; who < group.size(); who++) {
+                final StringBuilder tag = new StringBuilder();
+                for (final int i : differing) {
+                    if (tag.length() > 0) {
+                        tag.append(':');
+                    }
+                    tag.append(pieceAt(cut.get(who), i));
+                }
+                // Two displays cannot hold the same address - the list is kept by address - so
+                // there is always something that differs. Should that ever stop being true,
+                // the whole address says more than an empty bracket would.
+                group.get(who).setTieBreaker(tag.length() > 0
+                        ? tag.toString() : group.get(who).getAddress());
+            }
+        }
+    }
+
+    /**
+     * An address cut into the pieces a person reads it in: the bytes of a BLE address, or, for
+     * a display reached through an access point, the pairs of its long hex id.
+     */
+    private static List<String> pieces(final String address) {
+        final List<String> out = new ArrayList<>();
+        if (address.indexOf(':') >= 0) {
+            Collections.addAll(out, address.split(":"));
+            return out;
+        }
+        for (int i = 0; i < address.length(); i += 2) {
+            out.add(address.substring(i, Math.min(i + 2, address.length())));
+        }
+        return out;
+    }
+
+    /** A piece of an address, or an empty one where the address is shorter than another. */
+    private static String pieceAt(final List<String> pieces, final int index) {
+        return index < pieces.size() ? pieces.get(index) : "";
     }
 
     public static synchronized List<OeplDisplay> all() {
@@ -144,6 +239,9 @@ public final class Displays {
     }
 
     public static synchronized void save(final Context context) {
+        // Adding, removing and renaming all end up here, and each of them can make a name
+        // ambiguous or give one back its own.
+        retag();
         final JSONArray array = new JSONArray();
         for (final OeplDisplay display : DISPLAYS) {
             try {

@@ -42,6 +42,8 @@ public class OeplDisplay {
     @Nullable
     private String alias;
     private boolean favourite;
+    @Nullable
+    private volatile String tieBreaker;
     private volatile State state = State.NOT_CONNECTED;
     private volatile int batteryLevel = -1;
     private volatile float batteryVoltage = -1f;
@@ -76,7 +78,6 @@ public class OeplDisplay {
         this.alias = alias == null || alias.trim().isEmpty() ? null : alias.trim();
     }
 
-    /** What the user calls this display, falling back to what it calls itself. */
     /**
      * Whether this one is pinned to the top of the list. With a handful of panels in a flat
      * list the one that matters is as easy to miss as any other; marking it puts it first,
@@ -90,8 +91,41 @@ public class OeplDisplay {
         this.favourite = favourite;
     }
 
-    public String getAliasOrName() {
+    /**
+     * The name as it was given: the user's own, or failing that the one the display announces.
+     * This is what a rename field starts from, and what {@link Displays} compares to find two
+     * displays that would be shown under the same name.
+     */
+    public String getPlainName() {
         return alias != null ? alias : name;
+    }
+
+    /**
+     * The piece of the address that tells this display apart from the others sharing its name,
+     * or null while the name is its own.
+     */
+    @Nullable
+    public String getTieBreaker() {
+        return tieBreaker;
+    }
+
+    void setTieBreaker(@Nullable final String tieBreaker) {
+        this.tieBreaker = tieBreaker;
+    }
+
+    /**
+     * What the user calls this display, falling back to what it calls itself.
+     * <p>
+     * A tag names itself after the last three bytes of its address, so two of them can
+     * perfectly well arrive under the same name - two cards both reading ATC_05E411, and
+     * nothing in the list to say which is which. Where that happens the name carries the piece
+     * of the address that separates them, worked out in {@link Displays}: ATC_05E411 (49)
+     * beside ATC_05E411 (4F). Nothing is added while a name is already its own, which is
+     * almost always.
+     */
+    public String getAliasOrName() {
+        final String shown = getPlainName();
+        return tieBreaker == null ? shown : shown + " (" + tieBreaker + ")";
     }
 
     public State getState() {

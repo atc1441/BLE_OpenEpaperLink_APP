@@ -537,7 +537,10 @@ public class MainActivity extends BaseActivity {
         private void rename(final OeplDisplay display) {
             final android.widget.EditText field = new android.widget.EditText(MainActivity.this);
             field.setSingleLine(true);
-            field.setText(display.getAliasOrName());
+            // The plain name, not the shown one: the bracket that tells two same-named
+            // displays apart is the app saying something, and typing it into an alias would
+            // make it part of the name itself.
+            field.setText(display.getPlainName());
             final int pad = Math.round(getResources().getDisplayMetrics().density * 20);
             final FrameLayoutWithPadding wrapper =
                     new FrameLayoutWithPadding(MainActivity.this, pad);
