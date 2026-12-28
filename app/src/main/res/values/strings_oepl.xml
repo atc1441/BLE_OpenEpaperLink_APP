@@ -65,7 +65,13 @@
     <string name="oepl_config_swapped">width/height swapped</string>
     <string name="oepl_design_chosen">%1$s goes onto the display</string>
     <string name="oepl_design_current">in use</string>
+    <string name="oepl_design_edit">Edit</string>
+    <string name="oepl_design_editable">editable</string>
+    <string name="oepl_design_filter_all">All</string>
+    <string name="oepl_design_filter_editable">Editable only</string>
+    <string name="oepl_design_fixed">Cards built into the app</string>
     <string name="oepl_design_no_data">nothing to show yet</string>
+    <string name="oepl_design_now">On the panel now</string>
     <string name="oepl_firmware_all">Tick all / none</string>
     <string name="oepl_firmware_all_done">Every display took the firmware</string>
     <string name="oepl_firmware_chosen">%1$s · %2$d kB</string>
@@ -138,6 +144,8 @@
     <string name="oepl_info_buffer">Buffer</string>
     <string name="oepl_info_bytes">Data</string>
     <string name="oepl_info_card">Card</string>
+    <string name="oepl_info_card_design">%1$s (your own design)</string>
+    <string name="oepl_info_edit_design">Edit this design</string>
     <string name="oepl_info_catch_up">Catch up every</string>
     <string name="oepl_info_colors">Colours</string>
     <string name="oepl_info_consecutive_failures">Failures in a row</string>

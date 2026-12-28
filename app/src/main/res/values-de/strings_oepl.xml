@@ -65,7 +65,13 @@
     <string name="oepl_config_swapped">B/H getauscht</string>
     <string name="oepl_design_chosen">%1$s kommt auf das Display</string>
     <string name="oepl_design_current">in Benutzung</string>
+    <string name="oepl_design_edit">Bearbeiten</string>
+    <string name="oepl_design_editable">bearbeitbar</string>
+    <string name="oepl_design_filter_all">Alle</string>
+    <string name="oepl_design_filter_editable">Nur bearbeitbare</string>
+    <string name="oepl_design_fixed">Fest eingebaute Karten der App</string>
     <string name="oepl_design_no_data">noch nichts zu zeigen</string>
+    <string name="oepl_design_now">Jetzt auf dem Display</string>
     <string name="oepl_firmware_all">Alle / keine</string>
     <string name="oepl_firmware_all_done">Alle Displays haben die Firmware übernommen</string>
     <string name="oepl_firmware_chosen">%1$s · %2$d kB</string>
@@ -138,6 +144,8 @@
     <string name="oepl_info_buffer">Puffer</string>
     <string name="oepl_info_bytes">Daten</string>
     <string name="oepl_info_card">Karte</string>
+    <string name="oepl_info_card_design">%1$s (eigenes Design)</string>
+    <string name="oepl_info_edit_design">Dieses Design bearbeiten</string>
     <string name="oepl_info_catch_up">Nachholen alle</string>
     <string name="oepl_info_colors">Farben</string>
     <string name="oepl_info_consecutive_failures">Fehlschläge in Folge</string>

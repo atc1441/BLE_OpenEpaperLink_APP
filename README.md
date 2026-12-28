@@ -46,10 +46,14 @@ and the phone can reach the access point.
   colours side by side, a chequerboard of single pixels for ghosting, a cross on
   the exact middle and the buffer size in figures. No words on it, so it reads
   the same in any language.
-- **A display's own Design screen lists your designs too**, under the app's
-  cards, each drawn with that display's data at its panel size - so putting a
-  design you wrote on a panel is one tap from the display, not a trip through
-  another screen.
+- **A display's own Design screen is ordered the way it is used.** What is on
+  the panel right now comes first, outlined and with a pencil beside it; then
+  your own designs, each one marked as editable and drawn with that display's
+  data at its panel size; the app's own cards last. The pencil opens that design
+  in the editor with this display as the panel it is drawn against, and the way
+  back puts the changed picture on the panel. A switch at the top hides
+  everything that cannot be edited. The display's own page carries the same
+  shortcut: when a design of yours is on the panel, one button opens it.
 - **Your own designs.** A design is a small file, not code: boxes in percent of
   the panel, text set as large as its box allows, variables like
   `{{weather.temp}}`. Drag an element to move it, drag its corner to resize.

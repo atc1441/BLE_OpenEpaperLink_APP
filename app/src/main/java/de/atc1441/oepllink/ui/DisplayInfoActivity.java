@@ -172,6 +172,20 @@ public class DisplayInfoActivity extends BaseActivity {
             intent.putExtra(EXTRA_ADDRESS, device.getAddress());
             startActivity(intent);
         });
+        // Only there when the picture on the panel is one that can be opened: an app card is
+        // drawn in code, and a button offering to edit it would be a lie.
+        findViewById(R.id.oepl_info_edit_design).setOnClickListener(v -> {
+            final de.atc1441.oepllink.design.DesignSpec design =
+                    de.atc1441.oepllink.design.DesignStore.forContent(this,
+                            OEPLPrefs.contentType(prefs()));
+            if (design == null) {
+                return;
+            }
+            final Intent intent = new Intent(this, DesignEditorActivity.class);
+            intent.putExtra(DesignEditorActivity.EXTRA_DESIGN, design.id);
+            intent.putExtra(EXTRA_ADDRESS, device.getAddress());
+            startActivity(intent);
+        });
         findViewById(R.id.oepl_info_log).setOnClickListener(v -> {
             final Intent intent = new Intent(this, OEPLLogActivity.class);
             intent.putExtra(EXTRA_ADDRESS, device.getAddress());
@@ -219,6 +233,13 @@ public class DisplayInfoActivity extends BaseActivity {
         }
         sections.removeAllViews();
         final SharedPreferences p = prefs();
+
+        final View editDesign = findViewById(R.id.oepl_info_edit_design);
+        if (editDesign != null) {
+            editDesign.setVisibility(
+                    de.atc1441.oepllink.design.DesignStore.forContent(this,
+                            OEPLPrefs.contentType(p)) != null ? View.VISIBLE : View.GONE);
+        }
 
         showPreview();
         connection(p);
@@ -606,6 +627,13 @@ public class DisplayInfoActivity extends BaseActivity {
 
     /** Maps the stored content id back onto the label the settings list shows. */
     private String contentLabel(final String id) {
+        // a written design is named by its own name; the id on its own ("design_werte") is
+        // what the file is called, not what the person called it
+        final de.atc1441.oepllink.design.DesignSpec design =
+                de.atc1441.oepllink.design.DesignStore.forContent(this, id);
+        if (design != null) {
+            return getString(R.string.oepl_info_card_design, design.name);
+        }
         final String[] values = getResources().getStringArray(R.array.oepl_weather_content_values);
         final String[] labels = getResources().getStringArray(R.array.oepl_weather_content);
         for (int i = 0; i < values.length && i < labels.length; i++) {
