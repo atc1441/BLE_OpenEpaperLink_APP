@@ -71,9 +71,16 @@
                 app:icon="@drawable/ic_rename" />
         </LinearLayout>
 
+        <!-- The frame is given the panel's own shape in code, in OEPLDesignPickerActivity:
+             what is here is only how large it may become. A fixed box with the picture
+             centred in it drew a white rectangle that was not the panel, which says the
+             wrong thing on a screen whose whole job is to show what the panel will look
+             like. -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/oepl_design_frame"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="8dp"
             android:layout_marginEnd="6dp"
             app:cardCornerRadius="8dp"
@@ -84,13 +91,10 @@
             <ImageView
                 android:id="@+id/oepl_design_preview"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:adjustViewBounds="true"
+                android:layout_height="match_parent"
                 android:background="#ffffff"
-                android:maxHeight="300dp"
                 android:contentDescription="@string/pref_oepl_weather_pick_design_title"
-                android:padding="3dp"
-                android:scaleType="fitCenter" />
+                android:scaleType="fitXY" />
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
