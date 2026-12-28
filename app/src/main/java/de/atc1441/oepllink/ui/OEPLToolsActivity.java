@@ -5,70 +5,86 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.net.Uri;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-import android.widget.Button;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.ColorInt;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
-import de.atc1441.oepllink.core.log.Logger;
-import de.atc1441.oepllink.core.log.LoggerFactory;
+import com.google.android.material.color.MaterialColors;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
-import java.io.BufferedInputStream;
-import java.io.InputStream;
-import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
 
-import de.atc1441.oepllink.ble.TagSession;
-import de.atc1441.oepllink.core.App;
 import de.atc1441.oepllink.R;
-
+import de.atc1441.oepllink.core.App;
 import de.atc1441.oepllink.core.Displays;
+import de.atc1441.oepllink.core.Notify;
 import de.atc1441.oepllink.core.OeplDisplay;
 import de.atc1441.oepllink.oepl.OEPLActions;
-import de.atc1441.oepllink.oepl.OEPLFirmware;
 import de.atc1441.oepllink.oepl.OEPLPrefs;
-import de.atc1441.oepllink.oepl.OEPLProtocol;
-import de.atc1441.oepllink.service.UpdateScheduler;
-import de.atc1441.oepllink.core.Notify;
+import de.atc1441.oepllink.oepl.OEPLStatusStore;
+import de.atc1441.oepllink.oepl.OEPLTagTypes;
 
 /**
- * The things a display can be told to do once, as opposed to the settings it is given.
+ * The hardware behind one display: what it is, what it last reported about itself, and the
+ * three things it can be told to do once.
  * <p>
- * All four of them exist because a wall of identical panels needs them: pointing at one of them
- * with its own LED, restarting one that has gone odd, putting one to sleep before it is packed
- * away, and writing a new firmware into one. They are kept away from the settings list on
- * purpose - a settings screen is a place where every line can be tried out and undone, and two
- * of these cannot.
+ * Firmware used to be on this screen as well - a file chooser, a way into the rollout, and a
+ * button to drop a note that would not go through. All three exist on the display's own
+ * Firmware-Update entry and at the foot of the menu, so carrying them here a third time only
+ * put the longest and least reversible job in the app next to a button that blinks a light.
+ * They are gone, and what is left is the screen the name promises.
+ * <p>
+ * The commands are kept away from the settings list on purpose: a settings screen is a place
+ * where every line can be tried out and undone, and sending a display to sleep cannot be.
  */
 public class OEPLToolsActivity extends BaseActivity {
-    private static final Logger LOG = LoggerFactory.getLogger(OEPLToolsActivity.class);
 
-    /** The largest firmware the display's own update area takes, with room to spare. */
-    private static final int FIRMWARE_LIMIT = 262144;
+    /** Shown where the display has never reported a reading. */
+    private static final String DASH = "-";
+
+    /** The colours the firmware can make, in the order the swatches are laid out. */
+    private static final String[] COLOR_VALUES = {"red", "green", "blue", "yellow", "white"};
+
+    /**
+     * What each of them looks like on screen.
+     * <p>
+     * These are the LED as the eye sees it, not the panel palette: a tag's red leg is a plain
+     * bright red, and a swatch mixed from the app's own ink would be a swatch of the wrong
+     * thing. White gets a ring of its own in {@link #swatch}, or it would be invisible on a
+     * light ground.
+     */
+    private static final int[] COLOR_SHOWN = {
+            0xFFE23B32, 0xFF2FA84F, 0xFF2D6FE0, 0xFFE8B21C, 0xFFFFFFFF};
 
     private OeplDisplay device;
-    private final Handler handler = new Handler(Looper.getMainLooper());
-
-    private final ActivityResultLauncher<String[]> pick = registerForActivityResult(
-            new ActivityResultContracts.OpenDocument(), this::chosen);
+    private LinearLayout swatches;
 
     private final BroadcastReceiver deviceChanged = new BroadcastReceiver() {
         @Override
         public void onReceive(final Context context, final Intent intent) {
             final OeplDisplay updated = Displays.byAddress(
                     intent.getStringExtra(OeplDisplay.EXTRA_ADDRESS));
-            if (updated == null || !updated.getAddress().equals(device.getAddress())) {
+            if (updated == null || device == null
+                    || !updated.getAddress().equals(device.getAddress())) {
                 return;
             }
             device = updated;
-            // what the display is doing may have cleared the note, or taken one on
-            showFirmwareNote();
+            // a connection can have carried the command out, or brought new readings back
+            show();
         }
     };
 
@@ -84,72 +100,21 @@ public class OEPLToolsActivity extends BaseActivity {
         }
         setScreenTitle(R.string.nav_tools);
 
-        new Choice(R.id.oepl_tools_color, OEPLPrefs.PREF_LED_COLOR, "red",
-                R.array.oepl_weather_led_colors, R.array.oepl_weather_led_colors_values,
-                R.string.oepl_tools_color, R.string.oepl_tools_color_title);
-        findViewById(R.id.oepl_tools_pattern).setOnClickListener(v -> {
-            final Intent intent = new Intent(this, OEPLBlinkActivity.class);
-            intent.putExtra(EXTRA_ADDRESS, device.getAddress());
-            startActivity(intent);
-        });
+        swatches = findViewById(R.id.oepl_tools_swatches);
+        buildSwatches();
 
-        findViewById(R.id.oepl_tools_blink).setOnClickListener(v ->
-                ask(OEPLActions.BLINK));
-        findViewById(R.id.oepl_tools_reboot).setOnClickListener(v ->
-                ask(OEPLActions.REBOOT));
+        findViewById(R.id.oepl_tools_pattern).setOnClickListener(v ->
+                open(OEPLBlinkActivity.class, device.getAddress()));
+        findViewById(R.id.oepl_tools_blink).setOnClickListener(v -> ask(OEPLActions.BLINK));
+        findViewById(R.id.oepl_tools_reboot).setOnClickListener(v -> ask(OEPLActions.REBOOT));
         findViewById(R.id.oepl_tools_sleep).setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle(R.string.oepl_tools_sleep)
                 .setMessage(R.string.oepl_tools_sleep_confirm)
                 .setPositiveButton(R.string.oepl_tools_sleep_go, (d, w) -> ask(OEPLActions.SLEEP))
                 .setNegativeButton(android.R.string.cancel, null)
                 .show());
-        findViewById(R.id.oepl_tools_firmware_many).setOnClickListener(v ->
-                startActivity(new Intent(this, OEPLFirmwareActivity.class)));
-        findViewById(R.id.oepl_tools_firmware).setOnClickListener(v -> {
-            try {
-                // Not "application/octet-stream": phones disagree about what a .bin is, and a
-                // chooser that shows nothing at all is worse than one that shows too much.
-                pick.launch(new String[]{"*/*"});
-            } catch (final Exception e) {
-                LOG.warn("no file chooser on this phone", e);
-                Notify.toast(getString(R.string.oepl_image_no_picker), 3000, Notify.ERROR);
-            }
-        });
-        findViewById(R.id.oepl_tools_firmware_forget).setOnClickListener(v ->
-                new AlertDialog.Builder(this)
-                        .setTitle(R.string.oepl_firmware_forget)
-                        .setMessage(R.string.oepl_firmware_forget_confirm)
-                        .setPositiveButton(R.string.oepl_firmware_forget_go,
-                                (d, w) -> forgetFirmware())
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show());
-        showFirmwareNote();
-    }
 
-    /**
-     * The way out of a firmware that will not go through.
-     * <p>
-     * A noted firmware takes precedence over a picture, because a transfer that was broken off
-     * is meant to be picked up again rather than abandoned - which is right until the display
-     * is one that will not take this file at all. Then the note is in the way of everything
-     * else, and this is the button that removes it. Five failed attempts remove it as well, but
-     * a display that is only reachable now and then can take days to get through five, and
-     * nobody should have to wait that out.
-     */
-    private void forgetFirmware() {
-        OEPLFirmware.giveUp(device.getAddress());
-        showFirmwareNote();
-        Notify.toast(getString(R.string.oepl_firmware_forgotten), 4000, Notify.INFO);
-        // and the card goes back on the panel rather than at the end of the interval
-        UpdateScheduler.requestUpdateNow(this, device);
-    }
-
-    /** The button only exists while there is a note to drop. */
-    private void showFirmwareNote() {
-        final boolean pending = OEPLFirmware.pending(prefs());
-        final int visibility = pending ? android.view.View.VISIBLE : android.view.View.GONE;
-        findViewById(R.id.oepl_tools_firmware_forget).setVisibility(visibility);
-        findViewById(R.id.oepl_tools_firmware_forget_hint).setVisibility(visibility);
+        show();
     }
 
     @Override
@@ -157,7 +122,7 @@ public class OEPLToolsActivity extends BaseActivity {
         super.onResume();
         LocalBroadcastManager.getInstance(this).registerReceiver(deviceChanged,
                 new IntentFilter(OeplDisplay.ACTION_CHANGED));
-        showFirmwareNote();
+        show();
     }
 
     @Override
@@ -166,170 +131,249 @@ public class OEPLToolsActivity extends BaseActivity {
         LocalBroadcastManager.getInstance(this).unregisterReceiver(deviceChanged);
     }
 
+    private SharedPreferences prefs() {
+        return App.getDeviceSpecificSharedPrefs(device.getAddress());
+    }
+
+    // --------------------------------------------------------------- what is on the screen
+
+    /** Everything that can have moved since the screen was last looked at. */
+    private void show() {
+        final SharedPreferences p = prefs();
+        identity(p);
+        readings(p);
+        waiting(p);
+        colourNote(p);
+        markSwatches(p);
+    }
+
+    /**
+     * The top of the card: what model this is, what its panel is, and which address it answers
+     * on. All three come out of the advertisement, so they are known without a connection.
+     */
+    private void identity(final SharedPreferences p) {
+        final int hardware = p.getInt(OEPLPrefs.DETECTED_HARDWARE_TYPE, -1);
+        final OEPLTagTypes.TagType type =
+                hardware >= 0 ? OEPLTagTypes.byHardwareType(hardware) : null;
+        final TextView model = findViewById(R.id.oepl_tools_model);
+        model.setText(type != null ? type.name : getString(R.string.oepl_tools_model_unknown));
+
+        final StringBuilder panel = new StringBuilder();
+        final int width = p.getInt(OEPLPrefs.PANEL_WIDTH, -1);
+        final int height = p.getInt(OEPLPrefs.PANEL_HEIGHT, -1);
+        if (width > 0 && height > 0) {
+            panel.append(width).append(" × ").append(height);
+        }
+        if (type != null) {
+            append(panel, getResources().getQuantityString(
+                    R.plurals.oepl_tools_colours, type.colorCount, type.colorCount));
+        }
+        final int firmware = p.getInt(OEPLPrefs.DETECTED_FIRMWARE, -1);
+        if (firmware > 0) {
+            append(panel, getString(R.string.oepl_tools_firmware_version, firmware));
+        }
+        final TextView panelLine = findViewById(R.id.oepl_tools_panel);
+        panelLine.setText(panel.length() > 0 ? panel.toString() : DASH);
+
+        final TextView address = findViewById(R.id.oepl_tools_address);
+        address.setText(device.getAddress());
+    }
+
+    private static void append(final StringBuilder to, final String what) {
+        if (to.length() > 0) {
+            to.append(" · ");
+        }
+        to.append(what);
+    }
+
+    /**
+     * The three figures, and the battery bar under them.
+     * <p>
+     * A reading the display has never sent shows a dash rather than a zero: on a screen full of
+     * numbers, a nought reads as a measurement, and "no battery" is not what an unanswered
+     * display means.
+     */
+    private void readings(final SharedPreferences p) {
+        final int millivolts = p.getInt(OEPLPrefs.LAST_BATTERY_MV, -1);
+        final int percent = millivolts > 0 ? OEPLPrefs.batteryPercent(millivolts) : -1;
+        stat(R.id.oepl_tools_stat_battery, R.drawable.ic_battery,
+                percent >= 0 ? percent + " %" : DASH,
+                millivolts > 0
+                        ? String.format(Locale.ROOT, "%.2f V", millivolts / 1000f)
+                        : getString(R.string.oepl_tools_stat_battery));
+
+        final int temperature = p.getInt(OEPLPrefs.LAST_PANEL_TEMPERATURE, -100);
+        stat(R.id.oepl_tools_stat_panel, R.drawable.ic_temperature,
+                temperature > -100 ? temperature + " °C" : DASH,
+                getString(R.string.oepl_tools_stat_panel));
+
+        final int rssi = p.getInt(OEPLStatusStore.LAST_RSSI, 0);
+        stat(R.id.oepl_tools_stat_signal, R.drawable.ic_signal,
+                rssi != 0 ? rssi + " dBm" : DASH,
+                getString(R.string.oepl_tools_stat_signal));
+
+        final LinearProgressIndicator bar = findViewById(R.id.oepl_tools_battery_bar);
+        // Material draws a short mark at the far end of the track to say where full is. On a
+        // bar this thin it reads as a speck of dirt beside the line, not as a scale.
+        bar.setTrackStopIndicatorSize(0);
+        bar.setProgressCompat(Math.max(0, percent), false);
+        // A bar drawn at nought looks like an empty battery rather than like no reading, so
+        // where there is nothing to show there is no bar either.
+        bar.setVisibility(percent >= 0 ? View.VISIBLE : View.GONE);
+
+        final long advert = p.getLong(OEPLStatusStore.LAST_ADVERT_MILLIS, 0L);
+        final TextView heard = findViewById(R.id.oepl_tools_heard);
+        heard.setText(advert > 0
+                ? getString(R.string.oepl_tools_heard, Ago.of(this, advert))
+                : getString(R.string.oepl_tools_never_heard));
+    }
+
+    private void stat(final int view, @DrawableRes final int icon, final String value,
+                      final String label) {
+        final View column = findViewById(view);
+        ((ImageView) column.findViewById(R.id.stat_icon)).setImageResource(icon);
+        ((TextView) column.findViewById(R.id.stat_value)).setText(value);
+        ((TextView) column.findViewById(R.id.stat_label)).setText(label);
+    }
+
+    /**
+     * Says that the display still owes an answer, and for what.
+     * <p>
+     * Pressing one of these buttons is normally followed by nothing visible: the display is
+     * asleep, the command is written down, and the panel answers in a few seconds or in an
+     * hour. The toast that says so is gone in two seconds and the screen then looks exactly as
+     * it did before it was pressed - which is indistinguishable from the press not having
+     * worked. This line stays until the display has done it.
+     */
+    private void waiting(final SharedPreferences p) {
+        final List<String> pending = OEPLActions.waiting(p);
+        final View pill = findViewById(R.id.oepl_tools_waiting);
+        if (pending.isEmpty()) {
+            pill.setVisibility(View.GONE);
+            return;
+        }
+        final StringBuilder names = new StringBuilder();
+        for (final String action : pending) {
+            if (names.length() > 0) {
+                names.append(", ");
+            }
+            names.append(getString(nameOf(action)));
+        }
+        ((TextView) findViewById(R.id.oepl_tools_waiting_text))
+                .setText(getString(R.string.oepl_tools_waiting, names.toString()));
+        pill.setVisibility(View.VISIBLE);
+    }
+
+    private static int nameOf(final String action) {
+        switch (action) {
+            case OEPLActions.REBOOT:
+                return R.string.oepl_tools_reboot;
+            case OEPLActions.SLEEP:
+                return R.string.oepl_tools_sleep;
+            default:
+                return R.string.oepl_tools_blink;
+        }
+    }
+
+    // ------------------------------------------------------------------------ the colours
+
+    /**
+     * One disc per colour, chosen with a finger rather than through a dialog.
+     * <p>
+     * This is the setting that is changed most often and matters least: a shelf of identical
+     * panels is told apart by giving each one a blink of its own, and that is decided standing
+     * in front of the shelf. A list behind a dialog made it three taps and hid which colour was
+     * set behind a word; five discs make it one tap and show it.
+     */
+    private void buildSwatches() {
+        final int size = Math.round(getResources().getDisplayMetrics().density * 44);
+        final int gap = Math.round(getResources().getDisplayMetrics().density * 10);
+        for (int i = 0; i < COLOR_VALUES.length; i++) {
+            final ImageView disc = new ImageView(this);
+            final LinearLayout.LayoutParams params =
+                    new LinearLayout.LayoutParams(size, size);
+            params.setMarginEnd(i == COLOR_VALUES.length - 1 ? 0 : gap);
+            disc.setLayoutParams(params);
+            disc.setContentDescription(getResources()
+                    .getStringArray(R.array.oepl_weather_led_colors)[i]);
+            final String value = COLOR_VALUES[i];
+            disc.setOnClickListener(v -> {
+                prefs().edit().putString(OEPLPrefs.PREF_LED_COLOR, value).apply();
+                markSwatches(prefs());
+            });
+            swatches.addView(disc);
+        }
+    }
+
+    /** Draws the discs again, with the ring around whichever one is set. */
+    private void markSwatches(final SharedPreferences p) {
+        final String set = p.getString(OEPLPrefs.PREF_LED_COLOR, "red");
+        for (int i = 0; i < swatches.getChildCount() && i < COLOR_VALUES.length; i++) {
+            final ImageView disc = (ImageView) swatches.getChildAt(i);
+            disc.setImageDrawable(swatch(COLOR_SHOWN[i], COLOR_VALUES[i].equals(set)));
+        }
+    }
+
+    /**
+     * A disc of one colour, ringed when it is the one in use.
+     * <p>
+     * Two layers rather than a thicker border on one: a stroke is drawn inside the shape it
+     * belongs to, so a ring done that way eats into the colour and the chosen swatch ends up
+     * visibly smaller than the four beside it. Here the ring is a shape of its own at full
+     * size and the colour sits inset within it, which keeps all five discs the same and leaves
+     * a gap between colour and ring - what makes it read as a selection rather than as a
+     * border this one swatch happens to have.
+     * <p>
+     * The colour carries a hairline of its own as well, and that is there for white alone:
+     * without it, white on a pale ground is a hole.
+     */
+    private Drawable swatch(@ColorInt final int colour, final boolean chosen) {
+        final float density = getResources().getDisplayMetrics().density;
+        final int inset = Math.round(density * 5f);
+
+        final GradientDrawable ring = new GradientDrawable();
+        ring.setShape(GradientDrawable.OVAL);
+        ring.setColor(Color.TRANSPARENT);
+        if (chosen) {
+            ring.setStroke(Math.round(density * 2.5f), MaterialColors.getColor(
+                    this, androidx.appcompat.R.attr.colorPrimary, Color.BLACK));
+        }
+
+        final GradientDrawable disc = new GradientDrawable();
+        disc.setShape(GradientDrawable.OVAL);
+        disc.setColor(colour);
+        disc.setStroke(Math.round(density), MaterialColors.getColor(this,
+                com.google.android.material.R.attr.colorOutlineVariant, Color.GRAY));
+
+        final LayerDrawable both = new LayerDrawable(new Drawable[]{ring, disc});
+        both.setLayerInset(1, inset, inset, inset, inset);
+        return both;
+    }
+
+    /**
+     * Warns where the colour above is not what the display will blink.
+     * <p>
+     * A pattern shaped by hand in the blink editor is stored whole, and it carries its own
+     * colour in every group. From then on the swatch is a setting that does nothing, and a
+     * setting that does nothing without saying so is worse than no setting at all.
+     */
+    private void colourNote(final SharedPreferences p) {
+        final boolean shaped = !p.getString(OEPLPrefs.PREF_LED_PATTERN, "").isEmpty();
+        findViewById(R.id.oepl_tools_color_note)
+                .setVisibility(shaped ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < swatches.getChildCount(); i++) {
+            swatches.getChildAt(i).setAlpha(shaped ? 0.4f : 1f);
+            swatches.getChildAt(i).setEnabled(!shaped);
+        }
+    }
+
+    // ----------------------------------------------------------------------- the commands
+
     /** Hands the action over and says whether it happened or was written down for later. */
     private void ask(final String action) {
         final boolean now = OEPLActions.request(this, device, action);
         Notify.toast(getString(now ? R.string.oepl_tools_sent : R.string.oepl_tools_queued),
                 2500, Notify.INFO);
-    }
-
-    private SharedPreferences prefs() {
-        return App.getDeviceSpecificSharedPrefs(device.getAddress());
-    }
-
-    /**
-     * One of the four things that shape the blink: which colour, how many flashes, how many
-     * rounds of them, how bright.
-     * <p>
-     * They sit here rather than in the settings list because they belong to the button they
-     * shape - the blink is a thing done once, not a property of the display - and because that
-     * is where they are wanted: a shelf of identical panels is told apart by giving each one a
-     * blink of its own, and that is decided with a finger on the button, not three menus away.
-     */
-    private final class Choice {
-        private final Button button;
-        private final String key;
-        private final String fallback;
-        private final int names;
-        private final int values;
-        private final int label;
-        private final int title;
-
-        Choice(final int view, final String key, final String fallback, final int names,
-               final int values, final int label, final int title) {
-            this.button = findViewById(view);
-            this.key = key;
-            this.fallback = fallback;
-            this.names = names;
-            this.values = values;
-            this.label = label;
-            this.title = title;
-            show();
-            button.setOnClickListener(v -> ask());
-        }
-
-        private String[] names() {
-            return getResources().getStringArray(names);
-        }
-
-        private String[] values() {
-            return getResources().getStringArray(values);
-        }
-
-        /** Where the stored value sits in the list, or the first entry when it is not in it. */
-        private int at() {
-            final int at = Arrays.asList(values()).indexOf(prefs().getString(key, fallback));
-            return at < 0 ? 0 : at;
-        }
-
-        private void show() {
-            button.setText(getString(label, names()[at()]));
-        }
-
-        private void ask() {
-            final String[] values = values();
-            new AlertDialog.Builder(OEPLToolsActivity.this)
-                    .setTitle(title)
-                    .setSingleChoiceItems(names(), at(), (dialog, which) -> {
-                        prefs().edit().putString(key, values[which]).apply();
-                        show();
-                        dialog.dismiss();
-                    })
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show();
-        }
-    }
-
-    /**
-     * Checks the chosen file before anything is sent.
-     * <p>
-     * A display writes whatever it is handed into its own program memory and runs it, so a file
-     * that is not firmware for this chip is a display that has to be opened and flashed over
-     * wires. The tag itself checks nothing. What can be checked from here is the mark the
-     * Telink toolchain leaves eight bytes in, and the length the image claims to have, which is
-     * exactly what the browser based uploader looks at as well.
-     */
-    private void chosen(@Nullable final Uri uri) {
-        if (uri == null) {
-            return;
-        }
-        // Read away from the main thread. The chooser is free to hand over a file that does
-        // not sit on the phone at all - one out of a cloud folder is fetched over the network
-        // when it is opened - and reading that on the main thread freezes the screen for as
-        // long as it takes. Which is exactly long enough to press back, and the confirmation
-        // then had no window left to open in and took the app down with it.
-        final Thread thread = new Thread(() -> {
-            byte[] read = null;
-            try (InputStream in =
-                         new BufferedInputStream(getContentResolver().openInputStream(uri))) {
-                read = de.atc1441.oepllink.core.Files
-                        .readAll(in, FIRMWARE_LIMIT);
-            } catch (final Exception e) {
-                LOG.warn("could not read {}", uri, e);
-            }
-            final byte[] firmware = read;
-            handler.post(() -> offer(uri, firmware));
-        }, "oepl-firmware-read");
-        thread.setDaemon(true);
-        thread.start();
-    }
-
-    /** Back on the main thread, and only while there is still a screen to ask on. */
-    private void offer(final Uri uri, @Nullable final byte[] firmware) {
-        if (gone()) {
-            return;
-        }
-        if (firmware == null || !OEPLProtocol.looksLikeFirmware(firmware)) {
-            Notify.toast(getString(R.string.oepl_tools_firmware_not_firmware), 4000, Notify.ERROR);
-            return;
-        }
-        try {
-            getContentResolver().takePersistableUriPermission(uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        } catch (final Exception e) {
-            LOG.info("no lasting permission for {}", uri, e);
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.oepl_tools_firmware)
-                .setMessage(getString(R.string.oepl_tools_firmware_confirm,
-                        firmware.length / 1024))
-                .setPositiveButton(R.string.oepl_tools_firmware_go,
-                        (d, w) -> write(uri, firmware))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    /** Whether this screen is on its way out, and nothing may be shown on it any more. */
-    private boolean gone() {
-        return isFinishing() || isDestroyed();
-    }
-
-    /**
-     * Hands the file over, in a way that outlives this screen.
-     * <p>
-     * It used to be held in this activity until the display answered - and a display answers
-     * when it feels like it, a few seconds at a time, often minutes later. Pressing back in
-     * the meantime threw the chosen file away without a word, and the update that had just
-     * been confirmed never happened. The same went for the screen being recycled, the phone
-     * being locked, or a call arriving.
-     * <p>
-     * So the file is written onto the display's own note first, with a copy of its own so that
-     * the chooser's grant expiring cannot lose it either, and only then is anything started.
-     * From that moment the firmware is the next connection's business whatever becomes of this
-     * screen, and the note is only cleared by the display taking the file or by the attempts
-     * running out. See {@link OEPLFirmware#arm}.
-     */
-    private void write(final Uri uri, final byte[] content) {
-        OEPLFirmware.arm(this, device.getAddress(), uri, content);
-        showFirmwareNote();
-        if (device.isInitialized()) {
-            // the display is on the line right now: spend this connection on it rather than
-            // waiting for the next one
-            TagSession.settingChanged(this, device, OEPLPrefs.PREF_FIRMWARE_START);
-            Notify.toast(getString(R.string.oepl_tools_firmware_started), 3000, Notify.INFO);
-            return;
-        }
-        UpdateScheduler.requestUpdateNow(this, device);
-        Notify.toast(getString(R.string.oepl_tools_firmware_noted), 4000, Notify.INFO);
+        show();
     }
 }

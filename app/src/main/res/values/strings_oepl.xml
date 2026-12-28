@@ -77,7 +77,6 @@
     <string name="oepl_firmware_forget">Drop the firmware note</string>
     <string name="oepl_firmware_forget_confirm">The display stops being offered this firmware and goes back to showing its card. It keeps the firmware it is running - an update that did not get all the way through changed nothing on it. Carry on?</string>
     <string name="oepl_firmware_forget_go">Drop it</string>
-    <string name="oepl_firmware_forget_hint">A display that keeps failing to take a firmware is let go of by itself after five attempts. This is the way out before that: the note goes, the display keeps the firmware it has, and its card goes back on the panel.</string>
     <string name="oepl_firmware_forgotten">The note is gone. The card goes back on at the next connection.</string>
     <string name="oepl_firmware_given_up">%1$s did not take the firmware in %2$d attempts. Its own firmware is untouched and its card comes back now.</string>
     <string name="oepl_firmware_intro">A shelf of these displays is not one kind of display: they are built around more than one radio and bought at different times, so a file that belongs on one of them can be wrong for the next. Every display below says what it is and which firmware it is running; you decide which of them get the file.</string>
@@ -251,16 +250,10 @@
     <string name="oepl_state_unlocked">unlocked</string>
     <string name="oepl_tools_acknowledged">The display took the command</string>
     <string name="oepl_tools_blink">Blink the LED</string>
-    <string name="oepl_tools_blink_hint">Points at one display out of a shelf full of them, in whatever colour and pattern is set below. The display plays it on its own and stays awake until it has finished, so a long one costs battery; afterwards it switches the light off itself. Not every one of these tags has an LED fitted.</string>
-    <string name="oepl_tools_color">Blink colour: %1$s</string>
+    <string name="oepl_tools_blink_hint">Points at one display out of a shelf full of them. The display plays the blink on its own and stays awake until it has finished, so a long one costs battery. Not every one of these tags has an LED fitted.</string>
     <string name="oepl_tools_color_title">Blink colour</string>
-    <string name="oepl_tools_firmware">Update the firmware</string>
-    <string name="oepl_tools_firmware_confirm">%1$d kB of firmware. The display must stay within reach until it is through; a transfer broken off halfway leaves the old firmware in place, but the display will be busy for a while. Carry on?</string>
     <string name="oepl_tools_firmware_go">Write it</string>
-    <string name="oepl_tools_firmware_hint">Writes an ATC_BLE_OEPL.bin into the display. It has to stay connected for the whole transfer, which takes a few minutes.</string>
     <string name="oepl_tools_firmware_not_firmware">That file is not firmware for this display</string>
-    <string name="oepl_tools_firmware_noted">Noted. The firmware goes out as soon as the display answers - even if you leave this screen.</string>
-    <string name="oepl_tools_firmware_started">The firmware is going out now</string>
     <string name="oepl_tools_intro">A display is only reachable for a few seconds at a time. Anything asked for here is carried out the next time it answers, which is normally within a few seconds.</string>
     <string name="oepl_tools_pattern">Shape the blink</string>
     <string name="oepl_tools_queued">Queued: the display does it as soon as it answers</string>
@@ -271,9 +264,9 @@
     <string name="oepl_tools_sleep_confirm">The display writes \"Sleeping\" on its panel and then stops answering. To bring it back, hold the phone against it so its NFC coil picks up the field, or take the battery out and put it back in. Until then this app cannot reach it.</string>
     <string name="oepl_tools_sleep_go">Send to sleep</string>
     <string name="oepl_tools_sleep_hint">Switches off the radio and leaves the picture standing, which is what a display that is being stored away or shipped wants.</string>
-    <string name="oepl_tools_summary">Blink the LED, restart, deep sleep, new firmware</string>
+    <string name="oepl_tools_summary">What this display is, blinking its LED, restarting, deep sleep</string>
     <string name="oepl_tools_title">Display commands</string>
-    <string name="oepl_tools_unknown_command">The firmware on this display does not know that command. Updating it below should bring it.</string>
+    <string name="oepl_tools_unknown_command">The firmware on this display does not know that command. Firmware-Update, on the page of this display, should bring it.</string>
     <string name="oepl_weather_calendar_off">calendar sync is off in the settings</string>
     <string name="oepl_weather_config_read">Configuration read: %1$s, %2$dx%3$d, %4$d colours</string>
     <string name="oepl_weather_config_read_failed">The display did not return a usable configuration</string>
@@ -495,4 +488,18 @@
     <string name="oepl_state_ok">ok</string>
     <string name="oepl_state_low">low</string>
     <string name="oepl_ha_found_many">%1$d entities, the first %2$d shown - search to see the rest. %3$d of %4$d chosen</string>
+    <string name="oepl_tools_find">Find this display</string>
+    <string name="oepl_tools_model_unknown">Model not yet known</string>
+    <string name="oepl_tools_firmware_version">Firmware v%1$d</string>
+    <string name="oepl_tools_stat_battery">Battery</string>
+    <string name="oepl_tools_stat_panel">Panel</string>
+    <string name="oepl_tools_stat_signal">Signal</string>
+    <string name="oepl_tools_heard">Heard %1$s, by itself</string>
+    <string name="oepl_tools_never_heard">Never heard from on its own yet</string>
+    <string name="oepl_tools_waiting">Waiting to be done: %1$s</string>
+    <string name="oepl_tools_color_overridden">A blink of its own is set for this display, and it carries its own colours. The choice above is not used until that pattern is cleared.</string>
+    <plurals name="oepl_tools_colours">
+        <item quantity="one">%1$d colour</item>
+        <item quantity="other">%1$d colours</item>
+    </plurals>
 </resources>

@@ -92,6 +92,24 @@ public final class OEPLActions {
         return !read(prefs).isEmpty();
     }
 
+    /**
+     * What this display still owes, in the order it will be done, so a screen can say so.
+     * <p>
+     * Pressing one of these buttons is normally followed by nothing visible - the display is
+     * asleep and answers when it feels like it - and a screen that cannot name what is
+     * outstanding looks exactly as it did before the button was pressed.
+     */
+    public static List<String> waiting(final SharedPreferences prefs) {
+        final List<String> pending = read(prefs);
+        final List<String> sorted = new ArrayList<>();
+        for (final String action : ORDER) {
+            if (pending.contains(action)) {
+                sorted.add(action);
+            }
+        }
+        return sorted;
+    }
+
     /** Takes the list and clears it, in the order the commands have to be sent in. */
     public static List<String> drain(final String address) {
         final SharedPreferences prefs = App.getDeviceSpecificSharedPrefs(address);

@@ -77,7 +77,6 @@
     <string name="oepl_firmware_forget">Firmware-Vormerkung verwerfen</string>
     <string name="oepl_firmware_forget_confirm">Dem Display wird diese Firmware nicht mehr angeboten, es zeigt wieder seinen Inhalt. Die laufende Firmware behält es - eine Übertragung, die nicht komplett durchlief, hat daran nichts geändert. Weiter?</string>
     <string name="oepl_firmware_forget_go">Verwerfen</string>
-    <string name="oepl_firmware_forget_hint">Ein Display, das eine Firmware nicht übernimmt, wird nach fünf Versuchen von selbst aufgegeben. Das hier ist der Weg vorher: die Vormerkung verschwindet, das Display behält seine bisherige Firmware, und sein Inhalt kommt wieder aufs Panel.</string>
     <string name="oepl_firmware_forgotten">Die Vormerkung ist weg. Der Inhalt kommt bei der nächsten Verbindung zurück.</string>
     <string name="oepl_firmware_given_up">%1$s hat die Firmware in %2$d Versuchen nicht übernommen. Die eigene Firmware ist unberührt, der Inhalt kommt jetzt zurück.</string>
     <string name="oepl_firmware_intro">Ein Regal voller dieser Displays ist nicht eine Sorte Display: sie sind um unterschiedliche Funkchips herum gebaut und zu unterschiedlichen Zeiten gekauft, also kann eine Datei, die auf das eine gehört, für das nächste falsch sein. Jedes Display unten sagt, was es ist und welche Firmware es fährt; du entscheidest, welche die Datei bekommen.</string>
@@ -251,16 +250,10 @@
     <string name="oepl_state_unlocked">offen</string>
     <string name="oepl_tools_acknowledged">Das Display hat den Befehl übernommen</string>
     <string name="oepl_tools_blink">LED blinken lassen</string>
-    <string name="oepl_tools_blink_hint">Zeigt ein Display aus einem ganzen Regal heraus, in der Farbe und dem Muster, die unten eingestellt sind. Das Display spielt es selbst ab und bleibt dabei wach, ein langes kostet also Batterie; danach geht das Licht von selbst wieder aus. Nicht in jedem dieser Tags ist überhaupt eine LED eingebaut.</string>
-    <string name="oepl_tools_color">Blinkfarbe: %1$s</string>
+    <string name="oepl_tools_blink_hint">Zeigt ein Display aus einem ganzen Regal heraus. Das Display spielt das Blinken selbst ab und bleibt dabei wach, ein langes kostet also Batterie. Nicht in jedem dieser Tags ist überhaupt eine LED eingebaut.</string>
     <string name="oepl_tools_color_title">Blinkfarbe</string>
-    <string name="oepl_tools_firmware">Firmware aktualisieren</string>
-    <string name="oepl_tools_firmware_confirm">%1$d kB Firmware. Das Display muss in Reichweite bleiben, bis alles durch ist; eine abgebrochene Übertragung lässt die alte Firmware stehen, beschäftigt das Display aber eine Weile. Weiter?</string>
     <string name="oepl_tools_firmware_go">Schreiben</string>
-    <string name="oepl_tools_firmware_hint">Schreibt eine ATC_BLE_OEPL.bin ins Display. Es muss die ganze Übertragung über verbunden bleiben, das dauert einige Minuten.</string>
     <string name="oepl_tools_firmware_not_firmware">Diese Datei ist keine Firmware für dieses Display</string>
-    <string name="oepl_tools_firmware_noted">Vorgemerkt. Die Firmware geht raus, sobald sich das Display meldet - auch wenn du diese Seite verlässt.</string>
-    <string name="oepl_tools_firmware_started">Die Firmware geht jetzt raus</string>
     <string name="oepl_tools_intro">Ein Display ist immer nur für ein paar Sekunden erreichbar. Was hier verlangt wird, führt es beim nächsten Kontakt aus - das ist normalerweise innerhalb weniger Sekunden.</string>
     <string name="oepl_tools_pattern">Blinkmuster einstellen</string>
     <string name="oepl_tools_queued">Vorgemerkt: das Display macht es beim nächsten Kontakt</string>
@@ -271,9 +264,9 @@
     <string name="oepl_tools_sleep_confirm">Das Display schreibt \"Sleeping\" auf sein Panel und antwortet danach nicht mehr. Zurück kommt es, wenn du das Handy davor hältst, sodass die NFC-Spule das Feld bekommt, oder wenn du die Batterie kurz herausnimmst. Bis dahin erreicht diese App es nicht.</string>
     <string name="oepl_tools_sleep_go">Schlafen schicken</string>
     <string name="oepl_tools_sleep_hint">Schaltet das Funkmodul ab und lässt das Bild stehen - das Richtige für ein Display, das weggelegt oder verschickt wird.</string>
-    <string name="oepl_tools_summary">LED blinken, Neustart, Tiefschlaf, neue Firmware</string>
+    <string name="oepl_tools_summary">Was dieses Display ist, LED blinken, Neustart, Tiefschlaf</string>
     <string name="oepl_tools_title">Display-Befehle</string>
-    <string name="oepl_tools_unknown_command">Die Firmware dieses Displays kennt den Befehl nicht. Ein Firmware-Update sollte ihn bringen.</string>
+    <string name="oepl_tools_unknown_command">Die Firmware dieses Displays kennt den Befehl nicht. Der Punkt Firmware-Update auf der Seite dieses Displays sollte ihn bringen.</string>
     <string name="oepl_weather_calendar_off">Kalender in den Einstellungen nicht aktiviert</string>
     <string name="oepl_weather_config_read">Konfiguration gelesen: %1$s, %2$dx%3$d, %4$d Farben</string>
     <string name="oepl_weather_config_read_failed">Das Display hat keine brauchbare Konfiguration zurückgegeben</string>
@@ -495,4 +488,18 @@
     <string name="oepl_state_ok">ok</string>
     <string name="oepl_state_low">schwach</string>
     <string name="oepl_ha_found_many">%1$d Entitäten, die ersten %2$d gezeigt - suchen zeigt den Rest. %3$d von %4$d gewählt</string>
+    <string name="oepl_tools_find">Dieses Display finden</string>
+    <string name="oepl_tools_model_unknown">Modell noch nicht bekannt</string>
+    <string name="oepl_tools_firmware_version">Firmware v%1$d</string>
+    <string name="oepl_tools_stat_battery">Akku</string>
+    <string name="oepl_tools_stat_panel">Panel</string>
+    <string name="oepl_tools_stat_signal">Signal</string>
+    <string name="oepl_tools_heard">Von selbst gehört %1$s</string>
+    <string name="oepl_tools_never_heard">Hat sich noch nie von selbst gemeldet</string>
+    <string name="oepl_tools_waiting">Vorgemerkt: %1$s</string>
+    <string name="oepl_tools_color_overridden">Für dieses Display ist ein eigenes Blinkmuster eingestellt, und das bringt seine Farben selbst mit. Die Auswahl oben wird erst wieder benutzt, wenn das Muster gelöscht ist.</string>
+    <plurals name="oepl_tools_colours">
+        <item quantity="one">%1$d Farbe</item>
+        <item quantity="other">%1$d Farben</item>
+    </plurals>
 </resources>
