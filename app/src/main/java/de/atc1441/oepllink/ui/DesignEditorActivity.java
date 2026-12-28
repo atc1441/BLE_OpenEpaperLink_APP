@@ -84,6 +84,10 @@ public class DesignEditorActivity extends BaseActivity {
                 drawPreview();
                 fillList();
                 save();
+                // and the row of the element that was just moved is brought into view, so
+                // the next thing to do with it - its text, its size, its colour - is in
+                // front of the person rather than somewhere further down the page
+                revealRow(index);
             }
         });
         name = findViewById(R.id.editor_name);
@@ -217,6 +221,39 @@ public class DesignEditorActivity extends BaseActivity {
         for (int i = 0; i < elements.getChildCount(); i++) {
             elements.getChildAt(i).setActivated(i == index);
         }
+    }
+
+    /**
+     * Scrolls the element that was just moved into view, and no further than it has to.
+     * <p>
+     * Only when its row is off the screen: a drag that ends with the row already visible
+     * leaves the page exactly where it was, because a page that jumps after every small
+     * move is worse than one that never moves at all. Nothing is scrolled while the finger
+     * is down either - the canvas would slide out from under it mid drag.
+     */
+    private void revealRow(final int index) {
+        if (index < 0 || index >= elements.getChildCount()) {
+            return;
+        }
+        final View row = elements.getChildAt(index);
+        final androidx.core.widget.NestedScrollView scroll = findViewById(R.id.editor_scroll);
+        if (scroll == null) {
+            return;
+        }
+        row.post(() -> {
+            final int pad = Math.round(getResources().getDisplayMetrics().density * 12f);
+            final int top = elements.getTop() + row.getTop();
+            final int bottom = top + row.getHeight();
+            final int seenFrom = scroll.getScrollY();
+            final int seenTo = seenFrom + scroll.getHeight();
+            if (top >= seenFrom && bottom <= seenTo) {
+                return;
+            }
+            final int to = bottom > seenTo
+                    ? bottom - scroll.getHeight() + pad
+                    : top - pad;
+            scroll.smoothScrollTo(0, Math.max(0, to));
+        });
     }
 
     private void fillList() {
