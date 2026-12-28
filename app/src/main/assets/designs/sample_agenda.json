@@ -3,7 +3,7 @@
   "id": "sample_agenda",
   "name": "Agenda",
   "author": "BLE OpenEPaperLink",
-  "note": "The next appointments, straight out of the calendar the display is set to. Change rows to fit more or fewer on the panel.",
+  "note": "The next appointments, straight out of the calendar the display is set to. A tall panel holds more of them, which is the only difference between the two arrangements.",
   "fullBleed": true,
   "elements": [
     {
@@ -48,6 +48,52 @@
       "y": 19,
       "w": 94,
       "h": 78,
+      "color": "ink"
+    }
+  ],
+  "portrait": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 12,
+      "color": "accent",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "text",
+      "text": "{{now.weekday}}, {{now.date}}",
+      "x": 3,
+      "y": 0,
+      "w": 62,
+      "h": 12,
+      "size": 68,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{event.count}}",
+      "x": 67,
+      "y": 0,
+      "w": 30,
+      "h": 12,
+      "size": 68,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "list",
+      "source": "calendar",
+      "rows": 7,
+      "x": 3,
+      "y": 15,
+      "w": 94,
+      "h": 83,
       "color": "ink"
     }
   ]

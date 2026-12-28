@@ -62,6 +62,7 @@ public class DesignGalleryTest {
             {384, 184, 4, 3},    // the 3.5" BWRY panel
             {152, 152, 3, 5},    // a small square price tag
             {128, 296, 3, 6},    // the same tag stood on end
+            {152, 200, 3, 5},    // a 2.0" tag the tall way round, which is only mildly tall
             {400, 300, 3, 3},    // a 4.2" panel
             {800, 480, 3, 2},    // a large panel
     };

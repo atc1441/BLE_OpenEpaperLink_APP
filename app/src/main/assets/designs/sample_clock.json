@@ -3,7 +3,7 @@
   "id": "sample_clock",
   "name": "Clock",
   "author": "BLE OpenEPaperLink",
-  "note": "The time as large as the panel allows. The two lines under it are the easiest thing in the app to swap for something else.",
+  "note": "The time as large as the panel allows. The lines under it are the easiest thing in the app to swap for something else.",
   "fullBleed": true,
   "elements": [
     {
@@ -43,6 +43,60 @@
       "y": 85,
       "w": 96,
       "h": 13,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    }
+  ],
+  "portrait": [
+    {
+      "type": "text",
+      "text": "{{now.time}}",
+      "x": 2,
+      "y": 10,
+      "w": 96,
+      "h": 30,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 20,
+      "y": 45,
+      "w": 60,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "text",
+      "text": "{{now.weekday}}",
+      "x": 2,
+      "y": 49,
+      "w": 96,
+      "h": 12,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{now.date}}",
+      "x": 2,
+      "y": 63,
+      "w": 96,
+      "h": 15,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.tempRound}} {{weather.condition}}",
+      "x": 2,
+      "y": 82,
+      "w": 96,
+      "h": 12,
       "align": "center",
       "valign": "middle",
       "color": "accent"

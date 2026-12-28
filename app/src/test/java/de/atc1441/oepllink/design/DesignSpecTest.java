@@ -1,6 +1,7 @@
 package de.atc1441.oepllink.design;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -69,6 +70,49 @@ public class DesignSpecTest {
         // the default is a single line, and a file full of defaults written out is noise
         assertFalse(design.toPrettyJson().contains("wrap"));
         assertFalse(DesignSpec.fromJson(design.toPrettyJson()).elements.get(1).wrap);
+    }
+
+    @Test
+    public void bothArrangementsSurviveTheRoundTripAndOnlyTheSecondIsOptional()
+            throws Exception {
+        final DesignSpec design = sample();
+        // a design with one side writes one list, the way every file written so far has
+        assertFalse(design.toPrettyJson().contains("portrait"));
+        assertTrue(DesignSpec.fromJson(design.toPrettyJson()).portrait.isEmpty());
+
+        design.copyAcross(false);
+        design.portrait.get(1).text = "{{now.time}}";
+        final DesignSpec read = DesignSpec.fromJson(design.toPrettyJson());
+        assertEquals(2, read.elements.size());
+        assertEquals(2, read.portrait.size());
+        assertEquals("{{weather.temp}}", read.elements.get(1).text);
+        assertEquals("{{now.time}}", read.portrait.get(1).text);
+    }
+
+    @Test
+    public void aPanelIsHandedTheArrangementThatFitsIt() {
+        final DesignSpec design = sample();
+        // with one side, every panel gets it - which is what keeps older designs working
+        assertSame(design.elements, design.forPanel(296, 128));
+        assertSame(design.elements, design.forPanel(128, 296));
+
+        design.copyAcross(false);
+        assertSame(design.elements, design.forPanel(296, 128));
+        assertSame("a square panel is a wide one", design.elements, design.forPanel(152, 152));
+        assertSame(design.portrait, design.forPanel(128, 296));
+    }
+
+    @Test
+    public void copyingOneSideAcrossLeavesTwoThatCanBeMovedApart() {
+        final DesignSpec design = sample();
+        design.copyAcross(false);
+        design.portrait.get(0).y = 50f;
+        assertEquals("moving one side must not move the other",
+                0f, design.elements.get(0).y, 0.01f);
+        // and doing it again overwrites rather than appends
+        design.copyAcross(false);
+        assertEquals(design.elements.size(), design.portrait.size());
+        assertEquals(0f, design.portrait.get(0).y, 0.01f);
     }
 
     @Test

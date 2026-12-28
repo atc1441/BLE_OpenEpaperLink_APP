@@ -59,5 +59,71 @@
       "align": "center",
       "valign": "middle"
     }
+  ],
+  "portrait": [
+    {
+      "type": "box",
+      "x": 3,
+      "y": 3,
+      "w": 94,
+      "h": 94,
+      "color": "ink",
+      "fill": false,
+      "stroke": 0.7
+    },
+    {
+      "type": "text",
+      "text": "{{text|display.name}}",
+      "x": 9,
+      "y": 10,
+      "w": 82,
+      "h": 46,
+      "bold": true,
+      "wrap": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 30,
+      "y": 60,
+      "w": 40,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "text",
+      "text": "{{now.weekday}}",
+      "x": 9,
+      "y": 63,
+      "w": 82,
+      "h": 11,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "text": "{{now.date}}",
+      "x": 9,
+      "y": 75,
+      "w": 82,
+      "h": 12,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.tempRound}} {{weather.condition}}",
+      "x": 9,
+      "y": 88,
+      "w": 82,
+      "h": 9,
+      "size": 85,
+      "align": "center",
+      "valign": "middle"
+    }
   ]
 }

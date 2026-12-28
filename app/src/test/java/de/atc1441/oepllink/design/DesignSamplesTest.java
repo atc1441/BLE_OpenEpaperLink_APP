@@ -3,6 +3,7 @@ package de.atc1441.oepllink.design;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -110,6 +111,30 @@ public class DesignSamplesTest {
         }
     }
 
+    /**
+     * Both arrangements of one design: the wide one and the tall one.
+     * <p>
+     * Every rule here applies to each of them on its own. A design is two layouts of one idea,
+     * and a sample whose tall side names a variable nobody answers teaches that to everybody
+     * who opens it on a tag stood on end.
+     */
+    private static List<List<DesignSpec.Element>> sides(final String id) throws Exception {
+        final DesignSpec design = DesignSpec.fromJson(raw(id));
+        final List<List<DesignSpec.Element>> both = new ArrayList<>();
+        both.add(design.elements);
+        both.add(design.portrait);
+        return both;
+    }
+
+    /** Every element of both sides at once, for the rules that are about one element. */
+    private static List<DesignSpec.Element> everything(final String id) throws Exception {
+        final List<DesignSpec.Element> all = new ArrayList<>();
+        for (final List<DesignSpec.Element> side : sides(id)) {
+            all.addAll(side);
+        }
+        return all;
+    }
+
     // ------------------------------------------------------------------ the checks
 
     @Test
@@ -166,6 +191,19 @@ public class DesignSamplesTest {
     }
 
     @Test
+    public void everyOneOfThemIsArrangedBothWaysRound() throws Exception {
+        for (final String id : ids()) {
+            final DesignSpec design = DesignSpec.fromJson(raw(id));
+            assertTrue(id + " has no wide arrangement", design.elements.size() >= 3);
+            assertTrue(id + " has no tall arrangement", design.portrait.size() >= 3);
+            // and the panel is handed the right one
+            assertSame(id, design.elements, design.forPanel(296, 128));
+            assertSame(id, design.elements, design.forPanel(152, 152));
+            assertSame(id, design.portrait, design.forPanel(128, 296));
+        }
+    }
+
+    @Test
     public void nothingIsDrawnWithAKindOrAnIconOrASourceTheAppDoesNotKnow() throws Exception {
         final Set<String> types = new HashSet<>(Arrays.asList(
                 DesignSpec.Element.Type.TEXT, DesignSpec.Element.Type.BOX,
@@ -180,7 +218,7 @@ public class DesignSamplesTest {
             icons.add(glyph.name().toLowerCase(Locale.ROOT));
         }
         for (final String id : ids()) {
-            for (final DesignSpec.Element e : DesignSpec.fromJson(raw(id)).elements) {
+            for (final DesignSpec.Element e : everything(id)) {
                 assertTrue(id + ": unknown kind " + e.type, types.contains(e.type));
                 assertTrue(id + ": unknown colour " + e.color,
                         Arrays.asList("ink", "accent", "paper").contains(e.color));
@@ -206,7 +244,7 @@ public class DesignSamplesTest {
         final Set<String> known = knownVariables();
         final List<String> unknown = new ArrayList<>();
         for (final String id : ids()) {
-            for (final DesignSpec.Element e : DesignSpec.fromJson(raw(id)).elements) {
+            for (final DesignSpec.Element e : everything(id)) {
                 for (final String name : mentioned(e.text)) {
                     if (!known.contains(name)) {
                         unknown.add(id + ": {{" + name + "}}");
@@ -246,7 +284,7 @@ public class DesignSamplesTest {
     public void nothingReachesOffThePanel() throws Exception {
         final List<String> escapes = new ArrayList<>();
         for (final String id : ids()) {
-            for (final DesignSpec.Element e : DesignSpec.fromJson(raw(id)).elements) {
+            for (final DesignSpec.Element e : everything(id)) {
                 if (e.x < 0f || e.y < 0f || e.x + e.w > 100.01f || e.y + e.h > 100.01f) {
                     escapes.add(String.format(Locale.ROOT, "%s: %s at %.1f,%.1f %.1fx%.1f",
                             id, e.type, e.x, e.y, e.w, e.h));
@@ -268,19 +306,21 @@ public class DesignSamplesTest {
     public void noTwoPiecesOfTextShareABox() throws Exception {
         final List<String> collisions = new ArrayList<>();
         for (final String id : ids()) {
-            final List<DesignSpec.Element> texts = new ArrayList<>();
-            for (final DesignSpec.Element e : DesignSpec.fromJson(raw(id)).elements) {
-                if (DesignSpec.Element.Type.TEXT.equals(e.type)
-                        || DesignSpec.Element.Type.LIST.equals(e.type)) {
-                    texts.add(e);
+            for (final List<DesignSpec.Element> side : sides(id)) {
+                final List<DesignSpec.Element> texts = new ArrayList<>();
+                for (final DesignSpec.Element e : side) {
+                    if (DesignSpec.Element.Type.TEXT.equals(e.type)
+                            || DesignSpec.Element.Type.LIST.equals(e.type)) {
+                        texts.add(e);
+                    }
                 }
-            }
-            for (int i = 0; i < texts.size(); i++) {
-                for (int j = i + 1; j < texts.size(); j++) {
-                    final float shared = overlap(texts.get(i), texts.get(j));
-                    if (shared > 0.01f) {
-                        collisions.add(String.format(Locale.ROOT, "%s: %s <> %s, %.2f %%",
-                                id, texts.get(i).text, texts.get(j).text, shared));
+                for (int i = 0; i < texts.size(); i++) {
+                    for (int j = i + 1; j < texts.size(); j++) {
+                        final float shared = overlap(texts.get(i), texts.get(j));
+                        if (shared > 0.01f) {
+                            collisions.add(String.format(Locale.ROOT, "%s: %s <> %s, %.2f %%",
+                                    id, texts.get(i).text, texts.get(j).text, shared));
+                        }
                     }
                 }
             }

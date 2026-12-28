@@ -57,5 +57,60 @@
       "h": 79,
       "color": "ink"
     }
+  ],
+  "portrait": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 12,
+      "color": "accent",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "icon",
+      "icon": "bell",
+      "x": 2,
+      "y": 1,
+      "w": 8,
+      "h": 10,
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{note.count}}",
+      "x": 12,
+      "y": 0,
+      "w": 40,
+      "h": 12,
+      "size": 72,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{now.time}}",
+      "x": 60,
+      "y": 0,
+      "w": 37,
+      "h": 12,
+      "size": 72,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "list",
+      "source": "notifications",
+      "rows": 5,
+      "x": 3,
+      "y": 15,
+      "w": 94,
+      "h": 83,
+      "color": "ink"
+    }
   ]
 }

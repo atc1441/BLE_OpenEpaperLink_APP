@@ -141,6 +141,14 @@ public final class DesignBrief {
             + "                            //   forecast\n"
             + "    { \"type\": \"bars\", \"x\": 2, \"y\": 70, \"w\": 96, \"h\": 28 }\n"
             + "                            // the rain of the hours ahead\n"
+            + "  ],\n"
+            + "  \"portrait\": [\n"
+            + "    // The same design arranged for a panel taller than it is wide. Send both.\n"
+            + "    // Percentages carry a layout from a price tag to a wall panel but not\n"
+            + "    // around the corner: what sits beside something on a wide panel belongs\n"
+            + "    // under it on a tall one, and three columns become three rows. Each\n"
+            + "    // display is handed the one that fits its panel; a square one counts as\n"
+            + "    // wide. Leave this list out and the one above is used for everything.\n"
             + "  ]\n"
             + "}";
 }

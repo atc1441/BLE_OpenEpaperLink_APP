@@ -186,7 +186,7 @@
     <string name="brief_palette_three">The palette is black and red on white. \u201cink\u201d is black, \u201caccent\u201d is red, \u201cpaper\u201d is white. Red is for one thing per card, not for decoration.</string>
     <string name="brief_palette_four">The palette is black, red and yellow on white. \u201cink\u201d is black, \u201caccent\u201d is the spot colour, \u201cpaper\u201d is white.</string>
     <string name="brief_rules_heading">What makes a design work here</string>
-    <string name="brief_rules">- E-paper has no grey. Every stroke is either there or not, so thin type and fine lines disappear. Nothing smaller than about a twelfth of the panel height is read from a distance.\n- Leave the edges alone: a panel sits in a frame, and the outermost two percent is often behind it.\n- One thing should be the largest thing. A card where everything is the same size says nothing from across the room.\n- Text is set as large as its box allows, so give a box the room the text deserves rather than guessing a point size.\n- A variable that has nothing to say draws nothing at all. Do not build a layout that only works when every value is present - give it an alternative with | instead.</string>
+    <string name="brief_rules">- E-paper has no grey. Every stroke is either there or not, so thin type and fine lines disappear. Nothing smaller than about a twelfth of the panel height is read from a distance.\n- Leave the edges alone: a panel sits in a frame, and the outermost two percent is often behind it.\n- One thing should be the largest thing. A card where everything is the same size says nothing from across the room.\n- Text is set as large as its box allows, so give a box the room the text deserves rather than guessing a point size.\n- A variable that has nothing to say draws nothing at all. Do not build a layout that only works when every value is present - give it an alternative with | instead.\n- Send two arrangements: \"elements\" for a panel wider than it is tall, \"portrait\" for one the other way round. The same idea, laid out twice - what stands beside something on the wide one goes underneath it on the tall one.</string>
     <string name="brief_schema_heading">The file</string>
     <string name="brief_schema_about">Comments are shown here for explanation only; leave them out of what you send back.</string>
     <string name="brief_variables_heading">What you can put in a text</string>
@@ -264,6 +264,13 @@
     <string name="editor_json_bad">That JSON is not a design</string>
     <string name="editor_unnamed">Unnamed design</string>
     <string name="brief_shared">Brief for %1$s</string>
+    <string name="editor_side_wide">Wide</string>
+    <string name="editor_side_tall">Tall</string>
+    <string name="editor_side_tall_empty">No tall arrangement yet</string>
+    <string name="editor_side_wide_empty">No wide arrangement yet</string>
+    <string name="editor_side_copy_body">A design can be laid out twice: once for panels wider than they are tall, once for panels the other way round. Each display gets the one that fits its panel. Start this side from the one you have, or from nothing.</string>
+    <string name="editor_side_copy">Start from the other side</string>
+    <string name="editor_side_blank">Start empty</string>
     <string name="editor_drag_hint">Drag an element to move it; drag its corner to resize. Tap it for everything else.</string>
     <string name="pref_app_ap">Access point</string>
     <string name="pref_app_ap_url_title">Access point address</string>

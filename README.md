@@ -47,11 +47,19 @@ and the phone can reach the access point.
   `{{text|display.name}}` is the text you typed in, and failing that the
   display's own name, so a design is never blank just because one display has
   not been filled in yet.
+- **Every design is laid out twice**, once for panels wider than they are tall
+  and once for panels the other way round, and each display is handed the one
+  that fits its own. Percentages carry a layout from a price tag to a wall panel
+  but not around the corner: what sits beside something on a wide panel belongs
+  under it on a tall one. The editor has a Wide/Tall switch, previews the side
+  you are working on at that shape, and offers to start the second side from the
+  first.
 - **Thirteen of them come with the app**, written in that same format rather than
   in code: weather, a three day forecast, rain as bars, a clock, today with the
   agenda beside it, appointments, notifications, readings, what the tag says
   about itself, a door sign, a shelf label with a code, a poster, a photo with a
-  strip. Each one says under its name which part of it is worth changing first,
+  strip - each of them arranged both ways round. Each one says under its name
+  which part of it is worth changing first,
   so the way to the design you want is to open the nearest one and move things
   about. Changing one keeps the change; deleting one keeps it deleted; the menu
   on that screen puts them all back as they came.

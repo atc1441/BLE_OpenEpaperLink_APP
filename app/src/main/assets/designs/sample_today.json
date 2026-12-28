@@ -3,7 +3,7 @@
   "id": "sample_today",
   "name": "Today",
   "author": "BLE OpenEPaperLink",
-  "note": "The date as a block on the left, the appointments beside it. The block is a filled box with paper-coloured text on top - the pattern most of these designs use.",
+  "note": "The date as a block, with the appointments beside it on a wide panel and under it on a tall one. The block is a filled box with paper-coloured text on top - the pattern most of these designs use.",
   "fullBleed": true,
   "elements": [
     {
@@ -89,6 +89,71 @@
       "y": 4,
       "w": 64,
       "h": 92,
+      "color": "ink"
+    }
+  ],
+  "portrait": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 30,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "text",
+      "text": "{{now.day}}",
+      "x": 2,
+      "y": 2,
+      "w": 34,
+      "h": 26,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{now.monthName}}",
+      "x": 39,
+      "y": 3,
+      "w": 58,
+      "h": 11,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{now.weekday}}",
+      "x": 39,
+      "y": 16,
+      "w": 58,
+      "h": 11,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.tempRound}} {{weather.condition}}",
+      "x": 3,
+      "y": 32,
+      "w": 94,
+      "h": 9,
+      "size": 88,
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "list",
+      "source": "calendar",
+      "rows": 5,
+      "x": 3,
+      "y": 43,
+      "w": 94,
+      "h": 55,
       "color": "ink"
     }
   ]

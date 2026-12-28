@@ -51,7 +51,7 @@ public class DesignCard extends OeplCard {
 
     @Override
     public boolean hasData() {
-        return !design.elements.isEmpty();
+        return !design.elements.isEmpty() || !design.portrait.isEmpty();
     }
 
     @Nullable
@@ -62,7 +62,8 @@ public class DesignCard extends OeplCard {
 
     @Override
     protected void paint(final OeplCanvas c) {
-        for (final DesignSpec.Element e : design.elements) {
+        // the arrangement this shape of panel gets, which is the whole point of having two
+        for (final DesignSpec.Element e : design.forPanel(c.width, c.height)) {
             try {
                 one(c, e);
             } catch (final Exception problem) {

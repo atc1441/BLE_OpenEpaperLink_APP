@@ -3,7 +3,7 @@
   "id": "sample_status",
   "name": "Display status",
   "author": "BLE OpenEPaperLink",
-  "note": "What the tag says about itself, as a tour of the display.* variables: charge and voltage, the panel it has, when it last took a picture and when it was last heard.",
+  "note": "What the tag says about itself, as a tour of the display.* variables: charge and voltage, the panel it has, when it last took a picture and when it was last heard. A tall panel gives each of them a line of its own.",
   "fullBleed": true,
   "elements": [
     {
@@ -156,6 +156,148 @@
       "w": 94,
       "h": 12,
       "size": 74,
+      "valign": "middle"
+    }
+  ],
+  "portrait": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 12,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "text",
+      "text": "{{display.name}}",
+      "x": 3,
+      "y": 0,
+      "w": 60,
+      "h": 12,
+      "size": 68,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{display.battery}}",
+      "x": 65,
+      "y": 0,
+      "w": 32,
+      "h": 12,
+      "size": 68,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "icon",
+      "icon": "battery",
+      "x": 3,
+      "y": 15,
+      "w": 14,
+      "h": 12,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{display.voltage}}",
+      "x": 20,
+      "y": 15,
+      "w": 77,
+      "h": 12,
+      "size": 85,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{display.temperature}}",
+      "x": 20,
+      "y": 29,
+      "w": 77,
+      "h": 12,
+      "size": 85,
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 43,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "icon",
+      "icon": "clock",
+      "x": 3,
+      "y": 46,
+      "w": 13,
+      "h": 12,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{display.updated}}",
+      "x": 20,
+      "y": 46,
+      "w": 77,
+      "h": 12,
+      "size": 85,
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "icon",
+      "icon": "phone",
+      "x": 4,
+      "y": 60,
+      "w": 11,
+      "h": 12,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{display.heard}}",
+      "x": 20,
+      "y": 60,
+      "w": 77,
+      "h": 12,
+      "size": 85,
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 74,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "text",
+      "text": "{{display.width}}x{{display.height}}",
+      "x": 3,
+      "y": 77,
+      "w": 94,
+      "h": 11,
+      "size": 85,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{display.address}}",
+      "x": 3,
+      "y": 89,
+      "w": 94,
+      "h": 9,
+      "size": 85,
       "valign": "middle"
     }
   ]

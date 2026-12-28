@@ -46,6 +46,8 @@ public class DesignCanvasView extends View {
     private Bitmap card;
     @Nullable
     private DesignSpec design;
+    /** Which of the design's two arrangements is being shown and moved about. */
+    private boolean tall;
     @Nullable
     private Listener listener;
     private int selected = -1;
@@ -82,7 +84,13 @@ public class DesignCanvasView extends View {
     }
 
     public void show(final DesignSpec design, @Nullable final Bitmap card) {
+        show(design, card, false);
+    }
+
+    /** The same, saying which of the design's two arrangements the boxes belong to. */
+    public void show(final DesignSpec design, @Nullable final Bitmap card, final boolean tall) {
         this.design = design;
+        this.tall = tall;
         this.card = card;
         requestLayout();
         invalidate();
@@ -103,10 +111,21 @@ public class DesignCanvasView extends View {
 
     @Override
     protected void onMeasure(final int widthSpec, final int heightSpec) {
-        final int width = MeasureSpec.getSize(widthSpec);
+        int width = MeasureSpec.getSize(widthSpec);
         int height = width / 2;
         if (card != null && card.getWidth() > 0) {
             height = Math.round(width * (float) card.getHeight() / card.getWidth());
+            // A tall panel drawn to the full width of a phone is taller than the phone, and
+            // everything below it - the side switch, the name, the elements - is pushed off
+            // the screen. It gets the height a card of any shape gets, and the width that
+            // leaves it the shape it is.
+            final int ceiling = Math.round(
+                    getResources().getDisplayMetrics().heightPixels * 0.42f);
+            if (height > ceiling) {
+                height = ceiling;
+                width = Math.max(1, Math.round(
+                        height * (float) card.getWidth() / card.getHeight()));
+            }
         }
         setMeasuredDimension(width, height);
     }
@@ -123,7 +142,7 @@ public class DesignCanvasView extends View {
         if (design == null) {
             return;
         }
-        final List<DesignSpec.Element> elements = design.elements;
+        final List<DesignSpec.Element> elements = design.side(tall);
         for (int i = 0; i < elements.size(); i++) {
             final RectF box = boxOf(elements.get(i));
             if (i == selected) {
@@ -144,7 +163,7 @@ public class DesignCanvasView extends View {
 
     @Override
     public boolean onTouchEvent(final MotionEvent event) {
-        if (design == null || design.elements.isEmpty() || getWidth() == 0) {
+        if (design == null || design.side(tall).isEmpty() || getWidth() == 0) {
             return super.onTouchEvent(event);
         }
         final float x = event.getX();
@@ -153,8 +172,8 @@ public class DesignCanvasView extends View {
             case MotionEvent.ACTION_DOWN: {
                 final float reach = HANDLE_DP * getResources().getDisplayMetrics().density / 2f;
                 resizing = false;
-                if (selected >= 0 && selected < design.elements.size()) {
-                    final RectF box = boxOf(design.elements.get(selected));
+                if (selected >= 0 && selected < design.side(tall).size()) {
+                    final RectF box = boxOf(design.side(tall).get(selected));
                     if (Math.hypot(x - box.right, y - box.bottom) <= reach) {
                         // the corner of the one already picked, which is how it is resized
                         grabbed = selected;
@@ -171,7 +190,7 @@ public class DesignCanvasView extends View {
                         listener.onSelected(grabbed);
                     }
                 }
-                final DesignSpec.Element element = design.elements.get(grabbed);
+                final DesignSpec.Element element = design.side(tall).get(grabbed);
                 fromX = x;
                 fromY = y;
                 startX = element.x;
@@ -186,7 +205,7 @@ public class DesignCanvasView extends View {
                 if (grabbed < 0) {
                     return false;
                 }
-                final DesignSpec.Element element = design.elements.get(grabbed);
+                final DesignSpec.Element element = design.side(tall).get(grabbed);
                 final float dx = (x - fromX) * 100f / getWidth();
                 final float dy = (y - fromY) * 100f / getHeight();
                 if (resizing) {
@@ -224,8 +243,8 @@ public class DesignCanvasView extends View {
      * top. Picking the first would make a box behind a heading impossible to reach past it.
      */
     private int topmostAt(final float x, final float y) {
-        for (int i = design.elements.size() - 1; i >= 0; i--) {
-            if (boxOf(design.elements.get(i)).contains(x, y)) {
+        for (int i = design.side(tall).size() - 1; i >= 0; i--) {
+            if (boxOf(design.side(tall).get(i)).contains(x, y)) {
                 return i;
             }
         }

@@ -174,7 +174,7 @@
     <string name="brief_palette_three">Die Palette ist Schwarz und Rot auf Wei\u00df. \u201eink\u201c ist schwarz, \u201eaccent\u201c ist rot, \u201epaper\u201c ist wei\u00df. Rot ist f\u00fcr eine Sache pro Karte, nicht f\u00fcr Dekoration.</string>
     <string name="brief_palette_four">Die Palette ist Schwarz, Rot und Gelb auf Wei\u00df. \u201eink\u201c ist schwarz, \u201eaccent\u201c ist die Schmuckfarbe, \u201epaper\u201c ist wei\u00df.</string>
     <string name="brief_rules_heading">Was ein Design hier tr\u00e4gt</string>
-    <string name="brief_rules">- E-Paper kennt kein Grau. Jeder Strich ist da oder nicht da; d\u00fcnne Schrift und feine Linien verschwinden. Unter etwa einem Zw\u00f6lftel der Panelh\u00f6he liest das aus der Entfernung niemand mehr.\n- Lass die R\u00e4nder in Ruhe: Ein Panel sitzt in einem Rahmen, und die \u00e4u\u00dfersten zwei Prozent liegen oft darunter.\n- Eine Sache muss die gr\u00f6\u00dfte sein. Eine Karte, auf der alles gleich gro\u00df ist, sagt aus drei Metern nichts.\n- Text wird so gro\u00df gesetzt, wie seine Box es zul\u00e4sst - gib der Box also den Platz, den der Text verdient, statt eine Schriftgr\u00f6\u00dfe zu raten.\n- Eine Variable ohne Inhalt zeichnet gar nichts. Baue kein Layout, das nur aufgeht, wenn jeder Wert da ist - gib ihm lieber eine Alternative mit |.</string>
+    <string name="brief_rules">- E-Paper kennt kein Grau. Jeder Strich ist da oder nicht da; d\u00fcnne Schrift und feine Linien verschwinden. Unter etwa einem Zw\u00f6lftel der Panelh\u00f6he liest das aus der Entfernung niemand mehr.\n- Lass die R\u00e4nder in Ruhe: Ein Panel sitzt in einem Rahmen, und die \u00e4u\u00dfersten zwei Prozent liegen oft darunter.\n- Eine Sache muss die gr\u00f6\u00dfte sein. Eine Karte, auf der alles gleich gro\u00df ist, sagt aus drei Metern nichts.\n- Text wird so gro\u00df gesetzt, wie seine Box es zul\u00e4sst - gib der Box also den Platz, den der Text verdient, statt eine Schriftgr\u00f6\u00dfe zu raten.\n- Eine Variable ohne Inhalt zeichnet gar nichts. Baue kein Layout, das nur aufgeht, wenn jeder Wert da ist - gib ihm lieber eine Alternative mit |.\n- Liefere zwei Anordnungen: \"elements\" f\u00fcr ein Panel, das breiter als hoch ist, \"portrait\" f\u00fcr eines andersherum. Dieselbe Idee, zweimal angeordnet - was auf dem queren neben etwas steht, geh\u00f6rt auf dem hochkanten darunter.</string>
     <string name="brief_schema_heading">Die Datei</string>
     <string name="brief_schema_about">Die Kommentare stehen hier nur zur Erkl\u00e4rung; lass sie in dem weg, was du zur\u00fcckschickst.</string>
     <string name="brief_variables_heading">Was in einen Text hineinkann</string>
@@ -252,6 +252,13 @@
     <string name="editor_json_bad">Dieses JSON ist kein Design</string>
     <string name="editor_unnamed">Design ohne Namen</string>
     <string name="brief_shared">Auftrag für %1$s</string>
+    <string name="editor_side_wide">Quer</string>
+    <string name="editor_side_tall">Hoch</string>
+    <string name="editor_side_tall_empty">Noch keine hochkante Fassung</string>
+    <string name="editor_side_wide_empty">Noch keine quere Fassung</string>
+    <string name="editor_side_copy_body">Ein Design kann zweimal angeordnet sein: einmal für Panels, die breiter als hoch sind, einmal für die andersherum. Jedes Display bekommt die Fassung, die zu seinem Panel passt. Diese Seite aus der vorhandenen übernehmen oder leer beginnen.</string>
+    <string name="editor_side_copy">Aus der anderen übernehmen</string>
+    <string name="editor_side_blank">Leer beginnen</string>
     <string name="editor_drag_hint">Element ziehen zum Verschieben, an der Ecke ziehen zum Größe ändern. Antippen für alles andere.</string>
     <string name="pref_app_ap">Access Point</string>
     <string name="pref_app_ap_url_title">Adresse des Access Points</string>

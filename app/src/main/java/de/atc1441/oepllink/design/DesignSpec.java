@@ -36,7 +36,18 @@ public final class DesignSpec {
     public String note = "";
     /** Drawn over the whole panel, title bar and all; false leaves the app's frame around it. */
     public boolean fullBleed = true;
+    /** The wide side: what a panel broader than it is tall gets, and the default for anything. */
     public final List<Element> elements = new ArrayList<>();
+    /**
+     * The tall side: what a panel taller than it is wide gets, or empty to use the wide one.
+     * <p>
+     * Percentages carry a layout from a price tag to a wall panel, but they do not carry it
+     * around the corner. A weather design with the temperature beside the sky is right on
+     * 296x128 and cramped on 128x296, where the same two things belong one above the other.
+     * One design, two arrangements, and the panel decides which it gets - rather than a design
+     * that is good one way round and tolerated the other.
+     */
+    public final List<Element> portrait = new ArrayList<>();
 
     /** One thing to draw. What a field means depends on {@link Element#type}. */
     public static final class Element {
@@ -74,6 +85,30 @@ public final class DesignSpec {
         /** For a picture: how it is fitted into its box. */
         public String fit = "contain";
 
+        /** A copy of this one, for putting the same thing on the other side. */
+        public Element copy() {
+            final Element other = new Element();
+            other.type = type;
+            other.x = x;
+            other.y = y;
+            other.w = w;
+            other.h = h;
+            other.text = text;
+            other.size = size;
+            other.bold = bold;
+            other.wrap = wrap;
+            other.align = align;
+            other.valign = valign;
+            other.color = color;
+            other.fill = fill;
+            other.stroke = stroke;
+            other.icon = icon;
+            other.source = source;
+            other.rows = rows;
+            other.fit = fit;
+            return other;
+        }
+
         /** The kinds this version draws. */
         public static final class Type {
             public static final String TEXT = "text";
@@ -104,7 +139,15 @@ public final class DesignSpec {
         design.author = json.optString("author", "");
         design.note = json.optString("note", "");
         design.fullBleed = json.optBoolean("fullBleed", true);
-        final JSONArray elements = json.optJSONArray("elements");
+        read(json.optJSONArray("elements"), design.elements);
+        read(json.optJSONArray("portrait"), design.portrait);
+        if (design.id.isEmpty()) {
+            design.id = slug(design.name);
+        }
+        return design;
+    }
+
+    private static void read(@Nullable final JSONArray elements, final List<Element> into) {
         for (int i = 0; elements != null && i < elements.length(); i++) {
             final JSONObject e = elements.optJSONObject(i);
             if (e == null) {
@@ -129,12 +172,8 @@ public final class DesignSpec {
             element.source = e.optString("source", "");
             element.rows = e.optInt("rows", 3);
             element.fit = e.optString("fit", "contain");
-            design.elements.add(element);
+            into.add(element);
         }
-        if (design.id.isEmpty()) {
-            design.id = slug(design.name);
-        }
-        return design;
     }
 
     public JSONObject toJson() throws JSONException {
@@ -149,6 +188,14 @@ public final class DesignSpec {
             json.put("note", note);
         }
         json.put("fullBleed", fullBleed);
+        json.put("elements", written(elements));
+        if (!portrait.isEmpty()) {
+            json.put("portrait", written(portrait));
+        }
+        return json;
+    }
+
+    private static JSONArray written(final List<Element> elements) throws JSONException {
         final JSONArray array = new JSONArray();
         for (final Element e : elements) {
             final JSONObject o = new JSONObject();
@@ -194,8 +241,34 @@ public final class DesignSpec {
             }
             array.put(o);
         }
-        json.put("elements", array);
-        return json;
+        return array;
+    }
+
+    // ------------------------------------------------------------------ the two sides
+
+    /** Which arrangement a panel of this shape gets. A square panel counts as a wide one. */
+    public List<Element> forPanel(final float width, final float height) {
+        return height > width && !portrait.isEmpty() ? portrait : elements;
+    }
+
+    /** The arrangement being worked on, whether or not anything has been put in it yet. */
+    public List<Element> side(final boolean tall) {
+        return tall ? portrait : elements;
+    }
+
+    /** Whether this design has an arrangement of its own for that shape. */
+    public boolean has(final boolean tall) {
+        return !side(tall).isEmpty();
+    }
+
+    /** Copies one side over the other, as the starting point for arranging it differently. */
+    public void copyAcross(final boolean fromTall) {
+        final List<Element> from = side(fromTall);
+        final List<Element> to = side(!fromTall);
+        to.clear();
+        for (final Element e : from) {
+            to.add(e.copy());
+        }
     }
 
     public String toPrettyJson() {

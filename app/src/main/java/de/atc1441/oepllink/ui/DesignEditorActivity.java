@@ -13,6 +13,7 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
@@ -45,6 +46,8 @@ public class DesignEditorActivity extends BaseActivity {
     public static final String EXTRA_DESIGN = "design";
 
     private DesignSpec design = new DesignSpec();
+    /** Which of the design's two arrangements is on the bench: the tall one, or the wide one. */
+    private boolean tall;
     private LinearLayout elements;
     private DesignCanvasView preview;
     private TextInputEditText name;
@@ -109,6 +112,18 @@ public class DesignEditorActivity extends BaseActivity {
             refresh();
         });
 
+        // The side the panel in front of us would use, so opening a design shows what that
+        // display gets rather than whichever side happens to be first in the file.
+        tall = startingSide();
+        final MaterialButtonToggleGroup side = findViewById(R.id.editor_side);
+        side.check(tall ? R.id.editor_side_tall : R.id.editor_side_wide);
+        side.addOnButtonCheckedListener((group, id, checked) -> {
+            if (!checked) {
+                return;
+            }
+            switchTo(id == R.id.editor_side_tall);
+        });
+
         findViewById(R.id.editor_add).setOnClickListener(v -> addElement());
         findViewById(R.id.editor_json).setOnClickListener(v -> editJson());
         findViewById(R.id.editor_use).setOnClickListener(v -> use());
@@ -136,6 +151,67 @@ public class DesignEditorActivity extends BaseActivity {
         fillList();
     }
 
+    /** The arrangement being worked on. */
+    private List<DesignSpec.Element> list() {
+        return design.side(tall);
+    }
+
+    /** The side the display this is being previewed against would ask for. */
+    private boolean startingSide() {
+        final OeplDisplay display = displayOrFirst();
+        if (display == null) {
+            return false;
+        }
+        final int[] panel = OEPLCardPreview.panelSize(
+                App.getDeviceSpecificSharedPrefs(display.getAddress()));
+        final boolean panelIsTall = panel[1] > panel[0];
+        // and if that side is empty, the one that actually has something in it
+        return panelIsTall && design.has(true) || panelIsTall && !design.has(false);
+    }
+
+    /**
+     * Moves to the other arrangement, offering to start it from the one in hand.
+     * <p>
+     * Starting from a copy rather than from nothing, because the two sides of a design are the
+     * same design: the same bar, the same variables, the same idea, laid out for a panel that
+     * is the other way round. Moving six boxes is a minute; typing them again is why nobody
+     * would make the second side at all.
+     */
+    private void switchTo(final boolean wanted) {
+        if (wanted == tall) {
+            return;
+        }
+        if (!design.has(wanted) && design.has(!wanted)) {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(wanted ? R.string.editor_side_tall_empty
+                            : R.string.editor_side_wide_empty)
+                    .setMessage(R.string.editor_side_copy_body)
+                    .setPositiveButton(R.string.editor_side_copy, (d, w) -> {
+                        design.copyAcross(!wanted);
+                        settle(wanted);
+                    })
+                    .setNegativeButton(R.string.editor_side_blank, (d, w) -> settle(wanted))
+                    .setNeutralButton(android.R.string.cancel, (d, w) ->
+                            ((MaterialButtonToggleGroup) findViewById(R.id.editor_side))
+                                    .check(tall ? R.id.editor_side_tall
+                                            : R.id.editor_side_wide))
+                    .setOnCancelListener(d ->
+                            ((MaterialButtonToggleGroup) findViewById(R.id.editor_side))
+                                    .check(tall ? R.id.editor_side_tall
+                                            : R.id.editor_side_wide))
+                    .show();
+            return;
+        }
+        settle(wanted);
+    }
+
+    private void settle(final boolean wanted) {
+        tall = wanted;
+        preview.select(-1);
+        refresh();
+        save();
+    }
+
     /** Marks the row of the element that is being held, without redrawing the card. */
     private void highlight(final int index) {
         for (int i = 0; i < elements.getChildCount(); i++) {
@@ -146,9 +222,9 @@ public class DesignEditorActivity extends BaseActivity {
     private void fillList() {
         elements.removeAllViews();
         final LayoutInflater inflater = LayoutInflater.from(this);
-        for (int i = 0; i < design.elements.size(); i++) {
+        for (int i = 0; i < list().size(); i++) {
             final int at = i;
-            final DesignSpec.Element element = design.elements.get(i);
+            final DesignSpec.Element element = list().get(i);
             final View row = inflater.inflate(R.layout.item_design_element, elements, false);
             ((TextView) row.findViewById(R.id.element_title)).setText(titleOf(element));
             ((TextView) row.findViewById(R.id.element_detail)).setText(detailOf(element));
@@ -164,7 +240,7 @@ public class DesignEditorActivity extends BaseActivity {
             row.findViewById(R.id.element_up).setOnClickListener(v -> move(at, -1));
             row.findViewById(R.id.element_down).setOnClickListener(v -> move(at, 1));
             row.findViewById(R.id.element_delete).setOnClickListener(v -> {
-                design.elements.remove(at);
+                list().remove(at);
                 refresh();
             });
             elements.addView(row);
@@ -173,13 +249,13 @@ public class DesignEditorActivity extends BaseActivity {
 
     private void move(final int at, final int by) {
         final int to = at + by;
-        if (to < 0 || to >= design.elements.size()) {
+        if (to < 0 || to >= list().size()) {
             return;
         }
         // The order is the order they are drawn in, so moving one is not cosmetic: a box that
         // sits behind a line of text has to come before it.
-        final DesignSpec.Element element = design.elements.remove(at);
-        design.elements.add(to, element);
+        final DesignSpec.Element element = list().remove(at);
+        list().add(to, element);
         refresh();
     }
 
@@ -191,16 +267,25 @@ public class DesignEditorActivity extends BaseActivity {
         final SharedPreferences prefs =
                 App.getDeviceSpecificSharedPrefs(display.getAddress());
         final int[] panel = OEPLCardPreview.panelSize(prefs);
+        // The side being worked on decides the shape of the preview, not the display: a tall
+        // arrangement has to be seen on a tall panel even while the tag in the room is wide.
+        int w = panel[0];
+        int h = panel[1];
+        if (tall != h > w) {
+            final int turned = w;
+            w = h;
+            h = turned;
+        }
         ((TextView) findViewById(R.id.editor_panel)).setText(getString(R.string.editor_panel,
-                display.getAliasOrName(), panel[0], panel[1], panel[2]));
+                display.getAliasOrName(), w, h, panel[2]));
         try {
             final DesignData data = new DesignData(this, display, prefs);
-            data.panelWidth = panel[0];
-            data.panelHeight = panel[1];
+            data.panelWidth = w;
+            data.panelHeight = h;
             data.panelColors = panel[2];
             final Bitmap card = OEPLCardPreview.render(this, display, prefs,
-                    new DesignCard(design, data), panel[0], panel[1], panel[2], null);
-            preview.show(design, card);
+                    new DesignCard(design, data), w, h, panel[2], null);
+            preview.show(design, card, tall);
         } catch (final Exception e) {
             Notify.toast(e.getClass().getSimpleName(), 2500, Notify.WARN);
         }
@@ -280,18 +365,18 @@ public class DesignEditorActivity extends BaseActivity {
                     } else if (DesignSpec.Element.Type.QR.equals(element.type)) {
                         element.text = "https://";
                     }
-                    design.elements.add(element);
+                    list().add(element);
                     refresh();
-                    editElement(design.elements.size() - 1);
+                    editElement(list().size() - 1);
                 })
                 .show();
     }
 
     private void editElement(final int at) {
-        if (at < 0 || at >= design.elements.size()) {
+        if (at < 0 || at >= list().size()) {
             return;
         }
-        DesignElementSheet.show(this, design.elements.get(at), displayOrFirst(), () -> refresh());
+        DesignElementSheet.show(this, list().get(at), displayOrFirst(), () -> refresh());
     }
 
     /**

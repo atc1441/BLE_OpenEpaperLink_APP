@@ -3,7 +3,7 @@
   "id": "sample_weather",
   "name": "Weather",
   "author": "BLE OpenEPaperLink",
-  "note": "The place and the clock on the bar, the temperature as large as it will go, the sky beside it. Swap weather.tempRound for weather.temp to get the decimal back.",
+  "note": "The place and the clock on the bar, the temperature as large as it will go, the sky beside it - and underneath it on a panel that is taller than it is wide. Swap weather.tempRound for weather.temp to get the decimal back.",
   "fullBleed": true,
   "elements": [
     {
@@ -97,6 +97,104 @@
       "h": 16,
       "size": 82,
       "align": "right",
+      "valign": "middle"
+    }
+  ],
+  "portrait": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 12,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "text",
+      "text": "{{weather.place}}",
+      "x": 3,
+      "y": 0,
+      "w": 56,
+      "h": 12,
+      "size": 68,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{now.time}}",
+      "x": 61,
+      "y": 0,
+      "w": 36,
+      "h": 12,
+      "size": 68,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.tempRound}}",
+      "x": 3,
+      "y": 16,
+      "w": 94,
+      "h": 30,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "weather_icon",
+      "x": 24,
+      "y": 48,
+      "w": 52,
+      "h": 22,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.condition}}",
+      "x": 3,
+      "y": 71,
+      "w": 94,
+      "h": 10,
+      "size": 90,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 83,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "text",
+      "text": "{{weather.min}} / {{weather.max}}",
+      "x": 3,
+      "y": 85,
+      "w": 94,
+      "h": 5.75,
+      "size": 88,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.windBft}} Bft",
+      "x": 3,
+      "y": 92.25,
+      "w": 94,
+      "h": 5.75,
+      "size": 88,
+      "align": "center",
       "valign": "middle"
     }
   ]

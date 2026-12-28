@@ -135,8 +135,9 @@ public class DesignsActivity extends BaseActivity {
 
     /** How many elements it has, and which displays are showing it. */
     private String detailOf(final DesignSpec design) {
+        // the arrangement the panel underneath actually gets, which is the one being shown
         final StringBuilder out = new StringBuilder(
-                getString(R.string.designs_elements, design.elements.size()));
+                getString(R.string.designs_elements, shownSide(design).size()));
         for (final OeplDisplay display : de.atc1441.oepllink.core.Displays.all()) {
             final String content = OEPLPrefs.contentType(
                     App.getDeviceSpecificSharedPrefs(display.getAddress()));
@@ -307,9 +308,22 @@ public class DesignsActivity extends BaseActivity {
         fill();
     }
 
+    /** The elements of the side the display this screen previews against would use. */
+    private java.util.List<DesignSpec.Element> shownSide(final DesignSpec design) {
+        final OeplDisplay display = displayOrFirst();
+        if (display == null) {
+            return design.elements;
+        }
+        final int[] panel = de.atc1441.oepllink.oepl.OEPLCardPreview.panelSize(
+                App.getDeviceSpecificSharedPrefs(display.getAddress()));
+        return design.forPanel(panel[0], panel[1]);
+    }
+
     /**
      * What a new design starts as: a heading bar and the one figure most of these panels are
-     * hung for. An empty canvas is a worse starting point than something that already works.
+     * hung for, laid out both ways round. An empty canvas is a worse starting point than
+     * something that already works - and a design with only one side is one that falls apart
+     * the first time it lands on a panel the other way up.
      */
     private DesignSpec starter() {
         final DesignSpec design = new DesignSpec();
@@ -360,6 +374,26 @@ public class DesignsActivity extends BaseActivity {
         range.color = "accent";
         range.valign = "bottom";
         design.elements.add(range);
+
+        // the same six things for a panel the other way round: the figure over the sky
+        // rather than beside it, which is the whole of what changes between the two sides
+        design.copyAcross(false);
+        place(design.portrait.get(0), 0, 0, 100, 14);
+        place(design.portrait.get(1), 3, 0, 56, 14).size = 68;
+        place(design.portrait.get(2), 61, 0, 36, 14).size = 68;
+        place(design.portrait.get(3), 3, 19, 94, 30).align = "center";
+        place(design.portrait.get(4), 22, 52, 56, 24);
+        place(design.portrait.get(5), 3, 80, 94, 14).align = "center";
         return design;
+    }
+
+    /** Puts one element in its box, and hands it back so one more field can be set on it. */
+    private static DesignSpec.Element place(final DesignSpec.Element element, final float x,
+                                            final float y, final float w, final float h) {
+        element.x = x;
+        element.y = y;
+        element.w = w;
+        element.h = h;
+        return element;
     }
 }
