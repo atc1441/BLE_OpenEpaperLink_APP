@@ -13,6 +13,9 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import de.atc1441.oepllink.core.log.Logger;
 import de.atc1441.oepllink.core.log.LoggerFactory;
 
@@ -20,6 +23,8 @@ import de.atc1441.oepllink.core.App;
 import de.atc1441.oepllink.R;
 
 import de.atc1441.oepllink.core.OeplDisplay;
+import de.atc1441.oepllink.design.DesignSpec;
+import de.atc1441.oepllink.design.DesignStore;
 import de.atc1441.oepllink.oepl.OEPLCardPreview;
 import de.atc1441.oepllink.oepl.OEPLPrefs;
 import de.atc1441.oepllink.service.UpdateScheduler;
@@ -83,9 +88,26 @@ public class OEPLDesignPickerActivity extends BaseActivity {
 
         final int[] panel = OEPLCardPreview.panelSize(prefs);
 
-        for (int i = 0; i < ids.length && !stopped; i++) {
-            final String id = ids[i];
-            final String name = i < names.length ? names[i] : id;
+        // The app's own cards first, then the designs on this phone. They used to be missing
+        // here altogether: a design could only be put on a display from the Designs screen,
+        // while this - the screen called "Design" on the display's own page - showed forty
+        // cards and not one of the person's own.
+        final List<String> everyId = new ArrayList<>();
+        final List<String> everyName = new ArrayList<>();
+        for (int i = 0; i < ids.length; i++) {
+            everyId.add(ids[i]);
+            everyName.add(i < names.length ? names[i] : ids[i]);
+        }
+        final int own = everyId.size();
+        for (final DesignSpec design : DesignStore.all(this)) {
+            everyId.add(DesignStore.contentIdOf(design));
+            everyName.add(design.name);
+        }
+
+        for (int i = 0; i < everyId.size() && !stopped; i++) {
+            final String id = everyId.get(i);
+            final String name = everyName.get(i);
+            final boolean heads = i == own;
             Bitmap preview = null;
             try {
                 preview = OEPLCardPreview.render(this, device, prefs, id, panel[0], panel[1],
@@ -94,9 +116,28 @@ public class OEPLDesignPickerActivity extends BaseActivity {
                 LOG.warn("could not draw a preview of {}", id, e);
             }
             final Bitmap drawn = preview;
-            handler.post(() -> add(id, name, drawn, id.equals(current)));
+            handler.post(() -> {
+                if (heads) {
+                    heading(R.string.oepl_design_own);
+                }
+                add(id, name, drawn, id.equals(current));
+            });
         }
         handler.post(() -> progress.setVisibility(View.GONE));
+    }
+
+    /** A line of text between two groups of cards, so the person's own are not just more. */
+    private void heading(final int text) {
+        if (isFinishing() || list == null) {
+            return;
+        }
+        final TextView title = new TextView(this);
+        title.setText(text);
+        title.setTextAppearance(
+                com.google.android.material.R.style.TextAppearance_Material3_TitleSmall);
+        title.setPadding(0, Math.round(getResources().getDisplayMetrics().density * 20f),
+                0, 0);
+        list.addView(title);
     }
 
     private void add(final String id, final String name, @Nullable final Bitmap preview,

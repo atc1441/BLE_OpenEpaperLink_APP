@@ -456,6 +456,7 @@
     <string name="oepl_content_panel_quad">Four quarters</string>
     <string name="oepl_content_panel_sun">The sun’s day</string>
     <string name="oepl_content_panel_tiles">Today in tiles</string>
+    <string name="oepl_content_panel_test">Test pattern (edges, colours, fine lines)</string>
     <string name="oepl_content_panel_wall">Wall sheet (week, weather, agenda)</string>
     <string name="oepl_content_status">Device batteries</string>
     <string name="oepl_content_text">Own text</string>

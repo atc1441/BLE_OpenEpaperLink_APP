@@ -185,6 +185,7 @@
     <string name="brief_current_about">Das steht jetzt auf dem Display. \u00c4ndere es oder fang neu an - je nachdem, worum es geht.</string>
     <string name="brief_answer_heading">Was zur\u00fcckkommen soll</string>
     <string name="brief_answer">Ein JSON-Objekt, sonst nichts drumherum. Es kann direkt in die App eingef\u00fcgt werden. Wenn du mehrere anbieten willst, schick ein JSON-Array davon.</string>
+    <string name="oepl_design_own">Deine eigenen Designs</string>
     <string name="nav_designs">Designs</string>
     <string name="designs_intro">Designs, die du selbst geschrieben hast - oder die etwas für dich geschrieben hat. Jedes ist eine kleine Datei, die man mitnehmen und wiederbringen kann.</string>
     <string name="designs_empty">Noch nichts da. Fang eins an, oder gib den Auftrag an etwas, das es für dich schreibt, und füge die Antwort hier wieder ein.</string>
@@ -217,6 +218,7 @@
     <string name="editor_share">Teilen</string>
     <string name="editor_up">Nach oben</string>
     <string name="editor_down">Nach unten</string>
+    <string name="editor_duplicate">Duplizieren</string>
     <string name="editor_delete">Entfernen</string>
     <string name="editor_panel">Vorschau auf %1$s, %2$d x %3$d, %4$d Farben</string>
     <string name="editor_kind">Was für ein Element?</string>

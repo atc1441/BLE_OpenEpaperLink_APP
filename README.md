@@ -40,6 +40,16 @@ and the phone can reach the access point.
   data: weather now, forecast, rain, clock, date, appointments, a week view, a
   month sheet, a news feed, a QR code, countdowns, dashboards, a poster, a
   picture, free text, what is playing, what just arrived on the phone.
+- **A test pattern** for the panel rather than for what it says: the outermost
+  ring of pixels, a marked corner that tells you at a glance whether the buffer
+  went on the right way round, lines of one to four pixels, the panel's own three
+  colours side by side, a chequerboard of single pixels for ghosting, a cross on
+  the exact middle and the buffer size in figures. No words on it, so it reads
+  the same in any language.
+- **A display's own Design screen lists your designs too**, under the app's
+  cards, each drawn with that display's data at its panel size - so putting a
+  design you wrote on a panel is one tap from the display, not a trip through
+  another screen.
 - **Your own designs.** A design is a small file, not code: boxes in percent of
   the panel, text set as large as its box allows, variables like
   `{{weather.temp}}`. Drag an element to move it, drag its corner to resize.
@@ -54,6 +64,10 @@ and the phone can reach the access point.
   under it on a tall one. The editor has a Wide/Tall switch, previews the side
   you are working on at that shape, and offers to start the second side from the
   first.
+- **The editor snaps** while you drag: a box lines up with the panel's edges and
+  middle, and with the edges and middles of everything already on it, and the
+  line it landed on is drawn while your finger is down. Any element can be
+  duplicated in one tap, which is how a row of three days gets built.
 - **Thirteen of them come with the app**, written in that same format rather than
   in code: weather, a three day forecast, rain as bars, a clock, today with the
   agenda beside it, appointments, notifications, readings, what the tag says

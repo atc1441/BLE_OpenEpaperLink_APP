@@ -239,12 +239,34 @@ public class DesignEditorActivity extends BaseActivity {
             row.setActivated(at == preview.selected());
             row.findViewById(R.id.element_up).setOnClickListener(v -> move(at, -1));
             row.findViewById(R.id.element_down).setOnClickListener(v -> move(at, 1));
+            row.findViewById(R.id.element_copy).setOnClickListener(v -> duplicate(at));
             row.findViewById(R.id.element_delete).setOnClickListener(v -> {
                 list().remove(at);
                 refresh();
             });
             elements.addView(row);
         }
+    }
+
+    /**
+     * The same element again, just below the one it came from and nudged off it.
+     * <p>
+     * Most of what a design is made of comes in sets - three days, five rows of readings, two
+     * halves of a footer - and every one of them was built by adding an empty element and
+     * typing the whole of it again. The copy lands offset rather than exactly on top, because
+     * an element that is perfectly behind another one looks like nothing happened.
+     */
+    private void duplicate(final int at) {
+        if (at < 0 || at >= list().size()) {
+            return;
+        }
+        final DesignSpec.Element copy = list().get(at).copy();
+        copy.x = Math.min(copy.x + 2f, Math.max(0f, 100f - copy.w));
+        copy.y = Math.min(copy.y + 2f, Math.max(0f, 100f - copy.h));
+        list().add(at + 1, copy);
+        preview.select(at + 1);
+        refresh();
+        save();
     }
 
     private void move(final int at, final int by) {

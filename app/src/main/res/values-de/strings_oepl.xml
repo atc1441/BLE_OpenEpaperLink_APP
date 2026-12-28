@@ -457,6 +457,7 @@
     <string name="oepl_content_panel_quad">Vier Viertel</string>
     <string name="oepl_content_panel_sun">Sonnenlauf</string>
     <string name="oepl_content_panel_tiles">Heute in Kacheln</string>
+    <string name="oepl_content_panel_test">Testbild (R\u00e4nder, Farben, feine Linien)</string>
     <string name="oepl_content_panel_wall">Wandzeitung (Woche, Wetter, Termine)</string>
     <string name="oepl_content_status">Akkustände der Geräte</string>
     <string name="oepl_content_text">Eigener Text</string>

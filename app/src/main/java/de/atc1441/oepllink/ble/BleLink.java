@@ -24,6 +24,7 @@ import java.util.UUID;
 
 import de.atc1441.oepllink.core.log.Logger;
 import de.atc1441.oepllink.core.log.LoggerFactory;
+import de.atc1441.oepllink.oepl.OEPLStatusStore;
 
 /**
  * One connection to one display, with everything that touches the Bluetooth stack serialised.
@@ -287,6 +288,12 @@ public class BleLink {
                     LOG.info("{} picked up, asking for a bigger packet", address);
                     cancelTimeout();
                     busy = false;
+                    // A link only comes up because the tag was advertising and the phone
+                    // heard it, so this is a sighting - and a better one than the scanner's,
+                    // because the scanner only listens in bursts. Without this a display the
+                    // app had just written to still said "heard 3 hours ago" on the list,
+                    // which is the opposite of what had happened.
+                    OEPLStatusStore.recordHeard(address);
                     // the MTU first: a chunk is 235 bytes and would otherwise be split into
                     // five packets, which on a slow connection interval is five times as long
                     enqueue("mtu 512", () -> g.requestMtu(512));

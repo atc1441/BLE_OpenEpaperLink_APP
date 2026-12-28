@@ -82,6 +82,8 @@ public final class OeplCardFactory {
     public static final String MONTH = "panel_month";
     /** The week, the weather and what is coming up, each in a region of its own. */
     public static final String WALL = "panel_wall";
+    /** A test pattern for the panel itself: its edges, its colours, its finest lines. */
+    public static final String TEST = "panel_test";
 
     private OeplCardFactory() {
     }
@@ -188,6 +190,8 @@ public final class OeplCardFactory {
                 return new OeplWallCard(weather(prefs), events(context, device),
                         forTheSheet(context, device, prefs), OEPLPrefs.calendarDays(prefs),
                         OEPLPrefs.forecastDays(prefs), beaufort);
+            case TEST:
+                return new OeplTestCard();
             case WEATHER:
             default:
                 return new OeplWeatherCard(weather(prefs), beaufort);

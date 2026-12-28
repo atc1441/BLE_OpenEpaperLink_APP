@@ -16,6 +16,7 @@ import androidx.annotation.Nullable;
 
 import java.util.List;
 
+import de.atc1441.oepllink.design.DesignSnap;
 import de.atc1441.oepllink.design.DesignSpec;
 
 /**
@@ -48,6 +49,9 @@ public class DesignCanvasView extends View {
     private DesignSpec design;
     /** Which of the design's two arrangements is being shown and moved about. */
     private boolean tall;
+    /** While something is being dragged: the line it has just landed on, or -1. */
+    private float guideX = -1f;
+    private float guideY = -1f;
     @Nullable
     private Listener listener;
     private int selected = -1;
@@ -59,6 +63,8 @@ public class DesignCanvasView extends View {
     private final Paint outline = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint frame = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint handle = new Paint(Paint.ANTI_ALIAS_FLAG);
+    /** The line a dragged box has just landed on, drawn only while the finger is down. */
+    private final Paint guide = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private int grabbed = -1;
     private boolean resizing;
@@ -80,6 +86,9 @@ public class DesignCanvasView extends View {
         frame.setStrokeWidth(2 * density);
         frame.setColor(Color.argb(230, 0, 140, 255));
         handle.setColor(Color.argb(230, 0, 140, 255));
+        guide.setStyle(Paint.Style.STROKE);
+        guide.setStrokeWidth(density);
+        guide.setColor(Color.argb(200, 255, 80, 0));
         setClickable(true);
     }
 
@@ -141,6 +150,14 @@ public class DesignCanvasView extends View {
                 bitmapPaint);
         if (design == null) {
             return;
+        }
+        if (guideX >= 0f) {
+            final float at = getWidth() * guideX / 100f;
+            canvas.drawLine(at, 0f, at, getHeight(), guide);
+        }
+        if (guideY >= 0f) {
+            final float at = getHeight() * guideY / 100f;
+            canvas.drawLine(0f, at, getWidth(), at, guide);
         }
         final List<DesignSpec.Element> elements = design.side(tall);
         for (int i = 0; i < elements.size(); i++) {
@@ -208,13 +225,27 @@ public class DesignCanvasView extends View {
                 final DesignSpec.Element element = design.side(tall).get(grabbed);
                 final float dx = (x - fromX) * 100f / getWidth();
                 final float dy = (y - fromY) * 100f / getHeight();
+                final float[] across = DesignSnap.guides(design.side(tall), grabbed, true);
+                final float[] down = DesignSnap.guides(design.side(tall), grabbed, false);
                 if (resizing) {
                     // never smaller than a sliver: a box of nothing cannot be grabbed again
-                    element.w = clamp(Math.round(startW + dx), 2f, 100f - element.x);
-                    element.h = clamp(Math.round(startH + dy), 2f, 100f - element.y);
+                    final DesignSnap.Landing w =
+                            DesignSnap.resize(element.x, startW + dx, across);
+                    final DesignSnap.Landing h =
+                            DesignSnap.resize(element.y, startH + dy, down);
+                    element.w = clamp(Math.round(w.at), 2f, 100f - element.x);
+                    element.h = clamp(Math.round(h.at), 2f, 100f - element.y);
+                    guideX = w.guide;
+                    guideY = h.guide;
                 } else {
-                    element.x = clamp(Math.round(startX + dx), 0f, 100f - element.w);
-                    element.y = clamp(Math.round(startY + dy), 0f, 100f - element.h);
+                    final DesignSnap.Landing to =
+                            DesignSnap.move(startX + dx, element.w, across);
+                    final DesignSnap.Landing down2 =
+                            DesignSnap.move(startY + dy, element.h, down);
+                    element.x = clamp(Math.round(to.at), 0f, 100f - element.w);
+                    element.y = clamp(Math.round(down2.at), 0f, 100f - element.h);
+                    guideX = to.guide;
+                    guideY = down2.guide;
                 }
                 invalidate();
                 return true;
@@ -227,6 +258,8 @@ public class DesignCanvasView extends View {
                 final int moved = grabbed;
                 grabbed = -1;
                 resizing = false;
+                guideX = -1f;
+                guideY = -1f;
                 getParent().requestDisallowInterceptTouchEvent(false);
                 if (listener != null) {
                     listener.onChanged(moved);

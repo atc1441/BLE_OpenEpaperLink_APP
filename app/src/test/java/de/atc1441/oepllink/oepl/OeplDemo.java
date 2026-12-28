@@ -79,7 +79,7 @@ public final class OeplDemo {
             // our own designs, which own the whole panel as well
             "panel_big", "panel_bars", "panel_sun", "panel_tiles", "panel_board",
             "panel_poster", "panel_grid", "panel_hero", "panel_list", "panel_graph",
-            "panel_quad", "panel_month", "panel_wall",
+            "panel_quad", "panel_month", "panel_wall", "panel_test",
             // the cards the renderer puts a frame around
             "weather", "date", "calendar", "text", "status", "weather_calendar", "weather_date",
             "date_calendar", "clock", "notifications", "music", "hourly", "forecast",
@@ -222,6 +222,8 @@ public final class OeplDemo {
             case OeplCardFactory.BOARD:
                 return new OeplBoardCard(events(), 6,
                         stress ? "Termine der ganzen Familie" : "Termine");
+            case OeplCardFactory.TEST:
+                return new de.atc1441.oepllink.oepl.card.OeplTestCard();
             case OeplCardFactory.POSTER:
                 if ("one".equals(variant)) {
                     return new OeplPosterCard(Arrays.asList("Zimmer 4"));

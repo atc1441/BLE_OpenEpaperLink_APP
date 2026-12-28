@@ -256,6 +256,7 @@
         <item>@string/oepl_content_dashboard</item>
         <item>@string/oepl_content_image</item>
         <item>@string/oepl_content_image_url</item>
+        <item>@string/oepl_content_panel_test</item>
     </string-array>
     <string-array name="oepl_weather_content_values" translatable="false">
         <item>oepl_4</item>
@@ -302,6 +303,7 @@
         <item>dashboard</item>
         <item>image</item>
         <item>image_url</item>
+        <item>panel_test</item>
     </string-array>
     <string-array name="oepl_weather_forecast_days">
         <item>none</item>
@@ -662,6 +664,7 @@
         <item>@string/oepl_content_dashboard</item>
         <item>@string/oepl_content_image</item>
         <item>@string/oepl_content_image_url</item>
+        <item>@string/oepl_content_panel_test</item>
     </string-array>
     <string-array name="oepl_weather_quad_values" translatable="false">
         <item></item>
@@ -708,6 +711,7 @@
         <item>dashboard</item>
         <item>image</item>
         <item>image_url</item>
+        <item>panel_test</item>
     </string-array>
     <string-array name="oepl_weather_reading_groups">
         <item>@string/oepl_group_weather</item>

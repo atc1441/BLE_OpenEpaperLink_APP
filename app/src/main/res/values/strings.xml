@@ -197,6 +197,7 @@
     <string name="brief_current_about">This is what is on the display now. Change it, or start again - whichever the request calls for.</string>
     <string name="brief_answer_heading">What to send back</string>
     <string name="brief_answer">One JSON object, nothing else around it. It may be pasted straight into the app. If you want to offer several, send a JSON array of them.</string>
+    <string name="oepl_design_own">Your own designs</string>
     <string name="nav_designs">Designs</string>
     <string name="designs_intro">Designs you wrote yourself, or that something wrote for you. Each one is a small file you can take away and bring back.</string>
     <string name="designs_empty">Nothing here yet. Start one, or hand the brief to something that writes it for you and paste the answer back.</string>
@@ -229,6 +230,7 @@
     <string name="editor_share">Share</string>
     <string name="editor_up">Move up</string>
     <string name="editor_down">Move down</string>
+    <string name="editor_duplicate">Duplicate</string>
     <string name="editor_delete">Remove</string>
     <string name="editor_panel">Preview on %1$s, %2$d x %3$d, %4$d colours</string>
     <string name="editor_kind">What kind of element?</string>
