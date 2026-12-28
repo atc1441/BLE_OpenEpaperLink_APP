@@ -23,8 +23,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import de.atc1441.oepllink.R;
 import de.atc1441.oepllink.ble.LinkManager;
@@ -57,6 +59,17 @@ public class MainActivity extends BaseActivity {
     private View empty;
     private SwipeRefreshLayout refresh;
     private final Adapter adapter = new Adapter();
+
+    /**
+     * The displays ticked for one of the things that is done to several at once, or null when
+     * the list is in its ordinary state.
+     * <p>
+     * Kept as addresses rather than as the display objects, because the list behind them is
+     * rebuilt from scratch on every change - a connection coming up, a panel answering - and a
+     * tick that was held against an object would be lost at the next redraw.
+     */
+    @Nullable
+    private Set<String> picked;
 
     @Override
     protected void onCreate(@Nullable final Bundle state) {
@@ -128,6 +141,43 @@ public class MainActivity extends BaseActivity {
 
     @Override
     public boolean onCreateOptionsMenu(final Menu menu) {
+        if (picked != null) {
+            final MenuItem all = menu.add(everythingIsPicked()
+                    ? R.string.action_select_none : R.string.action_select_all);
+            all.setIcon(R.drawable.ic_check);
+            all.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+            all.setOnMenuItemClickListener(item -> {
+                if (everythingIsPicked()) {
+                    picked.clear();
+                } else {
+                    for (final OeplDisplay display : Displays.all()) {
+                        picked.add(display.getAddress());
+                    }
+                }
+                pickingChanged();
+                return true;
+            });
+
+            final MenuItem remove = menu.add(R.string.remove_confirm);
+            remove.setIcon(R.drawable.ic_delete);
+            remove.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+            remove.setEnabled(!picked.isEmpty());
+            remove.setOnMenuItemClickListener(item -> {
+                confirmRemovingPicked();
+                return true;
+            });
+            return true;
+        }
+
+        final MenuItem select = menu.add(R.string.action_select);
+        select.setIcon(R.drawable.ic_check);
+        select.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
+        select.setEnabled(Displays.count() > 0);
+        select.setOnMenuItemClickListener(item -> {
+            startPicking(null);
+            return true;
+        });
+
         final MenuItem sort = menu.add(R.string.sort_title);
         sort.setIcon(R.drawable.ic_sort);
         sort.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM);
@@ -136,6 +186,130 @@ public class MainActivity extends BaseActivity {
             return true;
         });
         return true;
+    }
+
+    // ------------------------------------------------------- picking several out at once
+
+    /**
+     * Turns the list into a list of ticks.
+     * <p>
+     * Removing displays one at a time means a menu, an entry and a dialog for each, which is
+     * three taps and a read for every panel - fine for one, tiresome for the half dozen that
+     * come off the wall together when a shelf is cleared. Here they are ticked and go in one
+     * go, with one question asked once.
+     *
+     * @param first the display the mode was started from, ticked straight away, or null when
+     *              it was started from the toolbar and nothing is ticked yet
+     */
+    private void startPicking(@Nullable final String first) {
+        picked = new LinkedHashSet<>();
+        if (first != null) {
+            picked.add(first);
+        }
+        pickingChanged();
+    }
+
+    private void stopPicking() {
+        picked = null;
+        pickingChanged();
+    }
+
+    private void togglePick(final String address) {
+        if (picked == null) {
+            return;
+        }
+        if (!picked.remove(address)) {
+            picked.add(address);
+        }
+        pickingChanged();
+    }
+
+    private boolean everythingIsPicked() {
+        return picked != null && !picked.isEmpty() && picked.size() >= Displays.count();
+    }
+
+    /** Puts the whole screen in step with whatever is ticked. */
+    private void pickingChanged() {
+        if (picked == null) {
+            setTitle(R.string.app_name);
+        } else {
+            setTitle(getResources().getQuantityString(
+                    R.plurals.selected_count, picked.size(), picked.size()));
+        }
+        // Pulling the list down fetches every display; while panels are being ticked that is
+        // both unwanted and in the way of the gesture.
+        refresh.setEnabled(picked == null);
+        showBackArrow(picked != null);
+        invalidateOptionsMenu();
+        adapter.notifyDataSetChanged();
+    }
+
+    /**
+     * Asks once for all of them, and names a few.
+     * <p>
+     * The dialog for a single display says which one it is about, and that is the whole of the
+     * safety in it. Ticking six and being asked about "6 displays" would throw that away, so
+     * the names are in the question - up to a point, after which the rest is counted rather
+     * than listed, because a dialog nobody can read to the end is no safer than one that says
+     * nothing.
+     */
+    private void confirmRemovingPicked() {
+        if (picked == null || picked.isEmpty()) {
+            return;
+        }
+        final List<String> going = new ArrayList<>(picked);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(getResources().getQuantityString(
+                        R.plurals.remove_many_title, going.size(), going.size()))
+                .setMessage(getString(R.string.remove_many_body, namesOf(going),
+                        getString(R.string.remove_body)))
+                .setPositiveButton(R.string.remove_confirm, (dialog, which) -> {
+                    for (final String address : going) {
+                        UpdateScheduler.cancel(MainActivity.this, address);
+                        LinkManager.disconnect(address);
+                        Displays.remove(MainActivity.this, address);
+                    }
+                    Notify.toast(getResources().getQuantityString(
+                            R.plurals.remove_many_done, going.size(), going.size()),
+                            3000, Notify.INFO);
+                    stopPicking();
+                    adapter.reload();
+                    updateEmptyState();
+                    buildMenu();
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    /** The picked displays by name, the tail of a long list counted rather than spelled out. */
+    private String namesOf(final List<String> addresses) {
+        final int most = 6;
+        final StringBuilder names = new StringBuilder();
+        for (int i = 0; i < addresses.size() && i < most; i++) {
+            final OeplDisplay display = Displays.byAddress(addresses.get(i));
+            if (display == null) {
+                continue;
+            }
+            if (names.length() > 0) {
+                names.append(", ");
+            }
+            names.append(display.getAliasOrName());
+        }
+        final int rest = addresses.size() - most;
+        if (rest > 0) {
+            names.append(' ').append(getResources().getQuantityString(
+                    R.plurals.remove_many_rest, rest, rest));
+        }
+        return names.toString();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (picked != null) {
+            stopPicking();
+            return;
+        }
+        super.onBackPressed();
     }
 
     /**
@@ -185,7 +359,10 @@ public class MainActivity extends BaseActivity {
             new ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
                 @Override
                 public boolean isLongPressDragEnabled() {
-                    return adapter.draggable();
+                    // In the manual order a long press is how a card is picked up and moved,
+                    // and that stays. Everywhere else it has nothing to do, so it is what
+                    // starts the ticking - and while ticking is on, nothing drags.
+                    return picked == null && adapter.draggable();
                 }
 
                 @Override
@@ -228,6 +405,22 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onDisplaysChanged() {
+        if (picked != null) {
+            // A display can go while it is ticked - removed from another screen, or the last
+            // one of them removed here - and a tick on something that no longer exists would
+            // keep the count wrong and the remove button live.
+            final Set<String> alive = new LinkedHashSet<>();
+            for (final String address : picked) {
+                if (Displays.byAddress(address) != null) {
+                    alive.add(address);
+                }
+            }
+            picked = alive;
+            if (Displays.count() == 0) {
+                picked = null;
+            }
+            pickingChanged();
+        }
         adapter.reload();
         updateEmptyState();
     }
@@ -296,6 +489,8 @@ public class MainActivity extends BaseActivity {
         private final View dot;
         private final View star;
         private final View frame;
+        private final android.widget.CheckBox check;
+        private final View actions;
 
         Holder(final View view) {
             super(view);
@@ -312,6 +507,8 @@ public class MainActivity extends BaseActivity {
             battery.setTrackStopIndicatorSize(0);
             dot = view.findViewById(R.id.card_dot);
             star = view.findViewById(R.id.card_star);
+            check = view.findViewById(R.id.card_check);
+            actions = view.findViewById(R.id.card_actions);
         }
 
         void bind(final OeplDisplay display) {
@@ -349,8 +546,38 @@ public class MainActivity extends BaseActivity {
                 shapeFrame(panel[0], panel[1]);
             }
 
-            itemView.setOnClickListener(v ->
-                    open(DisplayInfoActivity.class, display.getAddress()));
+            final boolean picking = picked != null;
+            final boolean ticked = picking && picked.contains(display.getAddress());
+            check.setVisibility(picking ? View.VISIBLE : View.GONE);
+            check.setChecked(ticked);
+            dot.setVisibility(picking ? View.GONE : View.VISIBLE);
+            // The row of buttons under a card acts on that one display, which is not what the
+            // screen is for while several are being ticked; left there it would be three live
+            // buttons on a card whose whole surface means "tick me".
+            actions.setVisibility(picking ? View.GONE : View.VISIBLE);
+            ((com.google.android.material.card.MaterialCardView) itemView).setStrokeColor(
+                    com.google.android.material.color.MaterialColors.getColor(itemView, ticked
+                            ? androidx.appcompat.R.attr.colorPrimary
+                            : com.google.android.material.R.attr.colorOutlineVariant));
+
+            itemView.setOnClickListener(v -> {
+                if (picked != null) {
+                    togglePick(display.getAddress());
+                    return;
+                }
+                open(DisplayInfoActivity.class, display.getAddress());
+            });
+            itemView.setOnLongClickListener(v -> {
+                if (picked != null) {
+                    togglePick(display.getAddress());
+                    return true;
+                }
+                if (adapter.draggable()) {
+                    return false; // the card is being picked up to be moved
+                }
+                startPicking(display.getAddress());
+                return true;
+            });
             itemView.findViewById(R.id.card_update).setOnClickListener(v -> {
                 UpdateScheduler.requestUpdateNow(MainActivity.this, display);
                 Notify.toast(getString(R.string.oepl_info_queued), 2000, Notify.INFO);

@@ -310,4 +310,24 @@
     <string name="update_allow_missing">This phone has no page for that.</string>
     <string name="pref_app_check_now_newest">Version %1$s is installed. Last looked %2$s; the newest published is %3$s.</string>
     <string name="nav_firmware_all">Firmware for several displays</string>
+    <string name="action_select">Select displays</string>
+    <string name="action_select_all">Select all</string>
+    <string name="action_select_none">Select none</string>
+    <string name="remove_many_body">%1$s\n\n%2$s</string>
+    <plurals name="selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="remove_many_title">
+        <item quantity="one">Remove one display?</item>
+        <item quantity="other">Remove %1$d displays?</item>
+    </plurals>
+    <plurals name="remove_many_rest">
+        <item quantity="one">and one more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
+    <plurals name="remove_many_done">
+        <item quantity="one">One display removed</item>
+        <item quantity="other">%1$d displays removed</item>
+    </plurals>
 </resources>
