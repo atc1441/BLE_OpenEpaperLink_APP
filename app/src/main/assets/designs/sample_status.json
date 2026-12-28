@@ -1,0 +1,138 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_status",
+  "name": "Display status",
+  "author": "BLE OpenEPaperLink",
+  "note": "What the tag says about itself. Useful on a shelf of them, and a short tour of the display.* variables.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "text",
+      "text": "{{display.name}}",
+      "x": 3,
+      "y": 3,
+      "w": 94,
+      "h": 13,
+      "bold": true,
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 18,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "icon",
+      "icon": "battery",
+      "x": 3,
+      "y": 21,
+      "w": 11,
+      "h": 13,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{display.battery}}",
+      "x": 16,
+      "y": 21,
+      "w": 40,
+      "h": 13,
+      "size": 85,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{display.voltage}}",
+      "x": 58,
+      "y": 21,
+      "w": 39,
+      "h": 13,
+      "size": 85,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{display.temperature}}",
+      "x": 3,
+      "y": 37,
+      "w": 53,
+      "h": 12,
+      "size": 85,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{display.width}}x{{display.height}}",
+      "x": 58,
+      "y": 37,
+      "w": 39,
+      "h": 12,
+      "size": 85,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 52,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "icon",
+      "icon": "clock",
+      "x": 3,
+      "y": 55,
+      "w": 10,
+      "h": 12,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{display.updated}}",
+      "x": 15,
+      "y": 55,
+      "w": 82,
+      "h": 12,
+      "size": 80,
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "icon",
+      "icon": "phone",
+      "x": 3,
+      "y": 69,
+      "w": 10,
+      "h": 12,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{display.heard}}",
+      "x": 15,
+      "y": 69,
+      "w": 82,
+      "h": 12,
+      "size": 80,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{display.address}}",
+      "x": 3,
+      "y": 83,
+      "w": 94,
+      "h": 12,
+      "size": 75,
+      "valign": "middle"
+    }
+  ]
+}

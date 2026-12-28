@@ -1,0 +1,62 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_doorplate",
+  "name": "Door sign",
+  "author": "BLE OpenEPaperLink",
+  "note": "What the display is for when it is not showing data: the text from its settings, as large as the panel allows, inside a frame.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "box",
+      "x": 2,
+      "y": 2,
+      "w": 96,
+      "h": 96,
+      "color": "ink",
+      "fill": false,
+      "stroke": 0.8
+    },
+    {
+      "type": "text",
+      "text": "{{text}}",
+      "x": 8,
+      "y": 12,
+      "w": 84,
+      "h": 46,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 28,
+      "y": 63,
+      "w": 44,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "text",
+      "text": "{{display.name}}",
+      "x": 8,
+      "y": 67,
+      "w": 84,
+      "h": 12,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "text": "{{now.weekday}}, {{now.date}}",
+      "x": 8,
+      "y": 81,
+      "w": 84,
+      "h": 11,
+      "size": 80,
+      "align": "center",
+      "valign": "middle"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_poster",
+  "name": "Poster",
+  "author": "BLE OpenEPaperLink",
+  "note": "A block of accent colour with the day on it, as large as it goes. Put {{text}} in place of the weekday and the panel says whatever you typed into its settings.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 54,
+      "color": "accent",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "text",
+      "text": "{{now.weekday}}",
+      "x": 4,
+      "y": 4,
+      "w": 92,
+      "h": 46,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{now.date}}",
+      "x": 4,
+      "y": 57,
+      "w": 92,
+      "h": 15,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{text}}",
+      "x": 4,
+      "y": 74,
+      "w": 92,
+      "h": 11,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.tempRound}} {{weather.condition}}",
+      "x": 4,
+      "y": 87,
+      "w": 92,
+      "h": 11,
+      "align": "center",
+      "valign": "middle"
+    }
+  ]
+}

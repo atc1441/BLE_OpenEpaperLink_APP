@@ -330,4 +330,33 @@
         <item quantity="one">One display removed</item>
         <item quantity="other">%1$d displays removed</item>
     </plurals>
+    <string name="designs_restore">Put the app\'s own designs back</string>
+    <string name="designs_restored">%1$d designs put back</string>
+    <string name="designs_restore_confirm">The thirteen designs the app brings with it are written again, as they came. One you have changed and kept under the same name is written over; anything of your own is left alone.</string>
+    <string name="sample_weather">Weather</string>
+    <string name="sample_weather_note">The place and the clock on the bar, the temperature as large as it will go, the sky beside it. Swap weather.tempRound for weather.temp to get the decimal back.</string>
+    <string name="sample_forecast">Three days</string>
+    <string name="sample_forecast_note">One column per day, built from weather.d1 to weather.d3. Add a fourth column at x 75 with weather.d4 if the panel is wide enough.</string>
+    <string name="sample_rain">Rain</string>
+    <string name="sample_rain_note">The rain of the next hours as bars. The bars element takes the whole box and needs nothing else from you.</string>
+    <string name="sample_clock">Clock</string>
+    <string name="sample_clock_note">The time as large as the panel allows. The two lines under it are the easiest thing in the app to swap for something else.</string>
+    <string name="sample_today">Today</string>
+    <string name="sample_today_note">The date as a block on the left, the appointments beside it. The block is a filled box with paper-coloured text on top - the pattern most of these designs use.</string>
+    <string name="sample_agenda">Agenda</string>
+    <string name="sample_agenda_note">The next appointments, straight out of the calendar the display is set to. Change rows to fit more or fewer on the panel.</string>
+    <string name="sample_notes">Notifications</string>
+    <string name="sample_notes_note">The notifications the phone passes on. The bell is an icon element - every name in the brief works there.</string>
+    <string name="sample_readings">Readings</string>
+    <string name="sample_readings_note">Whatever the display is set to gather - battery, weather, Home Assistant entities - one per row.</string>
+    <string name="sample_status">Display status</string>
+    <string name="sample_status_note">What the tag says about itself. Useful on a shelf of them, and a short tour of the display variables.</string>
+    <string name="sample_doorplate">Door sign</string>
+    <string name="sample_doorplate_note">What the display is for when it is not showing data: the text from its settings, as large as the panel allows, inside a frame.</string>
+    <string name="sample_label">Label with a code</string>
+    <string name="sample_label_note">A shelf label: a heading, the text from the settings, and a code holding whatever you put in the qr element - here the display\'s own address.</string>
+    <string name="sample_poster">Poster</string>
+    <string name="sample_poster_note">A block of accent colour with the day on it, as large as it goes. Put {{text}} in place of the weekday and the panel says whatever you typed into its settings.</string>
+    <string name="sample_photo">Photo with a strip</string>
+    <string name="sample_photo_note">The picture chosen in the display\'s settings, filling the panel, with a strip across the foot. Set fit to contain if you would rather see all of it.</string>
 </resources>

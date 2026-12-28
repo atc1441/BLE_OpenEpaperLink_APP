@@ -43,6 +43,14 @@ and the phone can reach the access point.
 - **Your own designs.** A design is a small file, not code: boxes in percent of
   the panel, text set as large as its box allows, variables like
   `{{weather.temp}}`. Drag an element to move it, drag its corner to resize.
+- **Thirteen of them come with the app**, written in that same format rather than
+  in code: weather, a three day forecast, rain as bars, a clock, today with the
+  agenda beside it, appointments, notifications, readings, what the tag says
+  about itself, a door sign, a shelf label with a code, a poster, a photo with a
+  strip. Each one says under its name which part of it is worth changing first,
+  so the way to the design you want is to open the nearest one and move things
+  about. Changing one keeps the change; deleting one keeps it deleted; the menu
+  on that screen puts them all back as they came.
 - **A brief for an AI.** One button produces everything something else would need
   to design for exactly this panel - resolution, colours, the rules e-paper
   imposes, the annotated schema and every variable with what it says right now.

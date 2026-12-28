@@ -1,0 +1,195 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_forecast",
+  "name": "Three days",
+  "author": "BLE OpenEPaperLink",
+  "note": "One column per day, built from weather.d1 to weather.d3. Add a fourth column at x 75 with weather.d4 if the panel is wide enough.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 15,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "text",
+      "text": "{{weather.place}}",
+      "x": 3,
+      "y": 0,
+      "w": 60,
+      "h": 15,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.tempRound}}",
+      "x": 64,
+      "y": 0,
+      "w": 33,
+      "h": 15,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.d1.name}}",
+      "x": 2,
+      "y": 18,
+      "w": 30,
+      "h": 11,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.d1.max}}",
+      "x": 2,
+      "y": 31,
+      "w": 30,
+      "h": 26,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.d1.min}}",
+      "x": 2,
+      "y": 59,
+      "w": 30,
+      "h": 13,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.d1.rain}}",
+      "x": 2,
+      "y": 74,
+      "w": 30,
+      "h": 12,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.d2.name}}",
+      "x": 35,
+      "y": 18,
+      "w": 30,
+      "h": 11,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.d2.max}}",
+      "x": 35,
+      "y": 31,
+      "w": 30,
+      "h": 26,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.d2.min}}",
+      "x": 35,
+      "y": 59,
+      "w": 30,
+      "h": 13,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.d2.rain}}",
+      "x": 35,
+      "y": 74,
+      "w": 30,
+      "h": 12,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.d3.name}}",
+      "x": 68,
+      "y": 18,
+      "w": 30,
+      "h": 11,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.d3.max}}",
+      "x": 68,
+      "y": 31,
+      "w": 30,
+      "h": 26,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.d3.min}}",
+      "x": 68,
+      "y": 59,
+      "w": 30,
+      "h": 13,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.d3.rain}}",
+      "x": 68,
+      "y": 74,
+      "w": 30,
+      "h": 12,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "line",
+      "x": 33.5,
+      "y": 18,
+      "w": 0.1,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "line",
+      "x": 66.5,
+      "y": 18,
+      "w": 0.1,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "line",
+      "x": 2,
+      "y": 89,
+      "w": 96,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    }
+  ]
+}

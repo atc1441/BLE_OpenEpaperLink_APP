@@ -1,0 +1,61 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_notes",
+  "name": "Notifications",
+  "author": "BLE OpenEPaperLink",
+  "note": "The notifications the phone passes on. The bell is an icon element - every name in the brief works there.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 14,
+      "color": "accent",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "icon",
+      "icon": "bell",
+      "x": 2,
+      "y": 2,
+      "w": 9,
+      "h": 10,
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{note.count}}",
+      "x": 13,
+      "y": 0,
+      "w": 50,
+      "h": 14,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{now.time}}",
+      "x": 64,
+      "y": 0,
+      "w": 33,
+      "h": 14,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "list",
+      "source": "notifications",
+      "rows": 4,
+      "x": 3,
+      "y": 17,
+      "w": 94,
+      "h": 80,
+      "color": "ink"
+    }
+  ]
+}

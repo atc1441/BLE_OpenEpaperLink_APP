@@ -12,6 +12,9 @@ import androidx.preference.PreferenceManager;
 import java.util.HashMap;
 import java.util.Map;
 
+import de.atc1441.oepllink.core.log.Logger;
+import de.atc1441.oepllink.core.log.LoggerFactory;
+
 /**
  * The application itself, and the one place that hands out a context and a settings store.
  * <p>
@@ -21,6 +24,8 @@ import java.util.Map;
  * interface, often several times inside one second.
  */
 public class App extends Application {
+    private static final Logger LOG = LoggerFactory.getLogger(App.class);
+
     /** The ongoing notification that keeps the app alive in the background. */
     public static final String CHANNEL_SERVICE = "oepl_service";
     /** What a display is doing right now: sending a picture, a firmware, a command. */
@@ -37,6 +42,14 @@ public class App extends Application {
         instance = this;
         createChannels();
         Displays.load(this);
+        // The designs the app brings with it, written out once each. Cheap enough to do here:
+        // thirteen small files, and only on the start that first offers them - every later
+        // start finds them all noted and does nothing at all.
+        try {
+            de.atc1441.oepllink.design.DesignSamples.install(this);
+        } catch (final Exception e) {
+            LOG.warn("could not put the app's own designs on the shelf", e);
+        }
     }
 
     public static App app() {

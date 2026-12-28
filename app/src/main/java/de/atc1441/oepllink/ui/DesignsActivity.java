@@ -30,6 +30,7 @@ import de.atc1441.oepllink.design.DesignBrief;
 import de.atc1441.oepllink.design.DesignCard;
 import de.atc1441.oepllink.design.DesignData;
 import de.atc1441.oepllink.design.DesignSpec;
+import de.atc1441.oepllink.design.DesignSamples;
 import de.atc1441.oepllink.design.DesignStore;
 import de.atc1441.oepllink.oepl.OEPLCardPreview;
 import de.atc1441.oepllink.oepl.OEPLPrefs;
@@ -69,6 +70,36 @@ public class DesignsActivity extends BaseActivity {
         });
         findViewById(R.id.designs_paste).setOnClickListener(v -> paste());
         findViewById(R.id.designs_brief).setOnClickListener(v -> shareBrief(null));
+    }
+
+    /**
+     * Puts the app's own designs back on the shelf.
+     * <p>
+     * They are written once, the first time a build offers them, and from that moment they
+     * belong to whoever has the phone - which is the point, but it also means a shelf that has
+     * been cleared out, or an example that has been taken apart to see how it works, stays
+     * that way. This is the way back, and it only touches the samples: anything written here
+     * keeps its own name and is left alone.
+     */
+    @Override
+    public boolean onCreateOptionsMenu(final android.view.Menu menu) {
+        final android.view.MenuItem restore = menu.add(R.string.designs_restore);
+        restore.setShowAsAction(android.view.MenuItem.SHOW_AS_ACTION_NEVER);
+        restore.setOnMenuItemClickListener(item -> {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.designs_restore)
+                    .setMessage(R.string.designs_restore_confirm)
+                    .setPositiveButton(R.string.action_ok, (d, w) -> {
+                        final int count = DesignSamples.installAgain(this);
+                        Notify.toast(getString(R.string.designs_restored, count), 3000,
+                                Notify.INFO);
+                        fill();
+                    })
+                    .setNegativeButton(R.string.action_cancel, null)
+                    .show();
+            return true;
+        });
+        return true;
     }
 
     @Override

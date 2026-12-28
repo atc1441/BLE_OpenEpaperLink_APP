@@ -1,0 +1,95 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_today",
+  "name": "Today",
+  "author": "BLE OpenEPaperLink",
+  "note": "The date as a block on the left, the appointments beside it. The block is a filled box with paper-coloured text on top - the pattern most of these designs use.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 34,
+      "h": 100,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "text",
+      "text": "{{now.day}}",
+      "x": 1,
+      "y": 6,
+      "w": 32,
+      "h": 32,
+      "bold": true,
+      "align": "center",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{now.monthName}}",
+      "x": 1,
+      "y": 40,
+      "w": 32,
+      "h": 11,
+      "align": "center",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{now.weekday}}",
+      "x": 1,
+      "y": 53,
+      "w": 32,
+      "h": 11,
+      "align": "center",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "line",
+      "x": 6,
+      "y": 68,
+      "w": 22,
+      "h": 0,
+      "color": "paper",
+      "stroke": 0.4
+    },
+    {
+      "type": "text",
+      "text": "{{weather.tempRound}}",
+      "x": 1,
+      "y": 71,
+      "w": 32,
+      "h": 16,
+      "align": "center",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "KW {{now.week}}",
+      "x": 1,
+      "y": 89,
+      "w": 32,
+      "h": 9,
+      "align": "center",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "list",
+      "source": "calendar",
+      "rows": 4,
+      "x": 37,
+      "y": 4,
+      "w": 61,
+      "h": 92,
+      "color": "ink"
+    }
+  ]
+}

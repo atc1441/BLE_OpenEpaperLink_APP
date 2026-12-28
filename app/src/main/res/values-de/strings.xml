@@ -318,4 +318,33 @@
         <item quantity="one">Ein Display entfernt</item>
         <item quantity="other">%1$d Displays entfernt</item>
     </plurals>
+    <string name="designs_restore">Mitgelieferte Designs zurückholen</string>
+    <string name="designs_restored">%1$d Designs zurückgeholt</string>
+    <string name="designs_restore_confirm">Die dreizehn Designs, die die App mitbringt, werden noch einmal geschrieben, so wie sie kamen. Eines, das du geändert und unter demselben Namen behalten hast, wird dabei überschrieben; alles Eigene bleibt unberührt.</string>
+    <string name="sample_weather">Wetter</string>
+    <string name="sample_weather_note">Ort und Uhrzeit auf der Leiste, die Temperatur so groß wie es geht, der Himmel daneben. Statt weather.tempRound einfach weather.temp nehmen, dann ist die Nachkommastelle wieder da.</string>
+    <string name="sample_forecast">Drei Tage</string>
+    <string name="sample_forecast_note">Eine Spalte je Tag, aus weather.d1 bis weather.d3. Auf breiten Panels passt bei x 75 noch eine vierte mit weather.d4 dazu.</string>
+    <string name="sample_rain">Regen</string>
+    <string name="sample_rain_note">Der Regen der nächsten Stunden als Balken. Das bars-Element füllt seine Box von allein und braucht sonst nichts.</string>
+    <string name="sample_clock">Uhr</string>
+    <string name="sample_clock_note">Die Uhrzeit so groß, wie das Panel es hergibt. Die beiden Zeilen darunter sind das Einfachste in der ganzen App, um etwas anderes hinzuschreiben.</string>
+    <string name="sample_today">Heute</string>
+    <string name="sample_today_note">Das Datum als Block links, die Termine daneben. Der Block ist eine gefüllte Box mit papierfarbenem Text darauf - das Muster, das die meisten dieser Designs benutzen.</string>
+    <string name="sample_agenda">Termine</string>
+    <string name="sample_agenda_note">Die nächsten Termine, direkt aus dem Kalender, auf den das Display eingestellt ist. Über rows passen mehr oder weniger aufs Panel.</string>
+    <string name="sample_notes">Mitteilungen</string>
+    <string name="sample_notes_note">Die Benachrichtigungen, die das Handy durchreicht. Die Glocke ist ein icon-Element - dort geht jeder Name aus der Vorlage.</string>
+    <string name="sample_readings">Werte</string>
+    <string name="sample_readings_note">Was das Display sammeln soll - Akku, Wetter, Home-Assistant-Entitäten - eines je Zeile.</string>
+    <string name="sample_status">Displaystatus</string>
+    <string name="sample_status_note">Was der Tag über sich selbst sagt. Praktisch bei einem ganzen Regal davon, und nebenbei eine kleine Führung durch die display-Variablen.</string>
+    <string name="sample_doorplate">Türschild</string>
+    <string name="sample_doorplate_note">Wofür so ein Display da ist, wenn es keine Daten zeigt: der Text aus seinen Einstellungen, so groß wie das Panel es zulässt, in einem Rahmen.</string>
+    <string name="sample_label">Etikett mit Code</string>
+    <string name="sample_label_note">Ein Regaletikett: eine Überschrift, der Text aus den Einstellungen und ein Code mit dem, was im qr-Element steht - hier die eigene Adresse des Displays.</string>
+    <string name="sample_poster">Plakat</string>
+    <string name="sample_poster_note">Ein Block in der Akzentfarbe mit dem Wochentag darauf, so groß wie es geht. Setz statt des Wochentags {{text}} ein, dann steht dort, was in den Einstellungen des Displays getippt wurde.</string>
+    <string name="sample_photo">Foto mit Leiste</string>
+    <string name="sample_photo_note">Das Bild aus den Einstellungen des Displays, formatfüllend, mit einer Leiste am Fuß. Wer lieber alles davon sieht, stellt fit auf contain.</string>
 </resources>
