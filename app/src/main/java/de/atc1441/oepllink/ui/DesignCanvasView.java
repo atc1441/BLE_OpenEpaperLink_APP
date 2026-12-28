@@ -51,7 +51,9 @@ public class DesignCanvasView extends View {
     private int selected = -1;
 
     private final RectF panel = new RectF();
-    private final Paint bitmapPaint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    // no smoothing: the picture under the boxes is the panel's own pixels, and the editor
+    // is where it matters most that they are the panel's rather than a tidied up version
+    private final Paint bitmapPaint = new Paint();
     private final Paint outline = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint frame = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint handle = new Paint(Paint.ANTI_ALIAS_FLAG);

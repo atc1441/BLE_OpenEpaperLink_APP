@@ -58,6 +58,20 @@ public class DesignSpecTest {
     }
 
     @Test
+    public void wrappingIsCarriedThroughTheFileAndLeftOutWhenItIsOff() throws Exception {
+        final DesignSpec design = sample();
+        design.elements.get(1).wrap = true;
+        final String json = design.toPrettyJson();
+        assertTrue("a wrapped text has to say so in the file", json.contains("\"wrap\": true"));
+        assertTrue(DesignSpec.fromJson(json).elements.get(1).wrap);
+
+        design.elements.get(1).wrap = false;
+        // the default is a single line, and a file full of defaults written out is noise
+        assertFalse(design.toPrettyJson().contains("wrap"));
+        assertFalse(DesignSpec.fromJson(design.toPrettyJson()).elements.get(1).wrap);
+    }
+
+    @Test
     public void readsOneOutOfWhateverItArrivedIn() {
         final List<DesignSpec> taken = DesignStore.fromText(
                 "Here you go!\n```json\n" + sample().toPrettyJson() + "\n```\nHope that helps.");

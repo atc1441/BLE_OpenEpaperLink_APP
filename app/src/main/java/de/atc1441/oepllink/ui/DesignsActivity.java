@@ -124,7 +124,7 @@ public class DesignsActivity extends BaseActivity {
             final ImageView preview = row.findViewById(R.id.design_preview);
             final Bitmap card = render(design);
             if (card != null) {
-                preview.setImageBitmap(card);
+                PanelImage.show(preview, card);
             }
             row.setOnClickListener(v -> edit(design));
             row.findViewById(R.id.design_more).setOnClickListener(

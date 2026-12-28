@@ -52,6 +52,11 @@ public final class DesignSpec {
         /** How large the text may be, in percent of the box's height; 0 means fill the box. */
         public float size;
         public boolean bold;
+        /**
+         * For text: break it over several lines inside its box instead of setting one line to
+         * whatever the box allows. A sentence wants this; a temperature does not.
+         */
+        public boolean wrap;
         /** left, center, right. */
         public String align = "left";
         /** top, middle, bottom. */
@@ -114,6 +119,7 @@ public final class DesignSpec {
             element.text = e.optString("text", "");
             element.size = (float) e.optDouble("size", 0);
             element.bold = e.optBoolean("bold", false);
+            element.wrap = e.optBoolean("wrap", false);
             element.align = e.optString("align", "left");
             element.valign = e.optString("valign", "top");
             element.color = e.optString("color", "ink");
@@ -159,6 +165,9 @@ public final class DesignSpec {
             }
             if (e.bold) {
                 o.put("bold", true);
+            }
+            if (e.wrap) {
+                o.put("wrap", true);
             }
             if (!"left".equals(e.align)) {
                 o.put("align", e.align);

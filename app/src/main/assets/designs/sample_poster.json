@@ -41,7 +41,7 @@
     },
     {
       "type": "text",
-      "text": "{{text}}",
+      "text": "{{text|display.name}}",
       "x": 4,
       "y": 74,
       "w": 92,

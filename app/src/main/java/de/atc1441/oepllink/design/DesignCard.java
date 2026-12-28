@@ -7,6 +7,7 @@ import android.graphics.RectF;
 
 import androidx.annotation.Nullable;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -121,8 +122,26 @@ public class DesignCard extends OeplCard {
         if (written.isEmpty()) {
             return;
         }
-        final float wanted = e.size > 0f ? box.height() * e.size / 100f : box.height();
-        final float size = Math.min(wanted, c.fillingSize(written, box.width(), box.height()));
+        if (e.wrap) {
+            wrapped(c, e, box, color, written);
+            return;
+        }
+        // What "size" asks for is how much of the box's height the glyphs may take, so the
+        // room is given to the fitter rather than used as a ceiling on the text size. The two
+        // are not the same number: a face sets its capitals well under its em, so a box forty
+        // pixels tall holds a figure that is forty pixels tall at a text size near sixty.
+        // Capping the text size at the height of the box instead - which is what this did -
+        // left every heading and every large figure at about two thirds of the room it had
+        // been given, and a panel of two thirds sized figures is the whole difference between
+        // a design that looks drawn and one that looks like it fell short.
+        final float room = e.size > 0f ? box.height() * e.size / 100f : box.height();
+        // A ceiling all the same, because filling a box by the ink alone is nonsense for the
+        // short pieces: a dash inks about a tenth of the line it sits on, so "-" told to fill
+        // its box came out as a black brick across the panel. The ceiling says how far a text
+        // may be scaled up on account of having no tall letters in it - a figure, which inks
+        // about seven tenths, is nowhere near it and still reaches the top of its box.
+        final float size = Math.min(room / 0.7f,
+                c.fillingSize(written, box.width(), room));
         if (size <= 0f) {
             return;
         }
@@ -144,6 +163,120 @@ public class DesignCard extends OeplCard {
             baseline = box.bottom - ink.bottom;
         }
         c.canvas.drawText(written, x, baseline, paint);
+    }
+
+    /**
+     * A sentence inside its box, broken over as many lines as the box holds.
+     * <p>
+     * Without this a design could hold a word and not a sentence: one line set to whatever the
+     * box allowed meant a note of ten words came out at four pixels on a tag and was gone after
+     * the quantiser. With a size given it is kept; without one the largest size whose lines all
+     * fit is found, which is the same promise the single line kind makes.
+     */
+    private void wrapped(final OeplCanvas c, final DesignSpec.Element e, final RectF box,
+                         final int color, final String written) {
+        float size = e.size > 0f ? box.height() * e.size / 100f : 0f;
+        List<String> lines;
+        if (size > 0f) {
+            lines = lines(c, written, box.width(), size);
+        } else {
+            // from a line the height of the box downwards: the first size whose lines all fit
+            size = box.height();
+            lines = lines(c, written, box.width(), size);
+            for (int guard = 0; guard < 64 && size > OeplCanvas.READABLE
+                    && (lines.size() * c.lineHeight(size) > box.height()
+                    || widest(c, lines, size) > box.width()); guard++) {
+                size = Math.max(OeplCanvas.READABLE, size * 0.92f);
+                lines = lines(c, written, box.width(), size);
+            }
+        }
+        if (size <= 0f || lines.isEmpty()) {
+            return;
+        }
+        final float lineHeight = c.lineHeight(size);
+        // as many as the box holds, and the last one carries an ellipsis when it is not the last
+        final int room = Math.max(1, (int) Math.floor(box.height() / lineHeight));
+        final boolean cut = lines.size() > room;
+        if (cut) {
+            lines = new ArrayList<>(lines.subList(0, room));
+            String last = lines.get(room - 1);
+            while (last.length() > 1 && c.measure(last + "\u2026", size) > box.width()) {
+                last = last.substring(0, last.length() - 1);
+            }
+            lines.set(room - 1, last.trim() + "\u2026");
+        }
+        // a word with no break in it can still be wider than the box at the smallest size
+        // this allows, and an unclipped one runs clean across whatever stands beside it
+        for (int i = 0; i < lines.size(); i++) {
+            String one = lines.get(i);
+            if (c.measure(one, size) <= box.width()) {
+                continue;
+            }
+            while (one.length() > 1 && c.measure(one + "\u2026", size) > box.width()) {
+                one = one.substring(0, one.length() - 1);
+            }
+            lines.set(i, one + "\u2026");
+        }
+        final float block = lines.size() * lineHeight;
+        float top = box.top;
+        if ("middle".equals(e.valign)) {
+            top = box.centerY() - block / 2f;
+        } else if ("bottom".equals(e.valign)) {
+            top = box.bottom - block;
+        }
+        final int align = "center".equals(e.align) ? OeplCanvas.CENTER
+                : "right".equals(e.align) ? OeplCanvas.RIGHT : OeplCanvas.LEFT;
+        final float x = align == OeplCanvas.CENTER ? box.centerX()
+                : align == OeplCanvas.RIGHT ? box.right : box.left;
+        for (int i = 0; i < lines.size(); i++) {
+            final Paint paint = c.textPaint(size, color);
+            paint.setFakeBoldText(e.bold);
+            paint.setTextAlign(align == OeplCanvas.CENTER ? Paint.Align.CENTER
+                    : align == OeplCanvas.RIGHT ? Paint.Align.RIGHT : Paint.Align.LEFT);
+            final Paint.FontMetrics fm = paint.getFontMetrics();
+            c.canvas.drawText(lines.get(i), x, top + lineHeight * i - fm.ascent
+                    + (lineHeight - (fm.descent - fm.ascent)) / 2f, paint);
+        }
+    }
+
+    /** The width of the longest line, which is what decides whether the block fits. */
+    private static float widest(final OeplCanvas c, final List<String> lines,
+                                final float size) {
+        float widest = 0f;
+        for (final String one : lines) {
+            widest = Math.max(widest, c.measure(one, size));
+        }
+        return widest;
+    }
+
+    /** Greedy wrapping on spaces, hyphens and the line breaks the author typed. */
+    private static List<String> lines(final OeplCanvas c, final String written,
+                                      final float width, final float size) {
+        final List<String> out = new ArrayList<>();
+        for (final String paragraph : written.split("\n", -1)) {
+            if (paragraph.isEmpty()) {
+                continue;
+            }
+            final StringBuilder line = new StringBuilder();
+            for (final String word : paragraph.split(" ")) {
+                if (word.isEmpty()) {
+                    continue;
+                }
+                final String tried = line.length() == 0 ? word : line + " " + word;
+                if (line.length() > 0 && c.measure(tried, size) > width) {
+                    out.add(line.toString());
+                    line.setLength(0);
+                    line.append(word);
+                } else {
+                    line.setLength(0);
+                    line.append(tried);
+                }
+            }
+            if (line.length() > 0) {
+                out.add(line.toString());
+            }
+        }
+        return out;
     }
 
     private void glyph(final OeplCanvas c, final DesignSpec.Element e, final RectF box,
@@ -236,31 +369,176 @@ public class DesignCard extends OeplCard {
      */
     private void list(final OeplCanvas c, final DesignSpec.Element e, final RectF box,
                       final int color) {
-        final int rows = Math.max(1, Math.min(e.rows, 12));
-        final float rowHeight = box.height() / rows;
-        final float size = c.sizeForHeight(rowHeight * 0.74f, rowHeight * 0.9f,
-                OeplCanvas.READABLE);
-        if (size <= 0f) {
-            return;
-        }
-        final float lead = c.measure("00:00 ", size);
-        for (int i = 0; i < rows; i++) {
+        final int wanted = Math.max(1, Math.min(e.rows, 12));
+        final List<String[]> rows = new ArrayList<>();
+        for (int i = 0; i < wanted; i++) {
             final String[] row = rowOf(e.source, i);
             if (row == null) {
                 break;
             }
-            final float y = box.top + rowHeight * i + (rowHeight - c.lineHeight(size)) / 2f;
-            if (row[0] != null && !row[0].isEmpty()) {
-                c.textClipped(row[0], box.left, y, size, OeplCanvas.LEFT, c.accent, lead - 2f);
-                c.textClipped(row[1], box.left + lead, y, size, OeplCanvas.LEFT, color,
-                        box.width() - lead);
+            rows.add(row);
+        }
+        if (rows.isEmpty()) {
+            return;
+        }
+        // the height is shared out over the rows asked for, not over the rows there are, so a
+        // list that is short today sits where it will sit tomorrow instead of sprawling
+        final float rowHeight = box.height() / wanted;
+        float size = c.sizeForHeight(rowHeight * 0.74f, rowHeight * 0.9f, OeplCanvas.READABLE);
+        if (size <= 0f) {
+            return;
+        }
+
+        // What one row needs, against what it has. The parts are measured rather than assumed:
+        // a column of weekdays wasted the width of "00:00" on every row because the lead was
+        // taken to be a time of day, and on a tag stood on end that width was the whole panel.
+        final float need = needed(c, rows, size, box.width());
+        boolean stacked = false;
+        if (need > box.width()) {
+            final float factor = box.width() / need;
+            // a list set a quarter smaller is still read across a room, so that comes first;
+            // past that the two parts of a row go one above the other instead, which is what
+            // a tag stood on end needs and what no amount of shrinking would have given it
+            if (factor >= 0.72f || !twoParts(rows)) {
+                size = Math.max(OeplCanvas.READABLE, size * Math.max(0.72f, factor));
             } else {
-                c.textClipped(row[1], box.left, y, size, OeplCanvas.LEFT, color, box.width());
+                stacked = true;
+            }
+        }
+
+        if (stacked) {
+            stack(c, rows, box, color, rowHeight);
+            return;
+        }
+
+        float lead = 0f;
+        for (final String[] row : rows) {
+            if (row[0] != null && !row[0].isEmpty()) {
+                lead = Math.max(lead, c.measure(row[0], size));
+            }
+        }
+        if (lead > 0f) {
+            lead = Math.min(lead + c.measure(" ", size) * 1.4f, box.width() * 0.5f);
+        }
+
+        for (int i = 0; i < rows.size(); i++) {
+            final String[] row = rows.get(i);
+            final float y = box.top + rowHeight * i + (rowHeight - c.lineHeight(size)) / 2f;
+            final float x = box.left + (row[0] == null || row[0].isEmpty() ? 0f : lead);
+            float room = box.right - x;
+            if (!end(row).isEmpty()) {
+                c.textClipped(end(row), box.right, y, size, OeplCanvas.RIGHT, color,
+                        box.width() * 0.55f, size);
+                room -= c.measure(end(row), size) + c.measure("  ", size);
+            }
+            if (row[0] != null && !row[0].isEmpty()) {
+                c.textClipped(row[0], box.left, y, size, OeplCanvas.LEFT, c.accent, lead, size);
+            }
+            if (room > 0f && !row[1].isEmpty()) {
+                c.textClipped(row[1], x, y, size, OeplCanvas.LEFT, color, room, size);
             }
         }
     }
 
-    /** One row of a list: a short lead-in and the line itself, or null when there are no more. */
+    /**
+     * The width a row needs at this size: the parts that cannot give way, plus half the box
+     * for the line itself.
+     * <p>
+     * The lead and the value are rigid - a time of day and a temperature are the length they
+     * are - while the line between them is elastic and is cut with an ellipsis when it has to
+     * be. Measuring the whole of the longest line instead meant one appointment nobody could
+     * have fitted anywhere restructured the entire list, on a panel with room to spare.
+     */
+    private static float needed(final OeplCanvas c, final List<String[]> rows,
+                                final float size, final float width) {
+        float rigid = 0f;
+        for (final String[] row : rows) {
+            float fixed = 0f;
+            if (row[0] != null && !row[0].isEmpty()) {
+                fixed += c.measure(row[0] + " ", size) * 1.1f;
+            }
+            if (!end(row).isEmpty()) {
+                fixed += c.measure("  " + end(row), size);
+            }
+            rigid = Math.max(rigid, fixed);
+        }
+        return rigid + width * 0.5f;
+    }
+
+    /** Whether a row is in two pieces that could go one above the other. */
+    private static boolean twoParts(final List<String[]> rows) {
+        for (final String[] row : rows) {
+            if (row[0] != null && !row[0].isEmpty()) {
+                return true;
+            }
+            if (row[1] != null && !row[1].isEmpty() && !end(row).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The piece that goes on top when a row is stacked: the lead, or else the name. */
+    private static String over(final String[] row) {
+        return row[0] != null && !row[0].isEmpty() ? row[0] : row[1];
+    }
+
+    /** And the piece that goes under it: the line, or else the value on its own. */
+    private static String under(final String[] row) {
+        return row[0] != null && !row[0].isEmpty() ? line(row) : end(row);
+    }
+
+    /**
+     * The two pieces of a row one above the other, for a box too narrow to hold both beside
+     * each other: the time over the appointment, the name of a reading over its value.
+     */
+    private void stack(final OeplCanvas c, final List<String[]> rows, final RectF box,
+                       final int color, final float rowHeight) {
+        float titleSize = c.sizeForHeight(rowHeight * 0.46f, rowHeight * 0.54f,
+                OeplCanvas.READABLE);
+        if (titleSize <= 0f) {
+            return;
+        }
+        float widest = 0f;
+        for (final String[] row : rows) {
+            widest = Math.max(widest, c.measure(under(row), titleSize));
+        }
+        if (widest > box.width()) {
+            titleSize = Math.max(OeplCanvas.READABLE,
+                    titleSize * Math.max(0.72f, box.width() / widest));
+        }
+        final float leadSize = Math.max(OeplCanvas.READABLE, titleSize * 0.74f);
+        for (int i = 0; i < rows.size(); i++) {
+            final String[] row = rows.get(i);
+            final float top = box.top + rowHeight * i
+                    + (rowHeight - c.lineHeight(leadSize) - c.lineHeight(titleSize)) / 2f;
+            c.textClipped(over(row), box.left, top, leadSize, OeplCanvas.LEFT, c.accent,
+                    box.width(), leadSize);
+            c.textClipped(under(row), box.left, top + c.lineHeight(leadSize), titleSize,
+                    OeplCanvas.LEFT, color, box.width(), titleSize);
+        }
+    }
+
+    /** The row's own line, with the right hand end folded in where there is no room for it. */
+    private static String line(final String[] row) {
+        if (row[1] == null || row[1].isEmpty()) {
+            return end(row);
+        }
+        return end(row).isEmpty() ? row[1] : row[1] + "  " + end(row);
+    }
+
+    private static String end(final String[] row) {
+        return row.length > 2 && row[2] != null ? row[2] : "";
+    }
+
+    /**
+     * One row of a list: the lead-in, the line itself and what belongs at the right hand end,
+     * or null when there are no more.
+     * <p>
+     * Three pieces rather than two because a reading is a name and a number, and a column of
+     * "Wohnzimmer 21.8 °C" with the numbers wherever the names happened to end is a column
+     * nobody reads down. The right hand end is measured first and the name gets the rest.
+     */
     @Nullable
     private String[] rowOf(final String source, final int index) {
         if ("notifications".equals(source)) {
@@ -270,14 +548,14 @@ public class DesignCard extends OeplCard {
             }
             final PhoneStateStore.Note n = notes.get(index);
             return new String[]{n.source == null ? "" : n.source,
-                    n.title != null ? n.title : (n.body == null ? "" : n.body)};
+                    n.title != null ? n.title : (n.body == null ? "" : n.body), ""};
         }
         if ("readings".equals(source)) {
             if (index >= data.readings.size()) {
                 return null;
             }
             final OeplReading r = data.readings.get(index);
-            return new String[]{"", r.label + "  " + r.value};
+            return new String[]{"", r.label, r.value};
         }
         if ("forecast".equals(source)) {
             final OeplWeather w = data.weather;
@@ -291,7 +569,7 @@ public class DesignCard extends OeplCard {
             final OeplWeather.Day d = days.get(index);
             final String name = d.epochSeconds <= 0 ? ""
                     : w.format("EE").format(new Date(d.epochSeconds * 1000L));
-            return new String[]{name, Math.round(d.minTemperature) + "° / "
+            return new String[]{name, "", Math.round(d.minTemperature) + "° / "
                     + Math.round(d.maxTemperature) + "°"};
         }
         // the default is the one most designs want
@@ -305,7 +583,7 @@ public class DesignCard extends OeplCard {
                         ? new java.text.SimpleDateFormat("HH:mm", Locale.getDefault())
                                 .format(new Date(event.getBegin()))
                         : shortDay(event));
-        return new String[]{when, event.getTitle()};
+        return new String[]{when, event.getTitle(), ""};
     }
 
     private static String shortDay(final CalendarEvent event) {

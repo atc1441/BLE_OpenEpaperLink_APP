@@ -75,6 +75,31 @@ public final class DesignData {
         this.panelColors = Math.max(2, prefs.getInt(OEPLPrefs.PANEL_COLORS, 3));
     }
 
+    /**
+     * A design drawn against data that was handed over rather than gathered.
+     * <p>
+     * Same card, same drawing code, numbers somebody chose. The sweep that renders every
+     * bundled design onto a contact sheet needs it, because a test machine has no calendar,
+     * no forecast and no notifications, and a design can only be judged against data that
+     * looks like a Tuesday.
+     */
+    DesignData(final Context context, final OeplDisplay display, final SharedPreferences prefs,
+               @Nullable final OeplWeather weather, final List<CalendarEvent> events,
+               final List<OeplReading> readings,
+               final List<PhoneStateStore.Note> notifications, final int phoneBattery) {
+        this.context = context;
+        this.display = display;
+        this.prefs = prefs;
+        this.weather = weather;
+        this.events = events;
+        this.readings = readings;
+        this.notifications = notifications;
+        this.phoneBattery = phoneBattery;
+        this.panelWidth = prefs.getInt(OEPLPrefs.PANEL_WIDTH, 296);
+        this.panelHeight = prefs.getInt(OEPLPrefs.PANEL_HEIGHT, 128);
+        this.panelColors = Math.max(2, prefs.getInt(OEPLPrefs.PANEL_COLORS, 3));
+    }
+
     /** The display's own last readings, as the status store has them. */
     public int batteryMillivolts() {
         return prefs.getInt(OEPLPrefs.LAST_BATTERY_MV, -1);

@@ -538,7 +538,7 @@ public class MainActivity extends BaseActivity {
             final Bitmap bitmap = OEPLStatusStore.readPreview(MainActivity.this,
                     display.getAddress());
             if (bitmap != null) {
-                preview.setImageBitmap(bitmap);
+                PanelImage.show(preview, bitmap);
                 shapeFrame(bitmap.getWidth(), bitmap.getHeight());
             } else {
                 preview.setImageResource(R.drawable.ic_display);

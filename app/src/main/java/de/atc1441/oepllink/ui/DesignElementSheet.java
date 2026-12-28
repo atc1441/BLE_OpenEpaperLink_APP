@@ -87,6 +87,8 @@ final class DesignElementSheet {
 
         final MaterialSwitch bold = isText
                 ? toggle(form, context, R.string.editor_field_bold, element.bold) : null;
+        final MaterialSwitch wrap = isText
+                ? toggle(form, context, R.string.editor_field_wrap, element.wrap) : null;
         final MaterialSwitch fill = isShape
                 ? toggle(form, context, R.string.editor_field_fill, element.fill) : null;
 
@@ -152,6 +154,9 @@ final class DesignElementSheet {
                     }
                     if (bold != null) {
                         element.bold = bold.isChecked();
+                    }
+                    if (wrap != null) {
+                        element.wrap = wrap.isChecked();
                     }
                     if (fill != null) {
                         element.fill = fill.isChecked();

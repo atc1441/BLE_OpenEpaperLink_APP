@@ -61,13 +61,54 @@ public final class DesignVariables {
                 break;
             }
             out.append(text, i, open);
-            out.append(value(text.substring(open + 2, close).trim(), data));
+            out.append(firstThatSaysSomething(text.substring(open + 2, close).trim(), data));
             i = close + 2;
         }
         return out.toString();
     }
 
     /** What one name says, or an empty string when nothing here knows it. */
+    /**
+     * One placeholder, which may name more than one thing: {@code {{text|display.name}}} is
+     * the text this display was given, and failing that its name.
+     * <p>
+     * A design is written once and lands on displays that have been set up to different
+     * depths. A door sign built on {@code {{text}}} alone is a blank panel with a frame around
+     * it until somebody types something into that display's settings, and a blank panel reads
+     * as a fault rather than as a question. The parts are tried in turn and the first that
+     * says anything wins; a part nobody knows is taken for the words it is, so
+     * {@code {{text|Frei}}} ends in a word rather than in nothing.
+     */
+    static String firstThatSaysSomething(final String names, final DesignData data) {
+        if (names.indexOf('|') < 0) {
+            return value(names, data);
+        }
+        final String[] parts = names.split("\\|");
+        for (int i = 0; i < parts.length; i++) {
+            final String one = parts[i].trim();
+            if (one.isEmpty()) {
+                continue;
+            }
+            final String said = value(one, data);
+            if (!said.isEmpty()) {
+                return said;
+            }
+            // the last part may be the words themselves rather than the name of something
+            if (i == parts.length - 1 && !knows(one)) {
+                return one;
+            }
+        }
+        return "";
+    }
+
+    /** Whether this is the name of something the app answers, however it answers today. */
+    private static boolean knows(final String name) {
+        return name.startsWith("now.") || name.startsWith("weather.")
+                || name.startsWith("display.") || name.startsWith("event.")
+                || name.startsWith("note.") || name.startsWith("reading.")
+                || name.startsWith("phone.") || "text".equals(name);
+    }
+
     public static String value(final String name, final DesignData data) {
         if (name.isEmpty()) {
             return "";
@@ -181,9 +222,11 @@ public final class DesignVariables {
             case "width": return String.valueOf(data.panelWidth);
             case "height": return String.valueOf(data.panelHeight);
             case "colors": return String.valueOf(data.panelColors);
-            case "updated": return data.lastUpdate() <= 0 ? ""
+            // a dash rather than nothing: a design that puts a clock beside this one had the
+            // clock standing on its own on every display that has not been written to yet
+            case "updated": return data.lastUpdate() <= 0 ? "-"
                     : format("HH:mm", new Date(data.lastUpdate()));
-            case "heard": return data.lastHeard() <= 0 ? ""
+            case "heard": return data.lastHeard() <= 0 ? "-"
                     : format("HH:mm", new Date(data.lastHeard()));
             default: return "";
         }

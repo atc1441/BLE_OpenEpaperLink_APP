@@ -230,7 +230,13 @@ public class DesignSamplesTest {
             if (close < 0) {
                 break;
             }
-            names.add(text.substring(open + 2, close).trim());
+            // a placeholder may name several things, the first that says anything winning,
+            // and every one of them has to be a name the app answers
+            for (final String one : text.substring(open + 2, close).trim().split("\\|")) {
+                if (!one.trim().isEmpty()) {
+                    names.add(one.trim());
+                }
+            }
             i = close + 2;
         }
         return names;

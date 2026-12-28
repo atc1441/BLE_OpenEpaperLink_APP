@@ -186,15 +186,15 @@
     <string name="brief_palette_three">The palette is black and red on white. \u201cink\u201d is black, \u201caccent\u201d is red, \u201cpaper\u201d is white. Red is for one thing per card, not for decoration.</string>
     <string name="brief_palette_four">The palette is black, red and yellow on white. \u201cink\u201d is black, \u201caccent\u201d is the spot colour, \u201cpaper\u201d is white.</string>
     <string name="brief_rules_heading">What makes a design work here</string>
-    <string name="brief_rules">- E-paper has no grey. Every stroke is either there or not, so thin type and fine lines disappear. Nothing smaller than about a twelfth of the panel height is read from a distance.\n- Leave the edges alone: a panel sits in a frame, and the outermost two percent is often behind it.\n- One thing should be the largest thing. A card where everything is the same size says nothing from across the room.\n- Text is set as large as its box allows, so give a box the room the text deserves rather than guessing a point size.\n- A variable that has nothing to say draws nothing at all. Do not build a layout that only works when every value is present.</string>
+    <string name="brief_rules">- E-paper has no grey. Every stroke is either there or not, so thin type and fine lines disappear. Nothing smaller than about a twelfth of the panel height is read from a distance.\n- Leave the edges alone: a panel sits in a frame, and the outermost two percent is often behind it.\n- One thing should be the largest thing. A card where everything is the same size says nothing from across the room.\n- Text is set as large as its box allows, so give a box the room the text deserves rather than guessing a point size.\n- A variable that has nothing to say draws nothing at all. Do not build a layout that only works when every value is present - give it an alternative with | instead.</string>
     <string name="brief_schema_heading">The file</string>
     <string name="brief_schema_about">Comments are shown here for explanation only; leave them out of what you send back.</string>
     <string name="brief_variables_heading">What you can put in a text</string>
-    <string name="brief_variables_about">Write a name in double braces anywhere in a text, for example `{{weather.temp}}`. Several in one line is fine. A name nothing knows becomes an empty string. The third column is what each one says right now, on this phone, for this display.</string>
+    <string name="brief_variables_about">Write a name in double braces anywhere in a text, for example `{{weather.temp}}`. Several in one line is fine. A name nothing knows becomes an empty string. Several names in one pair of braces, separated by |, mean the first one that says anything: `{{text|display.name}}` is the text this display was given and failing that its name. The last part may be the words themselves, so `{{text|Free}}` ends in a word rather than in nothing. The third column is what each one says right now, on this phone, for this display.</string>
     <string name="brief_icons_heading">Icons</string>
-    <string name="brief_icons_about">An `icon` element takes one of these names. A `weather_icon` element needs no name \u2014 it draws whatever the sky is doing.</string>
+    <string name="brief_icons_about">An `icon` element takes one of these names. A `weather_icon` element needs no name - it draws whatever the sky is doing.</string>
     <string name="brief_current_heading">The design as it stands</string>
-    <string name="brief_current_about">This is what is on the display now. Change it, or start again \u2014 whichever the request calls for.</string>
+    <string name="brief_current_about">This is what is on the display now. Change it, or start again - whichever the request calls for.</string>
     <string name="brief_answer_heading">What to send back</string>
     <string name="brief_answer">One JSON object, nothing else around it. It may be pasted straight into the app. If you want to offer several, send a JSON array of them.</string>
     <string name="nav_designs">Designs</string>
@@ -252,6 +252,7 @@
     <string name="editor_field_source">List source</string>
     <string name="editor_field_rows">Rows</string>
     <string name="editor_field_bold">Bold</string>
+    <string name="editor_field_wrap">Wrap</string>
     <string name="editor_field_fill">Filled</string>
     <string name="editor_field_align">Across</string>
     <string name="editor_field_valign">Down</string>

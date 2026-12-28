@@ -243,7 +243,7 @@ public class DisplayInfoActivity extends BaseActivity {
             return;
         }
         preview.setVisibility(View.VISIBLE);
-        preview.setImageBitmap(bitmap);
+        PanelImage.show(preview, bitmap);
         previewNote.setText(getString(R.string.oepl_info_preview_note,
                 bitmap.getWidth() + "x" + bitmap.getHeight(),
                 ago(file.lastModified())));

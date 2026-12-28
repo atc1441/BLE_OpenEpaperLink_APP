@@ -1003,7 +1003,13 @@ public class TagSession implements BleLink.Listener {
         final byte[] encoded = encode(card, prefs, panel);
         final long crc = crc32(encoded);
 
-        // kept so the app can show what the display was last asked to show
+        // Kept so the app can show what the display was last asked to show - and flattened to
+        // the panel's own colours first, which is the difference between what the panel shows
+        // and what the renderer drew. Everything on a card is drawn with smoothed edges; the
+        // encoder quantises a copy of the pixels and the bitmap itself kept its greys, so the
+        // app has been showing a softer, cleaner picture than any of these panels can make.
+        // The access point path has always flattened it; this one had not.
+        CardMaker.flatten(card, prefs, panel);
         OEPLStatusStore.storePreview(context, address, card, rotation(prefs, panel));
         OEPLEventLog.note(address, OEPLEventLog.DRAW, OEPLPrefs.contentType(prefs), " at ",
                 card.getWidth(), "x", card.getHeight(), ", ", kilobytes(encoded.length),

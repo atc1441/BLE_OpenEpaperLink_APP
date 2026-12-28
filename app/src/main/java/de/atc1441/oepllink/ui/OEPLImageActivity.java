@@ -372,7 +372,7 @@ public class OEPLImageActivity extends BaseActivity {
             return;
         }
         preview.setVisibility(View.VISIBLE);
-        preview.setImageBitmap(card);
+        PanelImage.show(preview, card);
         final String source = CardContentFactory.IMAGE_URL.equals(
                 OEPLPrefs.contentType(prefs()))
                 ? OEPLPrefs.imageUrl(prefs()) : OEPLPrefs.imageUri(prefs());

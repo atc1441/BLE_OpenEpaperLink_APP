@@ -11,7 +11,7 @@
       "x": 0,
       "y": 0,
       "w": 100,
-      "h": 14,
+      "h": 15,
       "color": "accent",
       "fill": true,
       "stroke": 0.5
@@ -22,7 +22,7 @@
       "x": 2,
       "y": 2,
       "w": 9,
-      "h": 10,
+      "h": 11,
       "color": "paper"
     },
     {
@@ -30,8 +30,8 @@
       "text": "{{note.count}}",
       "x": 13,
       "y": 0,
-      "w": 50,
-      "h": 14,
+      "w": 47,
+      "h": 15,
       "bold": true,
       "valign": "middle",
       "color": "paper"
@@ -39,10 +39,10 @@
     {
       "type": "text",
       "text": "{{now.time}}",
-      "x": 64,
+      "x": 63,
       "y": 0,
-      "w": 33,
-      "h": 14,
+      "w": 34,
+      "h": 15,
       "align": "right",
       "valign": "middle",
       "color": "paper"
@@ -52,9 +52,9 @@
       "source": "notifications",
       "rows": 4,
       "x": 3,
-      "y": 17,
+      "y": 18,
       "w": 94,
-      "h": 80,
+      "h": 79,
       "color": "ink"
     }
   ]

@@ -43,6 +43,10 @@ and the phone can reach the access point.
 - **Your own designs.** A design is a small file, not code: boxes in percent of
   the panel, text set as large as its box allows, variables like
   `{{weather.temp}}`. Drag an element to move it, drag its corner to resize.
+  A text can wrap over several lines, and a placeholder can name alternatives -
+  `{{text|display.name}}` is the text you typed in, and failing that the
+  display's own name, so a design is never blank just because one display has
+  not been filled in yet.
 - **Thirteen of them come with the app**, written in that same format rather than
   in code: weather, a three day forecast, rain as bars, a clock, today with the
   agenda beside it, appointments, notifications, readings, what the tag says
@@ -91,7 +95,10 @@ setting is in the way.
 ## The cards
 
 Every layout is drawn by the app at the panel's exact geometry and quantised to
-its palette, so what the preview shows is what the panel gets.
+its palette, and every preview is shown unsmoothed, one panel pixel to a block.
+What you see is what the panel gets, down to the ragged edge of a letter that is
+too small for it - a preview that looks better than the display can manage is no
+help in deciding anything.
 
 <p align="center">
   <img src="docs/screenshots/cards.png" width="92%" alt="Card layouts at 296x128">

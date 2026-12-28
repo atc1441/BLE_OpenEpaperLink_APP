@@ -113,7 +113,7 @@ public class OEPLDesignPickerActivity extends BaseActivity {
         label.setText(name);
         mark.setVisibility(current ? View.VISIBLE : View.GONE);
         if (preview != null) {
-            image.setImageBitmap(preview);
+            PanelImage.show(image, preview);
         } else {
             image.setVisibility(View.GONE);
         }

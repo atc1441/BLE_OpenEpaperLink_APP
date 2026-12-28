@@ -3,9 +3,31 @@
   "id": "sample_photo",
   "name": "Photo with a strip",
   "author": "BLE OpenEPaperLink",
-  "note": "The picture chosen in the display's settings, filling the panel, with a strip across the foot. Set fit to contain if you would rather see all of it.",
+  "note": "The picture chosen in the display's settings, filling the panel, with a strip across the foot. Until a picture is chosen the two lines underneath show through, so the panel is never simply blank. Set fit to contain if you would rather see all of it.",
   "fullBleed": true,
   "elements": [
+    {
+      "type": "text",
+      "text": "{{display.name}}",
+      "x": 5,
+      "y": 24,
+      "w": 90,
+      "h": 26,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{now.weekday}}, {{now.date}}",
+      "x": 5,
+      "y": 54,
+      "w": 90,
+      "h": 13,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    },
     {
       "type": "image",
       "x": 0,
@@ -17,20 +39,20 @@
     {
       "type": "box",
       "x": 0,
-      "y": 85,
+      "y": 84,
       "w": 100,
-      "h": 15,
+      "h": 16,
       "color": "ink",
       "fill": true,
       "stroke": 0.5
     },
     {
       "type": "text",
-      "text": "{{text}}",
+      "text": "{{text|display.name}}",
       "x": 3,
-      "y": 85,
+      "y": 84,
       "w": 58,
-      "h": 15,
+      "h": 16,
       "bold": true,
       "valign": "middle",
       "color": "paper"
@@ -39,9 +61,9 @@
       "type": "text",
       "text": "{{now.dateShort}}",
       "x": 63,
-      "y": 85,
+      "y": 84,
       "w": 34,
-      "h": 15,
+      "h": 16,
       "align": "right",
       "valign": "middle",
       "color": "paper"

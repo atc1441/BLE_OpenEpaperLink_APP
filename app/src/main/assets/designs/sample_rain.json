@@ -23,6 +23,7 @@
       "y": 0,
       "w": 58,
       "h": 15,
+      "size": 68,
       "bold": true,
       "valign": "middle",
       "color": "paper"
@@ -34,6 +35,7 @@
       "y": 0,
       "w": 34,
       "h": 15,
+      "size": 68,
       "align": "right",
       "valign": "middle",
       "color": "paper"
@@ -59,19 +61,19 @@
       "type": "text",
       "text": "{{weather.condition}}",
       "x": 3,
-      "y": 81,
-      "w": 58,
-      "h": 16,
+      "y": 80,
+      "w": 45,
+      "h": 17,
       "size": 70,
       "valign": "middle"
     },
     {
       "type": "text",
       "text": "{{weather.windBft}} Bft",
-      "x": 62,
-      "y": 81,
-      "w": 35,
-      "h": 16,
+      "x": 55,
+      "y": 80,
+      "w": 42,
+      "h": 17,
       "size": 70,
       "align": "right",
       "valign": "middle"

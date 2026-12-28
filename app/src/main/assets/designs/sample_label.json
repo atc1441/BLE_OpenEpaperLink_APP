@@ -3,7 +3,7 @@
   "id": "sample_label",
   "name": "Label with a code",
   "author": "BLE OpenEPaperLink",
-  "note": "A shelf label: a heading, the text from the settings, and a code holding whatever you put in the qr element - here the display's own address.",
+  "note": "A shelf label: a heading, the text from the settings, and a code holding whatever you put in the qr element - here the display's own address, so a phone pointed at the shelf knows which tag it is looking at. Until a text is typed into the settings the display's own name stands in its place.",
   "fullBleed": true,
   "elements": [
     {
@@ -18,62 +18,66 @@
     },
     {
       "type": "text",
-      "text": "{{display.name}}",
+      "text": "{{now.weekday}}",
       "x": 3,
       "y": 0,
-      "w": 94,
+      "w": 60,
       "h": 18,
+      "size": 68,
       "bold": true,
       "valign": "middle",
       "color": "paper"
     },
     {
       "type": "text",
-      "text": "{{text}}",
+      "text": "{{now.dateShort}}",
+      "x": 65,
+      "y": 0,
+      "w": 32,
+      "h": 18,
+      "size": 68,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{text|display.name}}",
       "x": 3,
-      "y": 22,
-      "w": 62,
-      "h": 36,
+      "y": 23,
+      "w": 55,
+      "h": 44,
       "bold": true,
+      "wrap": true,
       "valign": "middle"
     },
     {
       "type": "line",
       "x": 3,
-      "y": 61,
-      "w": 62,
+      "y": 70,
+      "w": 55,
       "h": 0,
       "color": "ink",
       "stroke": 0.4
     },
     {
       "type": "text",
-      "text": "{{now.dateShort}}",
-      "x": 3,
-      "y": 64,
-      "w": 62,
-      "h": 14,
-      "size": 75,
-      "valign": "middle"
-    },
-    {
-      "type": "text",
       "text": "{{display.battery}}",
       "x": 3,
-      "y": 80,
-      "w": 62,
+      "y": 73,
+      "w": 55,
       "h": 14,
-      "size": 75,
+      "size": 80,
       "valign": "middle",
       "color": "accent"
     },
     {
       "type": "qr",
       "text": "{{display.address}}",
-      "x": 68,
-      "y": 22,
-      "w": 30,
-      "h": 72,
+      "x": 61,
+      "y": 23,
+      "w": 37,
+      "h": 70,
       "color": "ink"
     }
   ]
