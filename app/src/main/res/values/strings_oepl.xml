@@ -70,7 +70,10 @@
     <string name="oepl_firmware_all_done">Every display took the firmware</string>
     <string name="oepl_firmware_chosen">%1$s · %2$d kB</string>
     <string name="oepl_firmware_confirm">%2$d kB onto %1$d displays, one after another. Each one takes a few minutes and has to stay in reach for its turn; a display that does not is tried again later and keeps the firmware it has. Carry on?</string>
-    <string name="oepl_firmware_distribute">Write to %1$d displays</string>
+    <plurals name="oepl_firmware_distribute">
+        <item quantity="one">Write to one display</item>
+        <item quantity="other">Write to %1$d displays</item>
+    </plurals>
     <string name="oepl_firmware_forget">Drop the firmware note</string>
     <string name="oepl_firmware_forget_confirm">The display stops being offered this firmware and goes back to showing its card. It keeps the firmware it is running - an update that did not get all the way through changed nothing on it. Carry on?</string>
     <string name="oepl_firmware_forget_go">Drop it</string>
@@ -81,7 +84,7 @@
     <string name="oepl_firmware_left">%1$d displays still to go, they are flashed as they answer</string>
     <string name="oepl_firmware_no_displays">No weather displays paired yet</string>
     <string name="oepl_firmware_none">No file chosen yet</string>
-    <string name="oepl_firmware_note">You can leave this screen. A display that has been handed a firmware keeps it noted down and is written the next time it is reachable, up to three attempts; its own firmware stays in place until a transfer gets all the way through.</string>
+    <string name="oepl_firmware_note">You can leave this screen. A display that has been handed a firmware keeps it noted down and is written the next time it is reachable, up to five attempts; its own firmware stays in place until a transfer gets all the way through.</string>
     <string name="oepl_firmware_pick">Choose a firmware file</string>
     <string name="oepl_firmware_queued">firmware waiting</string>
     <string name="oepl_firmware_title">Distribute firmware</string>

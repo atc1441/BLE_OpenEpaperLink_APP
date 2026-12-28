@@ -70,7 +70,10 @@
     <string name="oepl_firmware_all_done">Alle Displays haben die Firmware übernommen</string>
     <string name="oepl_firmware_chosen">%1$s · %2$d kB</string>
     <string name="oepl_firmware_confirm">%2$d kB auf %1$d Displays, eines nach dem anderen. Jedes braucht einige Minuten und muss für seinen Durchgang in Reichweite bleiben; ein Display, das es nicht ist, wird später erneut versucht und behält seine bisherige Firmware. Weiter?</string>
-    <string name="oepl_firmware_distribute">Auf %1$d Displays schreiben</string>
+    <plurals name="oepl_firmware_distribute">
+        <item quantity="one">Auf ein Display schreiben</item>
+        <item quantity="other">Auf %1$d Displays schreiben</item>
+    </plurals>
     <string name="oepl_firmware_forget">Firmware-Vormerkung verwerfen</string>
     <string name="oepl_firmware_forget_confirm">Dem Display wird diese Firmware nicht mehr angeboten, es zeigt wieder seinen Inhalt. Die laufende Firmware behält es - eine Übertragung, die nicht komplett durchlief, hat daran nichts geändert. Weiter?</string>
     <string name="oepl_firmware_forget_go">Verwerfen</string>
@@ -81,7 +84,7 @@
     <string name="oepl_firmware_left">%1$d Displays fehlen noch, sie werden beschrieben, sobald sie antworten</string>
     <string name="oepl_firmware_no_displays">Noch keine Wetterdisplays gekoppelt</string>
     <string name="oepl_firmware_none">Noch keine Datei ausgewählt</string>
-    <string name="oepl_firmware_note">Du kannst diesen Bildschirm verlassen. Ein Display, dem eine Firmware übergeben wurde, behält sie vorgemerkt und wird beim nächsten Kontakt beschrieben, bis zu drei Versuche; seine eigene Firmware bleibt stehen, bis eine Übertragung komplett durchgelaufen ist.</string>
+    <string name="oepl_firmware_note">Du kannst diesen Bildschirm verlassen. Ein Display, dem eine Firmware übergeben wurde, behält sie vorgemerkt und wird beim nächsten Kontakt beschrieben, bis zu fünf Versuche; seine eigene Firmware bleibt stehen, bis eine Übertragung komplett durchgelaufen ist.</string>
     <string name="oepl_firmware_pick">Firmware-Datei auswählen</string>
     <string name="oepl_firmware_queued">Firmware vorgemerkt</string>
     <string name="oepl_firmware_title">Firmware verteilen</string>

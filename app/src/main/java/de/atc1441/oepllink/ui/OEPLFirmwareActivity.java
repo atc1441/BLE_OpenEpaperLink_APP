@@ -266,7 +266,8 @@ public class OEPLFirmwareActivity extends BaseActivity {
     private void updateButton() {
         final int count = ticked().size();
         distribute.setEnabled(firmware != null && count > 0 && at < 0);
-        distribute.setText(getString(R.string.oepl_firmware_distribute, count));
+        distribute.setText(getResources().getQuantityString(
+                R.plurals.oepl_firmware_distribute, count, count));
     }
 
     // ------------------------------------------------------------------ the file

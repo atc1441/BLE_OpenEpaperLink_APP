@@ -179,6 +179,10 @@ public class OeplGraphCard extends OeplCard {
             final java.util.Calendar when = java.util.Calendar.getInstance(weather.zone());
             final int every = Math.max(1,
                     (int) Math.ceil(c.measure("00", labelSize) * 2.4f / Math.max(1f, step)));
+            // How far to the right the row has been written so far, so the next label can see
+            // whether there is room for it. Starts outside the card, because the first label
+            // can never be in anyone's way.
+            float written = Float.NEGATIVE_INFINITY;
             for (int i = 0; i < slots.size(); i += every) {
                 final Date at = new Date(slots.get(i).epochSeconds * 1000L);
                 when.setTime(at);
@@ -194,6 +198,16 @@ public class OeplGraphCard extends OeplCard {
                 final float half = c.measure(stamp, labelSize) / 2f + 1f;
                 final float cx = Math.max(plotLeft + half,
                         Math.min(plotRight - half, plotLeft + step * i));
+                // The spacing was worked out for two digits, and a weekday is wider than that;
+                // the last label of the row is also pulled left to stay inside the plot. Put
+                // those two together on a narrow panel and "Mon" and "20" end up touching. The
+                // row is read left to right, so the one that has to give way is the later one -
+                // and it is the one that was already a compromise. Its dotted rule stays, so a
+                // day that loses its name does not lose its boundary.
+                if (cx - half < written) {
+                    continue;
+                }
+                written = cx + half;
                 c.text(stamp, cx, c.height - pad - labelHeight, labelSize, OeplCanvas.CENTER,
                         c.ink);
             }

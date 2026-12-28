@@ -99,6 +99,15 @@ public class TagSession implements BleLink.Listener {
      */
     private static final long FIRMWARE_SETTLE_MILLIS = 60_000L;
 
+    /**
+     * How long a firmware transfer waits after the link comes up before it says a word.
+     * <p>
+     * Long enough for both sides to finish agreeing on the connection parameters - see the
+     * note where it is used. Eight seconds is well clear of the six the agreement takes here,
+     * and it is paid once per attempt against a transfer that runs for twenty.
+     */
+    private static final long SETTLE_BEFORE_FIRMWARE_MILLIS = 8_000L;
+
     private final Context context;
     private final OeplDisplay display;
     private final String address;
@@ -593,6 +602,34 @@ public class TagSession implements BleLink.Listener {
         OEPLEventLog.note(address, OEPLEventLog.SENT, "firmware, ", firmware.length / 1024,
                 " kB, attempt ", attempt, " of ", OEPLFirmware.MAX_TRIES);
         transferIsFirmware = true;
+        // Let the link settle before the first byte goes out. This is the difference between a
+        // firmware that arrives and one that never can, and it took a packet log to see why.
+        //
+        // A fresh connection starts on the parameters the phone picked: a 30 ms interval and a
+        // supervision timeout of five seconds. Over the next few seconds the two sides trade
+        // that for something better - the display asks for its own interval, the phone then
+        // asks for 11 ms, and the timeout goes up to 32 s. On an ordinary card nobody notices,
+        // because the card is sent and done long before any of it matters.
+        //
+        // A firmware is different. It was being announced in the same breath as the connection,
+        // and the display answers an announcement by clearing the flash it is about to be
+        // written into - several seconds during which it answers nothing at all, its own
+        // parameter negotiation included. So the link stayed on 30 ms with a five second
+        // timeout, the file crawled through at about 3 kB/s, and somewhere around forty seconds
+        // the link-layer procedure that had been left hanging timed out and took the connection
+        // with it. Always at forty seconds, however often it was retried, and 161 kB needs
+        // about fifty - so those displays could never finish, and five attempts were five
+        // identical failures.
+        //
+        // Waiting first costs eight seconds and buys the settled link: 11 ms instead of 30, a
+        // timeout of 32 s instead of 5, and the whole file through in about twenty seconds.
+        //
+        // Waiting is all it does. Asking the stack outright for a faster interval was tried
+        // here and was worse than doing nothing: the request lands in the middle of the
+        // agreement the two sides are already having, and this display answered four chunks
+        // and then stopped. Left alone for eight seconds it arrives at the same interval by
+        // itself.
+        link.pause(SETTLE_BEFORE_FIRMWARE_MILLIS);
         pendingCrc = 123; // the display does not check this for firmware
         forced = true;
         send(firmware, OEPLProtocol.DATATYPE_FIRMWARE, R.string.updating_firmware);
