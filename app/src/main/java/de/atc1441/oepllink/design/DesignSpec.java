@@ -303,7 +303,10 @@ public final class DesignSpec {
 
     public String toPrettyJson() {
         try {
-            return toJson().toString(2);
+            // org.json writes a forward slash as \/, which is valid and which nobody writes by
+            // hand. This file is read by people, and handed to something that was asked to
+            // write one like it, so it comes out the way a person would type it.
+            return toJson().toString(2).replace("\\/", "/");
         } catch (final JSONException e) {
             return "{}";
         }

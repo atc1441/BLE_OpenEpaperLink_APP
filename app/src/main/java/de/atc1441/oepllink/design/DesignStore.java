@@ -184,50 +184,12 @@ public final class DesignStore {
      */
     public static List<DesignSpec> fromText(final String raw) {
         final List<DesignSpec> taken = new ArrayList<>();
-        if (raw == null) {
-            return taken;
-        }
-        final String text = trimToJson(raw);
-        try {
-            if (text.startsWith("[")) {
-                final JSONArray array = new JSONArray(text);
-                for (int i = 0; i < array.length(); i++) {
-                    final JSONObject o = array.optJSONObject(i);
-                    if (o != null) {
-                        taken.add(withName(DesignSpec.fromJson(o)));
-                    }
-                }
-            } else {
-                final JSONObject o = new JSONObject(text);
-                final JSONArray many = o.optJSONArray("designs");
-                if (many != null) {
-                    for (int i = 0; i < many.length(); i++) {
-                        final JSONObject one = many.optJSONObject(i);
-                        if (one != null) {
-                            taken.add(withName(DesignSpec.fromJson(one)));
-                        }
-                    }
-                } else {
-                    taken.add(withName(DesignSpec.fromJson(o)));
-                }
-            }
-        } catch (final Exception e) {
-            LOG.warn("that is not a design", e);
+        for (final DesignSpec design : DesignJson.readQuietly(raw)) {
+            taken.add(withName(design));
         }
         return taken;
     }
 
-    /** From the first brace or bracket to the last, so a code fence or a sentence is dropped. */
-    private static String trimToJson(final String raw) {
-        final int object = raw.indexOf('{');
-        final int array = raw.indexOf('[');
-        int from = object < 0 ? array : (array < 0 ? object : Math.min(object, array));
-        if (from < 0) {
-            return raw.trim();
-        }
-        final int to = Math.max(raw.lastIndexOf('}'), raw.lastIndexOf(']'));
-        return to > from ? raw.substring(from, to + 1) : raw.substring(from);
-    }
 
     private static DesignSpec withName(final DesignSpec design) {
         if (design.name.isEmpty()) {

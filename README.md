@@ -106,6 +106,14 @@ and the phone can reach the access point.
   to design for exactly this panel - resolution, colours, the rules e-paper
   imposes, the annotated schema and every variable with what it says right now.
   Paste the answer back and it draws.
+- **Paste back whatever you were given.** What comes out of a chat window is
+  rarely a bare file: it arrives inside a code fence, with a sentence either
+  side of it, with the quotation marks turned typographic, with a comment
+  explaining a line or one comma too many. All of that goes in. The design is
+  read out of the text, and a line above it says at every keystroke what was
+  found - the name and how many elements, or which line is the problem and why.
+  Several designs in one answer are offered as a list to pick from or saved all
+  at once.
 - **Firmware updates over the air**, one display or several.
 - **The whole setup in one file.** Every display, every per display setting and
   every design written out where you choose, and read back on another phone or

@@ -31,6 +31,7 @@ import de.atc1441.oepllink.design.DesignCard;
 import de.atc1441.oepllink.design.DesignData;
 import de.atc1441.oepllink.design.DesignSpec;
 import de.atc1441.oepllink.design.DesignSamples;
+import de.atc1441.oepllink.design.DesignJson;
 import de.atc1441.oepllink.design.DesignStore;
 import de.atc1441.oepllink.oepl.OEPLCardPreview;
 import de.atc1441.oepllink.oepl.OEPLPrefs;
@@ -142,7 +143,8 @@ public class DesignsActivity extends BaseActivity {
     private String detailOf(final DesignSpec design) {
         // the arrangement the panel underneath actually gets, which is the one being shown
         final StringBuilder out = new StringBuilder(
-                getString(R.string.designs_elements, shownSide(design).size()));
+                getResources().getQuantityString(R.plurals.json_elements,
+                        shownSide(design).size(), shownSide(design).size()));
         for (final OeplDisplay display : de.atc1441.oepllink.core.Displays.all()) {
             final String content = OEPLPrefs.contentType(
                     App.getDeviceSpecificSharedPrefs(display.getAddress()));
@@ -292,7 +294,14 @@ public class DesignsActivity extends BaseActivity {
         fill();
     }
 
-    /** Takes a design out of the clipboard, which is how one arrives from a chat window. */
+    /**
+     * Takes a design off the clipboard, and when it will not go in, says why.
+     * <p>
+     * This is the way most designs arrive: written somewhere else, copied, pasted here. What
+     * lands on the clipboard is hardly ever a bare file, so the reading is a forgiving one -
+     * and when it still fails, the text goes to the screen where it can be looked at and
+     * mended, rather than being refused with "that is not a design".
+     */
     private void paste() {
         final ClipboardManager clipboard =
                 (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
@@ -302,16 +311,45 @@ public class DesignsActivity extends BaseActivity {
             return;
         }
         final CharSequence text = clip.getItemAt(0).coerceToText(this);
-        final List<DesignSpec> taken = DesignStore.fromText(
-                text == null ? null : text.toString());
-        for (final DesignSpec design : taken) {
-            DesignStore.save(this, design);
+        final String raw = text == null ? "" : text.toString();
+        final DesignJson.Reading read = DesignJson.read(this, raw);
+        if (read.ok()) {
+            for (final DesignSpec design : read.designs) {
+                DesignStore.save(this, design);
+            }
+            Notify.toast(getString(R.string.designs_imported, read.designs.size()), 3000,
+                    Notify.INFO);
+            fill();
+            return;
         }
-        Notify.toast(taken.isEmpty() ? getString(R.string.designs_not_a_design)
-                : getString(R.string.designs_imported, taken.size()), 3000,
-                taken.isEmpty() ? Notify.WARN : Notify.INFO);
-        fill();
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.designs_paste)
+                .setMessage(DesignJson.summary(this, read))
+                .setPositiveButton(R.string.editor_json, (dialog, which) ->
+                        jsonScreen.launch(new Intent(this, DesignJsonActivity.class)
+                                .putExtra(DesignJsonActivity.EXTRA_JSON, raw)))
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
+
+    /** A design mended on the JSON screen lands on the shelf like any other. */
+    private final ActivityResultLauncher<Intent> jsonScreen = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() != RESULT_OK || result.getData() == null) {
+                    fill();
+                    return;
+                }
+                final DesignJson.Reading read = DesignJson.read(this,
+                        result.getData().getStringExtra(DesignJsonActivity.EXTRA_JSON));
+                for (final DesignSpec design : read.designs) {
+                    DesignStore.save(this, design);
+                }
+                if (read.ok()) {
+                    Notify.toast(getString(R.string.designs_imported, read.designs.size()),
+                            3000, Notify.INFO);
+                }
+                fill();
+            });
 
     /** The elements of the side the display this screen previews against would use. */
     private java.util.List<DesignSpec.Element> shownSide(final DesignSpec design) {

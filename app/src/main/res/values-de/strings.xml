@@ -184,7 +184,7 @@
     <string name="brief_current_heading">Das Design, wie es gerade ist</string>
     <string name="brief_current_about">Das steht jetzt auf dem Display. Ändere es oder fang neu an - je nachdem, worum es geht.</string>
     <string name="brief_answer_heading">Was zurückkommen soll</string>
-    <string name="brief_answer">Ein JSON-Objekt, sonst nichts drumherum. Es kann direkt in die App eingefügt werden. Wenn du mehrere anbieten willst, schick ein JSON-Array davon.</string>
+    <string name="brief_answer">Ein JSON-Objekt. Es wird direkt in die App eingefügt, die es aus allem herausliest, worin es ankommt - ein Codeblock, ein Satz davor und danach oder ein Kommentar schaden nicht. Wenn du mehrere anbieten willst, schick ein JSON-Array davon.</string>
     <string name="oepl_design_own">Deine eigenen Designs</string>
     <string name="nav_designs">Designs</string>
     <string name="designs_intro">Designs, die du selbst geschrieben hast - oder die etwas für dich geschrieben hat. Jedes ist eine kleine Datei, die man mitnehmen und wiederbringen kann.</string>
@@ -195,7 +195,6 @@
     <string name="designs_brief">Auftrag für eine KI</string>
     <string name="designs_more">Mehr</string>
     <string name="designs_preview">Wie das Design aussieht</string>
-    <string name="designs_elements">%1$d Elemente</string>
     <string name="designs_in_use">auf %1$s</string>
     <string name="designs_use">Auf diesem Display zeigen</string>
     <string name="designs_duplicate">Duplizieren</string>
@@ -443,4 +442,35 @@
     <string name="backup_failed">Diese Datei war nicht zu gebrauchen</string>
     <string name="oepl_image_unreadable">Dieses Bild konnte nicht gelesen werden</string>
     <string name="health_crash_read">Ansehen</string>
+    <!-- ein Design aus dem lesen, was eingefuegt wurde -->
+    <string name="json_empty">Nichts zu lesen - das Feld ist leer.</string>
+    <string name="json_no_design">Da ist kein Design drin.</string>
+    <string name="json_no_elements">Das ist JSON, aber ohne Elemente. Ein Design braucht \"elements\" oder \"portrait\".</string>
+    <string name="json_unnamed">Ohne Namen</string>
+    <string name="json_note_unnamed">Es kam ohne Namen an und heißt vorerst \"Ohne Namen\".</string>
+    <string name="json_note_unknown_kind">Die Art \"%1$s\" kennt diese Fassung nicht - solche Elemente zeichnen nichts.</string>
+    <string name="json_note_off_panel">%1$d Element(e) ragen über den Rand des Panels hinaus.</string>
+    <string name="json_note_one_side">Nur eine Anordnung dabei, also nutzen beide Ausrichtungen diese.</string>
+    <string name="json_not_json">Das ist kein JSON.</string>
+    <string name="json_not_json_because">Kein JSON: %1$s</string>
+    <string name="json_bad_at_line">Zeile %1$d: %2$s</string>
+    <string name="json_good">%1$s, %2$s</string>
+    <string name="json_good_many">%1$d Designs, zusammen %2$s</string>
+    <string name="json_tidied">(aufgeräumt)</string>
+    <string name="json_about">Einfach einfügen, was du bekommen hast. Codeblock, Text drumherum, ein Kommentar oder ein Komma zu viel machen nichts.</string>
+    <string name="json_paste">Einfügen</string>
+    <string name="json_copy">Kopieren</string>
+    <string name="json_tidy">Aufräumen</string>
+    <string name="json_take">Übernehmen</string>
+    <string name="json_pasted">Aus der Zwischenablage eingefügt</string>
+    <string name="json_copied">Kopiert</string>
+    <string name="json_clipboard_empty">In der Zwischenablage ist nichts</string>
+    <string name="json_clipboard_offer">In der Zwischenablage liegt ein Design</string>
+    <string name="json_pick_title">%1$d Designs gefunden</string>
+    <string name="json_pick_all">Alle sichern</string>
+    <string name="json_nothing_to_take">Noch nichts zum Übernehmen</string>
+    <plurals name="json_elements">
+        <item quantity="one">%1$d Element</item>
+        <item quantity="other">%1$d Elemente</item>
+    </plurals>
 </resources>

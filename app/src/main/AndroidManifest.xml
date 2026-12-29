@@ -107,6 +107,11 @@
         </provider>
         <activity android:name=".ui.DesignsActivity" android:exported="false" />
         <activity android:name=".ui.DesignEditorActivity" android:exported="false" />
+        <!-- adjustResize so the keyboard pushes the buttons up instead of over the text -->
+        <activity
+            android:name=".ui.DesignJsonActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.OEPLDesignPickerActivity" android:exported="false" />
         <activity android:name=".ui.OEPLImageActivity" android:exported="false" />
         <activity android:name=".ui.OEPLToolsActivity" android:exported="false" />

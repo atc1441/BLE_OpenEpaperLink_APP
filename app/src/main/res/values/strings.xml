@@ -196,7 +196,7 @@
     <string name="brief_current_heading">The design as it stands</string>
     <string name="brief_current_about">This is what is on the display now. Change it, or start again - whichever the request calls for.</string>
     <string name="brief_answer_heading">What to send back</string>
-    <string name="brief_answer">One JSON object, nothing else around it. It may be pasted straight into the app. If you want to offer several, send a JSON array of them.</string>
+    <string name="brief_answer">One JSON object. It is pasted straight into the app, which reads it out of whatever it arrives in - a code fence, a sentence either side of it or a comment do no harm. If you want to offer several, send a JSON array of them.</string>
     <string name="oepl_design_own">Your own designs</string>
     <string name="nav_designs">Designs</string>
     <string name="designs_intro">Designs you wrote yourself, or that something wrote for you. Each one is a small file you can take away and bring back.</string>
@@ -207,7 +207,6 @@
     <string name="designs_brief">Brief for an AI</string>
     <string name="designs_more">More</string>
     <string name="designs_preview">What the design looks like</string>
-    <string name="designs_elements">%1$d elements</string>
     <string name="designs_in_use">on %1$s</string>
     <string name="designs_use">Show on this display</string>
     <string name="designs_duplicate">Duplicate</string>
@@ -455,4 +454,35 @@
     <string name="backup_failed">That file could not be used</string>
     <string name="oepl_image_unreadable">That picture could not be read</string>
     <string name="health_crash_read">Read it</string>
+    <!-- reading a design out of whatever was pasted -->
+    <string name="json_empty">Nothing to read - the field is empty.</string>
+    <string name="json_no_design">There is no design in there.</string>
+    <string name="json_no_elements">That is JSON, but it holds no elements. A design needs \"elements\" or \"portrait\".</string>
+    <string name="json_unnamed">Unnamed</string>
+    <string name="json_note_unnamed">It came without a name, so it is called \"Unnamed\" for now.</string>
+    <string name="json_note_unknown_kind">This version does not know the kind \"%1$s\" - elements of that kind draw nothing.</string>
+    <string name="json_note_off_panel">%1$d element(s) reach past the edge of the panel.</string>
+    <string name="json_note_one_side">Only one arrangement came along, so both orientations use it.</string>
+    <string name="json_not_json">That is not JSON.</string>
+    <string name="json_not_json_because">Not JSON: %1$s</string>
+    <string name="json_bad_at_line">Line %1$d: %2$s</string>
+    <string name="json_good">%1$s, %2$s</string>
+    <string name="json_good_many">%1$d designs, %2$s in all</string>
+    <string name="json_tidied">(tidied up)</string>
+    <string name="json_about">Paste what you were given. A code fence, a sentence around it, a comment or one comma too many are all fine.</string>
+    <string name="json_paste">Paste</string>
+    <string name="json_copy">Copy</string>
+    <string name="json_tidy">Tidy up</string>
+    <string name="json_take">Use it</string>
+    <string name="json_pasted">Pasted from the clipboard</string>
+    <string name="json_copied">Copied</string>
+    <string name="json_clipboard_empty">There is nothing on the clipboard</string>
+    <string name="json_clipboard_offer">There is a design on the clipboard</string>
+    <string name="json_pick_title">%1$d designs in there</string>
+    <string name="json_pick_all">Save them all</string>
+    <string name="json_nothing_to_take">Nothing to take yet</string>
+    <plurals name="json_elements">
+        <item quantity="one">%1$d element</item>
+        <item quantity="other">%1$d elements</item>
+    </plurals>
 </resources>

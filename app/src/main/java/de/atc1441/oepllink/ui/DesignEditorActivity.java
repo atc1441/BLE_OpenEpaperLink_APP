@@ -433,36 +433,35 @@ public class DesignEditorActivity extends BaseActivity {
      * text, and what comes back comes in here.
      */
     private void editJson() {
-        final android.widget.EditText field = new android.widget.EditText(this);
-        field.setText(design.toPrettyJson());
-        field.setTextSize(12f);
-        field.setTypeface(android.graphics.Typeface.MONOSPACE);
-        field.setGravity(android.view.Gravity.TOP);
-        field.setMinLines(12);
-        final int pad = Math.round(getResources().getDisplayMetrics().density * 16);
-        final android.widget.FrameLayout wrapper = new android.widget.FrameLayout(this);
-        wrapper.setPadding(pad, pad / 2, pad, 0);
-        wrapper.addView(field);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.editor_json_title)
-                .setMessage(R.string.editor_json_about)
-                .setView(wrapper)
-                .setPositiveButton(R.string.action_save, (dialog, which) -> {
-                    final List<DesignSpec> read =
-                            DesignStore.fromText(field.getText().toString());
-                    if (read.isEmpty()) {
-                        Notify.toast(getString(R.string.editor_json_bad), 3000, Notify.WARN);
-                        return;
-                    }
-                    final String id = design.id;
-                    design = read.get(0);
-                    design.id = id;             // it stays the same design, however it was rewritten
-                    name.setText(design.name);
-                    refresh();
-                })
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
+        jsonScreen.launch(new Intent(this, DesignJsonActivity.class)
+                .putExtra(DesignJsonActivity.EXTRA_JSON, design.toPrettyJson()));
     }
+
+    /**
+     * What comes back from the JSON screen. It only ever hands back something that reads, so
+     * there is nothing to check here beyond keeping the design's own identity: however
+     * thoroughly it was rewritten, it is still the design this editor was opened on.
+     */
+    private final androidx.activity.result.ActivityResultLauncher<Intent> jsonScreen =
+            registerForActivityResult(
+                    new androidx.activity.result.contract.ActivityResultContracts
+                            .StartActivityForResult(), result -> {
+                        if (result.getResultCode() != RESULT_OK || result.getData() == null) {
+                            return;
+                        }
+                        final de.atc1441.oepllink.design.DesignJson.Reading read =
+                                de.atc1441.oepllink.design.DesignJson.read(this,
+                                        result.getData().getStringExtra(
+                                                DesignJsonActivity.EXTRA_JSON));
+                        if (!read.ok()) {
+                            return;
+                        }
+                        final String id = design.id;
+                        design = read.designs.get(0);
+                        design.id = id;
+                        name.setText(design.name);
+                        refresh();
+                    });
 
     private void use() {
         save();
