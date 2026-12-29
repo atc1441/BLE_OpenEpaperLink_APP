@@ -9,13 +9,16 @@
          a change to that picture, so the picture is the one thing that must never scroll
          away: move a box and its row comes into view below while the panel stays where it
          was; change a figure in the list and the panel above shows it at once. -->
+    <!-- Square corners on purpose: the panel has them. A rounded frame around a picture of
+         an e-paper display is a small lie about what hangs on the wall, and the preview is
+         only worth anything while it matches. -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
         android:layout_marginTop="10dp"
         android:layout_marginEnd="12dp"
-        app:cardCornerRadius="12dp"
+        app:cardCornerRadius="0dp"
         app:cardElevation="0dp"
         app:strokeColor="?attr/colorOutlineVariant"
         app:strokeWidth="1dp">

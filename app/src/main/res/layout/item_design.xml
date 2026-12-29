@@ -59,13 +59,16 @@
         </LinearLayout>
 
         <!-- Sized to the panel's own shape in code; see PanelImage.shape. -->
+        <!-- Square corners on purpose: the panel has them. A rounded frame around a picture of
+             an e-paper display is a small lie about what hangs on the wall, and the preview is
+             only worth anything while it matches. -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/design_frame"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="8dp"
-            app:cardCornerRadius="8dp"
+            app:cardCornerRadius="0dp"
             app:cardElevation="0dp"
             app:strokeColor="?attr/colorOutlineVariant"
             app:strokeWidth="1dp">

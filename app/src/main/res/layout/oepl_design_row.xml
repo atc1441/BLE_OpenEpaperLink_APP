@@ -76,6 +76,9 @@
              centred in it drew a white rectangle that was not the panel, which says the
              wrong thing on a screen whose whole job is to show what the panel will look
              like. -->
+        <!-- Square corners on purpose: the panel has them. A rounded frame around a picture of
+             an e-paper display is a small lie about what hangs on the wall, and the preview is
+             only worth anything while it matches. -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/oepl_design_frame"
             android:layout_width="match_parent"
@@ -83,7 +86,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="8dp"
             android:layout_marginEnd="6dp"
-            app:cardCornerRadius="8dp"
+            app:cardCornerRadius="0dp"
             app:cardElevation="0dp"
             app:strokeColor="?attr/colorOutlineVariant"
             app:strokeWidth="1dp">
