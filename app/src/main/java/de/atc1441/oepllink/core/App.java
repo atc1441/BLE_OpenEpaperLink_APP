@@ -40,10 +40,12 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         instance = this;
+        // Before anything else, so that a crash on the way up is recorded too.
+        CrashLog.install(this);
         createChannels();
         Displays.load(this);
         // The designs the app brings with it, written out once each. Cheap enough to do here:
-        // thirteen small files, and only on the start that first offers them - every later
+        // eighteen small files, and only on the start that first offers them - every later
         // start finds them all noted and does nothing at all.
         try {
             de.atc1441.oepllink.design.DesignSamples.install(this);

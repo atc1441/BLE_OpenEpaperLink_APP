@@ -41,6 +41,7 @@ import de.atc1441.oepllink.oepl.OEPLDisplayConfig;
 import de.atc1441.oepllink.oepl.OEPLEventLog;
 import de.atc1441.oepllink.oepl.OEPLFirmware;
 import de.atc1441.oepllink.oepl.OEPLImageCodec;
+import de.atc1441.oepllink.oepl.OEPLImageSource;
 import de.atc1441.oepllink.oepl.OEPLPrefs;
 import de.atc1441.oepllink.oepl.OEPLProtocol;
 import de.atc1441.oepllink.oepl.OEPLQuietHours;
@@ -1363,10 +1364,17 @@ public class TagSession implements BleLink.Listener {
                 LOG.error("panel geometry unknown, cannot scale the picture");
                 return;
             }
-            final Bitmap source = android.graphics.BitmapFactory.decodeStream(
-                    context.getContentResolver().openInputStream(uri));
+            // Read down towards the panel rather than at full resolution. A picture out of a
+            // phone's own camera is a hundred times the pixels of the largest tag there is,
+            // and decoding one whole is an OutOfMemoryError - which is an Error, not an
+            // exception, so the catch at the foot of this method never saw it and the app
+            // simply vanished.
+            final Bitmap source = OEPLImageSource.read(context, uri,
+                    panel.bufferWidth, panel.bufferHeight);
             if (source == null) {
                 LOG.error("could not read the picture to send");
+                Notify.toast(context.getString(R.string.oepl_image_unreadable), 4000,
+                        Notify.ERROR);
                 return;
             }
             final SharedPreferences prefs = App.getDeviceSpecificSharedPrefs(address);
@@ -1390,7 +1398,7 @@ public class TagSession implements BleLink.Listener {
             transferStarted = System.currentTimeMillis();
             transferRawBytes = panel.planeSizeBytes() * panel.planeCount();
             send(encoded, OEPLProtocol.DATATYPE_ZLIB, R.string.sending_image);
-        } catch (final Exception e) {
+        } catch (final Exception | OutOfMemoryError e) {
             LOG.error("could not read the file to install", e);
         }
     }

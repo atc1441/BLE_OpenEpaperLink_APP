@@ -107,6 +107,10 @@ and the phone can reach the access point.
   imposes, the annotated schema and every variable with what it says right now.
   Paste the answer back and it draws.
 - **Firmware updates over the air**, one display or several.
+- **The whole setup in one file.** Every display, every per display setting and
+  every design written out where you choose, and read back on another phone or
+  after a reinstall. The app does this itself rather than leaving it to Android's
+  backup, for the reason under "Staying alive in the background".
 - **Home Assistant**: pick entities out of your instance, grouped by area, and
   put them on a panel.
 - **Held sideways it is laid out sideways.** A screen turned on its side is twice
@@ -147,6 +151,20 @@ setting is in the way.
    if a vendor tool has cleared them.
 6. **A wake lock** for the length of a transfer. A tag hangs up by itself; a
    phone that falls asleep halfway through loses the picture.
+7. **No Android backup.** Android's backup does not read an app's files from the
+   outside: it binds the app itself as the agent that hands them over, and then
+   kills the process it bound - whether or not the app is in use. Here that took
+   the open screens, the foreground service and a transfer in progress with it,
+   and looked exactly like a crash. The app opts out, and carries its own backup
+   instead: every display, every setting and every design in one file, written
+   and read back from the settings screen. The designs never travelled in the
+   Android one anyway.
+8. **Its own crash reports.** If the app does stop unexpectedly, the trace is
+   kept in a file it owns - with the version, the phone and the thread it
+   happened on - and the background screen says so, with one button to read it
+   and one to send it on. A crash on an alarm at four in the morning is a crash
+   nobody sees, and Android's own copy of it needs a cable to read and is gone
+   in a few days.
 
 ## The cards
 

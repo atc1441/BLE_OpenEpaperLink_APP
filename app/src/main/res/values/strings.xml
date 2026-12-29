@@ -416,4 +416,30 @@
     <string name="var_greeting_morning">Good morning</string>
     <string name="var_greeting_day">Good afternoon</string>
     <string name="var_greeting_evening">Good evening</string>
+    <!-- the crash reports the app keeps of itself -->
+    <string name="crash_title">Crash reports</string>
+    <string name="crash_summary">Newest one %1$s. Newest first.</string>
+    <string name="crash_empty">Nothing here - the app has not crashed.</string>
+    <string name="crash_share">Send report</string>
+    <string name="crash_clear">Delete</string>
+    <string name="crash_clear_confirm">Throws the kept reports away. Send one on first if it is still wanted.</string>
+    <string name="health_crash">Crash report</string>
+    <string name="health_crash_about">The app stopped unexpectedly and kept the trace. Worth sending on.</string>
+    <string name="health_crash_kept">kept</string>
+    <string name="pref_app_crash_title">Crash reports</string>
+    <string name="pref_app_crash_summary">Newest one %1$s</string>
+    <!-- the app's own backup, in place of the Android one -->
+    <string name="pref_app_backup">Backup</string>
+    <string name="pref_app_backup_save_title">Save setup</string>
+    <string name="pref_app_backup_save_summary">Every display, every setting and every design in one file</string>
+    <string name="pref_app_backup_restore_title">Restore setup</string>
+    <string name="pref_app_backup_restore_summary">Read a file saved earlier back in</string>
+    <string name="backup_restore_title">Restore setup</string>
+    <string name="backup_restore_confirm">The displays and their settings are replaced by the ones in the file. Designs are added to the ones already here.</string>
+    <string name="backup_restore_go">Restore</string>
+    <string name="backup_saved">Setup saved</string>
+    <string name="backup_restored">%1$d display(s) and %2$d design(s) restored</string>
+    <string name="backup_failed">That file could not be used</string>
+    <string name="oepl_image_unreadable">That picture could not be read</string>
+    <string name="health_crash_read">Read it</string>
 </resources>

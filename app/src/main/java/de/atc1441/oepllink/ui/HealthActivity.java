@@ -1,5 +1,6 @@
 package de.atc1441.oepllink.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,6 +15,7 @@ import com.google.android.material.button.MaterialButton;
 
 import de.atc1441.oepllink.R;
 import de.atc1441.oepllink.core.AppPrefs;
+import de.atc1441.oepllink.core.CrashLog;
 import de.atc1441.oepllink.core.Permissions;
 import de.atc1441.oepllink.service.NotificationBridge;
 import de.atc1441.oepllink.service.OeplService;
@@ -47,6 +49,16 @@ public class HealthActivity extends BaseActivity {
 
     private void fill() {
         items.removeAllViews();
+
+        // First, when there is one: a crash is the one thing on this screen that the app itself
+        // did wrong, and the trace is worth more than any permission below it.
+        if (CrashLog.has(this)) {
+            final boolean known = CrashLog.acknowledged(this);
+            row(R.string.health_crash, R.string.health_crash_about, R.drawable.ic_warn,
+                    known ? State.OPTIONAL : State.MISSING, R.string.health_crash_kept,
+                    R.string.health_crash_read,
+                    () -> startActivity(new Intent(this, CrashActivity.class)));
+        }
 
         row(R.string.health_bluetooth, R.string.health_bluetooth_about, R.drawable.ic_signal,
                 Permissions.hasBluetooth(this),
@@ -141,6 +153,15 @@ public class HealthActivity extends BaseActivity {
 
     private void row(final int title, final int about, final int icon, final State state,
                      final int statusText, final Runnable action) {
+        row(title, about, icon, state, statusText, R.string.health_fix, action);
+    }
+
+    /**
+     * The same line with its own word on the button. Nearly every row here ends in a setting
+     * that wants changing, which is what "settle this" says; a crash report wants reading.
+     */
+    private void row(final int title, final int about, final int icon, final State state,
+                     final int statusText, final int buttonText, final Runnable action) {
         final View view = LayoutInflater.from(this)
                 .inflate(R.layout.item_health_row, items, false);
         ((TextView) view.findViewById(R.id.health_name)).setText(title);
@@ -165,6 +186,7 @@ public class HealthActivity extends BaseActivity {
         image.setImageResource(icon);
         image.setImageTintList(android.content.res.ColorStateList.valueOf(tint));
         final MaterialButton button = view.findViewById(R.id.health_action);
+        button.setText(buttonText);
         button.setVisibility(state == State.OK ? View.GONE : View.VISIBLE);
         button.setOnClickListener(v -> action.run());
         items.addView(view);

@@ -151,6 +151,23 @@ public final class OEPLImageSource {
         return BitmapFactory.decodeFile(file.getAbsolutePath(), options);
     }
 
+    /**
+     * A picture the person picked, read at roughly the size the panel needs. Public because
+     * sending a photograph by hand goes down the same road and must not decode a forty
+     * megapixel original either - that is an OutOfMemoryError, which no catch for exceptions
+     * ever sees and which takes the app with it.
+     */
+    @Nullable
+    public static Bitmap read(final Context context, final Uri uri, final int width,
+                              final int height) {
+        try {
+            return decode(context, uri, width, height);
+        } catch (final Exception | OutOfMemoryError e) {
+            LOG.error("could not read the picture at {}", uri, e);
+            return null;
+        }
+    }
+
     @Nullable
     private static Bitmap decode(final Context context, final Uri uri, final int width,
                                  final int height) throws Exception {

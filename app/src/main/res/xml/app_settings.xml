@@ -59,10 +59,24 @@
             android:title="@string/pref_app_ap_check_title" />
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="@string/pref_app_backup">
+        <Preference
+            android:key="pref_app_backup_save"
+            android:summary="@string/pref_app_backup_save_summary"
+            android:title="@string/pref_app_backup_save_title" />
+        <Preference
+            android:key="pref_app_backup_restore"
+            android:summary="@string/pref_app_backup_restore_summary"
+            android:title="@string/pref_app_backup_restore_title" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="@string/pref_app_diagnostics">
         <Preference
             android:key="pref_app_health"
             android:summary="@string/pref_app_health_summary"
             android:title="@string/pref_app_health_title" />
+        <Preference
+            android:key="pref_app_crash"
+            android:title="@string/pref_app_crash_title" />
     </PreferenceCategory>
 </androidx.preference.PreferenceScreen>

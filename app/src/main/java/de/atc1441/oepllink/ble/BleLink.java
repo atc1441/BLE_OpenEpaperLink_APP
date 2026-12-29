@@ -108,7 +108,7 @@ public class BleLink {
      * it a window rather than waiting for an error.
      */
     public void connect() {
-        handler.post(() -> {
+        onThread(() -> {
             if (closed) {
                 return;
             }
@@ -128,7 +128,17 @@ public class BleLink {
                 return;
             }
             LOG.info("opening a link to {}", address);
-            gatt = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE);
+            try {
+                gatt = device.connectGatt(context, false, callback,
+                        BluetoothDevice.TRANSPORT_LE);
+            } catch (final Exception e) {
+                // Thrown when the Bluetooth permission is taken away while the app runs, and
+                // by the stack itself while Bluetooth is being switched off. It arrives on
+                // this thread, where an uncaught throw ends the whole process.
+                LOG.error("the phone would not open a link to {}", address, e);
+                finish(BluetoothGatt.GATT_FAILURE);
+                return;
+            }
             if (gatt == null) {
                 finish(BluetoothGatt.GATT_FAILURE);
             }
@@ -137,7 +147,7 @@ public class BleLink {
 
     /** Drops the link and lets go of everything; calling it twice is harmless. */
     public void close() {
-        handler.post(() -> finish(BluetoothGatt.GATT_SUCCESS));
+        onThread(() -> finish(BluetoothGatt.GATT_SUCCESS));
     }
 
     // ------------------------------------------------------------------ the queue
@@ -165,7 +175,7 @@ public class BleLink {
     /** Waits, in the queue, so a display that needs a moment between two commands gets one. */
     public void pause(final long millis) {
         enqueue("pause " + millis + " ms", () -> {
-            handler.postDelayed(this::operationDone, millis);
+            handler.postDelayed(guarded(this::operationDone), millis);
             return true;
         });
     }
@@ -178,9 +188,37 @@ public class BleLink {
             } catch (final Exception e) {
                 LOG.error("an action in the queue failed", e);
             }
-            handler.post(this::operationDone);
+            onThread(this::operationDone);
             return true;
         });
+    }
+
+    /**
+     * Everything this class does happens on its own thread, and an exception thrown there is
+     * not caught by anything: the thread's loop lets it through and Android ends the process.
+     * The Bluetooth stack throws more readily than most - a withdrawn permission, Bluetooth
+     * switched off mid-transfer, a link the stack has already forgotten - and none of that is
+     * worth the app disappearing for. So nothing is posted onto the thread unguarded: whatever
+     * arrives here is logged and the link given up, which every caller already copes with.
+     */
+    private void onThread(final Runnable what) {
+        handler.post(guarded(what));
+    }
+
+    /** The same net around a runnable that is kept, so that it can be cancelled again. */
+    private Runnable guarded(final Runnable what) {
+        return () -> {
+            try {
+                what.run();
+            } catch (final Exception e) {
+                LOG.error("{} threw on its own thread", address, e);
+                try {
+                    finish(BluetoothGatt.GATT_FAILURE);
+                } catch (final Exception ignored) {
+                    // nothing left to do: the link is being given up anyway
+                }
+            }
+        };
     }
 
     /** What the queue holds: something that starts an operation and says whether it got going. */
@@ -189,13 +227,25 @@ public class BleLink {
     }
 
     private void enqueue(final String what, final Operation operation) {
-        handler.post(() -> {
+        onThread(() -> {
             if (closed) {
                 return;
             }
             queue.addLast(() -> {
                 LOG.trace("{} <- {}", address, what);
-                if (!operation.start()) {
+                final boolean started;
+                try {
+                    started = operation.start();
+                } catch (final Exception e) {
+                    // Every operation ends up in a call into the Bluetooth stack, and each of
+                    // those can throw: the permission was withdrawn, Bluetooth went off, the
+                    // characteristic belongs to a link the stack has already forgotten. The
+                    // link is given up, which is what the caller already handles.
+                    LOG.error("{} threw on {}", address, what, e);
+                    finish(BluetoothGatt.GATT_FAILURE);
+                    return;
+                }
+                if (!started) {
                     LOG.warn("{} refused {}", address, what);
                     operationDone();
                 }
@@ -215,7 +265,7 @@ public class BleLink {
     }
 
     private void operationDone() {
-        handler.post(() -> {
+        onThread(() -> {
             cancelTimeout();
             busy = false;
             pump();
@@ -224,11 +274,11 @@ public class BleLink {
 
     private void armTimeout() {
         cancelTimeout();
-        timeout = () -> {
+        timeout = guarded(() -> {
             LOG.warn("{} did not answer an operation in {} s, giving the link up",
                     address, OPERATION_TIMEOUT_MILLIS / 1000);
             finish(BluetoothGatt.GATT_FAILURE);
-        };
+        });
         handler.postDelayed(timeout, OPERATION_TIMEOUT_MILLIS);
     }
 
@@ -283,7 +333,7 @@ public class BleLink {
         @Override
         public void onConnectionStateChange(final BluetoothGatt g, final int status,
                                             final int state) {
-            handler.post(() -> {
+            onThread(() -> {
                 if (state == BluetoothProfile.STATE_CONNECTED) {
                     LOG.info("{} picked up, asking for a bigger packet", address);
                     cancelTimeout();
@@ -306,7 +356,7 @@ public class BleLink {
 
         @Override
         public void onMtuChanged(final BluetoothGatt g, final int mtu, final int status) {
-            handler.post(() -> {
+            onThread(() -> {
                 LOG.info("{} agreed on {} bytes", address, mtu);
                 enqueue("discover services", g::discoverServices);
                 operationDone();
@@ -315,7 +365,7 @@ public class BleLink {
 
         @Override
         public void onServicesDiscovered(final BluetoothGatt g, final int status) {
-            handler.post(() -> {
+            onThread(() -> {
                 if (status != BluetoothGatt.GATT_SUCCESS) {
                     LOG.warn("{} would not say what it offers (status {})", address, status);
                     finish(status);
@@ -335,7 +385,7 @@ public class BleLink {
                     final BluetoothGattDescriptor cccd = target.getDescriptor(CCCD);
                     if (cccd == null) {
                         // nothing to write, so the link is ready as soon as this returns
-                        handler.post(() -> {
+                        onThread(() -> {
                             operationDone();
                             becomeReady();
                         });
@@ -356,7 +406,7 @@ public class BleLink {
         @Override
         public void onDescriptorWrite(final BluetoothGatt g, final BluetoothGattDescriptor d,
                                       final int status) {
-            handler.post(() -> {
+            onThread(() -> {
                 operationDone();
                 if (CCCD.equals(d.getUuid())) {
                     becomeReady();
@@ -396,7 +446,7 @@ public class BleLink {
             return;
         }
         final byte[] copy = value.clone();
-        handler.post(() -> {
+        onThread(() -> {
             if (closed) {
                 return;
             }

@@ -51,11 +51,18 @@
         </intent>
     </queries>
 
+    <!--
+        allowBackup is off on purpose. Android's backup does not read an app's files from the
+        outside: it binds the app itself as the agent that hands them over, and afterwards kills
+        the process it bound - "Killing agent host process" - whether or not the app is in use.
+        On this app that took the open screens, the foreground service, the notification listener
+        and a transfer in progress with it, and looked for all the world like a crash. The app
+        carries its own backup instead: see de.atc1441.oepllink.core.Backup, reachable from the
+        settings, which also carries the designs that Android's backup never took.
+    -->
     <application
         android:name="de.atc1441.oepllink.core.App"
-        android:allowBackup="true"
-        android:dataExtractionRules="@xml/backup_rules"
-        android:fullBackupContent="@xml/backup_rules_legacy"
+        android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -81,6 +88,7 @@
         <activity android:name=".ui.AppSettingsActivity" android:exported="false" />
         <activity android:name=".ui.HealthActivity" android:exported="false" />
         <activity android:name=".ui.AboutActivity" android:exported="false" />
+        <activity android:name=".ui.CrashActivity" android:exported="false" />
         <activity android:name=".ui.DesignsActivity" android:exported="false" />
         <activity android:name=".ui.DesignEditorActivity" android:exported="false" />
         <activity android:name=".ui.OEPLDesignPickerActivity" android:exported="false" />

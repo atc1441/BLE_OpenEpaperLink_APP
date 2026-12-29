@@ -142,6 +142,16 @@ public class OeplService extends Service {
         } catch (final Exception e) {
             inForeground = false;
             LOG.error("Android would not let the service into the foreground", e);
+            // And then it must not stay standing. A service that was started with
+            // startForegroundService and does not reach the foreground within a few seconds is
+            // killed by the system with a crash of its own - the app disappears, with whatever
+            // was on screen. Stopping here instead leaves the alarms, which do the actual work,
+            // and every screen asks again when it comes forward.
+            try {
+                stopSelf();
+            } catch (final Exception ignored) {
+                // already on the way down
+            }
         }
     }
 

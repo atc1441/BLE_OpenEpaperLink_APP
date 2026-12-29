@@ -404,4 +404,30 @@
     <string name="var_greeting_morning">Guten Morgen</string>
     <string name="var_greeting_day">Guten Tag</string>
     <string name="var_greeting_evening">Guten Abend</string>
+    <!-- die Absturzberichte, die die App von sich selbst aufhebt -->
+    <string name="crash_title">Absturzberichte</string>
+    <string name="crash_summary">Letzter %1$s. Neueste zuerst.</string>
+    <string name="crash_empty">Nichts da - die App ist nicht abgestürzt.</string>
+    <string name="crash_share">Bericht senden</string>
+    <string name="crash_clear">Löschen</string>
+    <string name="crash_clear_confirm">Wirft die aufgehobenen Berichte weg. Vorher senden, falls sie noch gebraucht werden.</string>
+    <string name="health_crash">Absturzbericht</string>
+    <string name="health_crash_about">Die App hat unerwartet aufgehört und den Verlauf aufgehoben. Lohnt sich weiterzugeben.</string>
+    <string name="health_crash_kept">vorhanden</string>
+    <string name="pref_app_crash_title">Absturzberichte</string>
+    <string name="pref_app_crash_summary">Letzter %1$s</string>
+    <!-- die eigene Sicherung der App, anstelle der von Android -->
+    <string name="pref_app_backup">Sicherung</string>
+    <string name="pref_app_backup_save_title">Einrichtung sichern</string>
+    <string name="pref_app_backup_save_summary">Alle Displays, alle Einstellungen und alle Designs in einer Datei</string>
+    <string name="pref_app_backup_restore_title">Einrichtung wiederherstellen</string>
+    <string name="pref_app_backup_restore_summary">Eine vorher gesicherte Datei wieder einlesen</string>
+    <string name="backup_restore_title">Einrichtung wiederherstellen</string>
+    <string name="backup_restore_confirm">Die Displays und ihre Einstellungen werden durch die aus der Datei ersetzt. Designs kommen zu den vorhandenen dazu.</string>
+    <string name="backup_restore_go">Wiederherstellen</string>
+    <string name="backup_saved">Einrichtung gesichert</string>
+    <string name="backup_restored">%1$d Display(s) und %2$d Design(s) wiederhergestellt</string>
+    <string name="backup_failed">Diese Datei war nicht zu gebrauchen</string>
+    <string name="oepl_image_unreadable">Dieses Bild konnte nicht gelesen werden</string>
+    <string name="health_crash_read">Ansehen</string>
 </resources>

@@ -1212,11 +1212,15 @@ public final class UpdateScheduler {
             }
         };
 
-        final ScanFilter filter = new ScanFilter.Builder().setDeviceAddress(address).build();
         final ScanSettings settings = new ScanSettings.Builder()
                 .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
                 .build();
         try {
+            // Inside the try with the scan itself: a filter refuses an address that is not a
+            // Bluetooth one, and what a display is kept under is not always one - an access
+            // point has a made up address, and so has anything hand edited into a backup.
+            final ScanFilter filter = new ScanFilter.Builder()
+                    .setDeviceAddress(address).build();
             scanner.startScan(Collections.singletonList(filter), settings, callback);
             if (!latch.await(millis, TimeUnit.MILLISECONDS)) {
                 return null;

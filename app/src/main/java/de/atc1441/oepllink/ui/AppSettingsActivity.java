@@ -2,14 +2,20 @@ package de.atc1441.oepllink.ui;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
 import de.atc1441.oepllink.R;
 import de.atc1441.oepllink.core.AppPrefs;
+import de.atc1441.oepllink.core.Backup;
+import de.atc1441.oepllink.core.CrashLog;
+import de.atc1441.oepllink.core.Files;
 import de.atc1441.oepllink.core.Notify;
 import de.atc1441.oepllink.net.AppUpdates;
 import de.atc1441.oepllink.service.UpdateCheck;
@@ -46,10 +52,47 @@ public class AppSettingsActivity extends BaseActivity {
     public static class Fragment extends PreferenceFragmentCompat
             implements SharedPreferences.OnSharedPreferenceChangeListener {
 
+        /**
+         * Where a backup is written. Asked for as a document rather than shared as text: a
+         * backup is something to keep, and it belongs in the place the person picks for files.
+         */
+        private final ActivityResultLauncher<String> saveTo = registerForActivityResult(
+                new ActivityResultContracts.CreateDocument("application/json"), this::saveInto);
+
+        private final ActivityResultLauncher<String[]> loadFrom = registerForActivityResult(
+                new ActivityResultContracts.OpenDocument(), this::restoreFrom);
+
         @Override
         public void onCreatePreferences(@Nullable final Bundle state,
                                         @Nullable final String rootKey) {
             setPreferencesFromResource(R.xml.app_settings, rootKey);
+
+            final Preference save = findPreference("pref_app_backup_save");
+            if (save != null) {
+                save.setOnPreferenceClickListener(p -> {
+                    saveTo.launch(Backup.fileName());
+                    return true;
+                });
+            }
+            final Preference restore = findPreference("pref_app_backup_restore");
+            if (restore != null) {
+                restore.setOnPreferenceClickListener(p -> {
+                    loadFrom.launch(new String[]{"application/json", "text/plain", "*/*"});
+                    return true;
+                });
+            }
+            final Preference crash = findPreference("pref_app_crash");
+            if (crash != null) {
+                // Only there when there is something to show, so the screen does not carry a
+                // row about crashes on a phone where the app has never crashed.
+                crash.setVisible(CrashLog.has(requireContext()));
+                crash.setSummary(getString(R.string.pref_app_crash_summary,
+                        Ago.of(requireContext(), CrashLog.when(requireContext()))));
+                crash.setOnPreferenceClickListener(p -> {
+                    startActivity(new Intent(requireContext(), CrashActivity.class));
+                    return true;
+                });
+            }
 
             final Preference health = findPreference("pref_app_health");
             if (health != null) {
@@ -107,6 +150,73 @@ public class AppSettingsActivity extends BaseActivity {
          * wrong by one character behaves exactly like an access point that is switched off,
          * and the first a display would otherwise know of it is an update that never arrives.
          */
+        /** Writes the whole setup into the file the person picked. */
+        private void saveInto(@Nullable final Uri uri) {
+            if (uri == null) {
+                return;
+            }
+            try (java.io.OutputStream out =
+                         requireContext().getContentResolver().openOutputStream(uri)) {
+                if (out == null) {
+                    throw new java.io.IOException("nothing to write to");
+                }
+                out.write(Backup.write(requireContext())
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                out.flush();
+                Notify.toast(getString(R.string.backup_saved),
+                        android.widget.Toast.LENGTH_LONG, Notify.INFO);
+            } catch (final Exception e) {
+                Notify.toast(getString(R.string.backup_failed),
+                        android.widget.Toast.LENGTH_LONG, Notify.ERROR);
+            }
+        }
+
+        /** Reads one back, after asking: it replaces the displays and their settings. */
+        private void restoreFrom(@Nullable final Uri uri) {
+            if (uri == null) {
+                return;
+            }
+            final String raw;
+            try (java.io.InputStream in =
+                         requireContext().getContentResolver().openInputStream(uri)) {
+                if (in == null) {
+                    throw new java.io.IOException("nothing to read");
+                }
+                raw = new String(Files.readAll(in, Backup.MOST_BYTES),
+                        java.nio.charset.StandardCharsets.UTF_8);
+            } catch (final Exception e) {
+                Notify.toast(getString(R.string.backup_failed),
+                        android.widget.Toast.LENGTH_LONG, Notify.ERROR);
+                return;
+            }
+            new MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(R.string.backup_restore_title)
+                    .setMessage(R.string.backup_restore_confirm)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.backup_restore_go, (d, which) -> put(raw))
+                    .show();
+        }
+
+        private void put(final String raw) {
+            final Backup.Result result = Backup.restore(requireContext(), raw);
+            if (!result.ok) {
+                Notify.toast(getString(R.string.backup_failed),
+                        android.widget.Toast.LENGTH_LONG, Notify.ERROR);
+                return;
+            }
+            // Everything that reads those settings is told to read them again: the schedule is
+            // built from them, and so is the list the first screen shows.
+            de.atc1441.oepllink.service.UpdateScheduler.rescheduleAll(requireContext(),
+                    de.atc1441.oepllink.service.UpdateScheduler.REASON_BOOT);
+            OeplService.start(requireContext());
+            Notify.toast(getString(R.string.backup_restored, result.displays, result.designs),
+                    android.widget.Toast.LENGTH_LONG, Notify.INFO);
+            final android.app.Activity activity = getActivity();
+            if (activity != null) {
+                activity.recreate();
+            }
+        }
+
         /** Which version is installed, and when the release page was last asked. */
         private void sayWhenItLastLooked(final Preference entry) {
             final long last = AppUpdates.lastCheck();
