@@ -763,6 +763,24 @@ public class MainActivity extends BaseActivity {
                 open(OEPLDesignPickerActivity.class, display.getAddress());
                 return true;
             });
+            // Straight into the editor on the design this panel is showing, when it is one
+            // that can be edited. Getting there used to mean the display's page, then the
+            // button under the preview; from a list of eight panels that is a long way round
+            // to the thing somebody actually wants to change.
+            final de.atc1441.oepllink.design.DesignSpec written =
+                    de.atc1441.oepllink.design.DesignStore.forContent(MainActivity.this,
+                            de.atc1441.oepllink.oepl.OEPLPrefs.contentType(
+                                    App.getDeviceSpecificSharedPrefs(display.getAddress())));
+            if (written != null) {
+                menu.getMenu().add(R.string.oepl_info_edit_design)
+                        .setOnMenuItemClickListener(item -> {
+                            startActivity(new Intent(MainActivity.this,
+                                    DesignEditorActivity.class)
+                                    .putExtra(DesignEditorActivity.EXTRA_DESIGN, written.id)
+                                    .putExtra(EXTRA_ADDRESS, display.getAddress()));
+                            return true;
+                        });
+            }
             menu.getMenu().add(R.string.nav_firmware).setOnMenuItemClickListener(item -> {
                 open(OEPLFirmwareActivity.class, display.getAddress());
                 return true;

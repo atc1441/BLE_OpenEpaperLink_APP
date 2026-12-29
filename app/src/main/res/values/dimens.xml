@@ -14,4 +14,7 @@
     <!-- And the same for the editor's own preview, which is pinned above the element list
          rather than scrolling with it, so it has to leave the list something. -->
     <item name="editor_most_high" format="float" type="dimen">0.36</item>
+    <!-- How much of the screen the element sheet may take, upright: the rest is the
+         panel, which has to stay in sight while its elements are being dialled. -->
+    <item name="editor_sheet_share" format="float" type="dimen">0.58</item>
 </resources>

@@ -231,12 +231,12 @@
     <string name="editor_list">Liste</string>
     <string name="editor_bars">Regenbalken</string>
     <string name="editor_field_text">Text, mit {{Variablen}}</string>
-    <string name="editor_field_x" formatted="false">Von links, %</string>
-    <string name="editor_field_y" formatted="false">Von oben, %</string>
-    <string name="editor_field_w" formatted="false">Breite, %</string>
-    <string name="editor_field_h" formatted="false">Höhe, %</string>
-    <string name="editor_field_size" formatted="false">Schriftgröße, % der Box (0 = füllt sie)</string>
-    <string name="editor_field_stroke" formatted="false">Strichstärke, % des Panels</string>
+    <string name="editor_field_x">Von links</string>
+    <string name="editor_field_y">Von oben</string>
+    <string name="editor_field_w">Breite</string>
+    <string name="editor_field_h">Höhe</string>
+    <string name="editor_field_size">Schriftgröße</string>
+    <string name="editor_field_stroke">Strichstärke</string>
     <string name="editor_field_icon">Symbolname</string>
     <string name="editor_field_source">Quelle der Liste</string>
     <string name="editor_field_rows">Zeilen</string>
@@ -260,7 +260,20 @@
     <string name="editor_side_copy_body">Ein Design kann zweimal angeordnet sein: einmal für Panels, die breiter als hoch sind, einmal für die andersherum. Jedes Display bekommt die Fassung, die zu seinem Panel passt. Diese Seite aus der vorhandenen übernehmen oder leer beginnen.</string>
     <string name="editor_side_copy">Aus der anderen übernehmen</string>
     <string name="editor_side_blank">Leer beginnen</string>
-    <string name="editor_drag_hint">Element ziehen zum Verschieben, an der Ecke ziehen zum Größe ändern. Antippen für alles andere.</string>
+    <string name="editor_done">Fertig</string>
+    <string name="editor_reset">Zurück wie es war</string>
+    <string name="editor_less">Eins weniger</string>
+    <string name="editor_more">Eins mehr</string>
+    <string name="editor_group_content">Was drin steht</string>
+    <string name="editor_group_place">Wo es sitzt</string>
+    <string name="editor_group_look">Wie es aussieht</string>
+    <string name="editor_size_auto">füllt die Box</string>
+    <string name="editor_place_centre_x">Quer mittig</string>
+    <string name="editor_place_centre_y">Hoch mittig</string>
+    <string name="editor_place_fill">Ganzes Panel</string>
+    <string name="oepl_info_preview_tap_edit">Bild antippen, um dieses Design im Editor zu öffnen.</string>
+    <string name="oepl_info_preview_tap_pick">Bild antippen, um ein Design auf dieses Panel zu legen.</string>
+    <string name="editor_drag_hint">Element ziehen zum Verschieben, an der Ecke ziehen zum Größe ändern. Antippen öffnet die Regler.</string>
     <string name="pref_app_ap">Access Point</string>
     <string name="pref_app_ap_url_title">Adresse des Access Points</string>
     <string name="pref_app_ap_url_summary">Der OpenEPaperLink-Access-Point im Netz, falls vorhanden. Displays von dort werden über WLAN erreicht statt über Bluetooth.</string>

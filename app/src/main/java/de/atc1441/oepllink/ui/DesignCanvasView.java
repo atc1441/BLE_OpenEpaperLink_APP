@@ -9,6 +9,7 @@ import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.util.AttributeSet;
+import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 
@@ -52,6 +53,16 @@ public class DesignCanvasView extends View {
     /** While something is being dragged: the line it has just landed on, or -1. */
     private float guideX = -1f;
     private float guideY = -1f;
+    /**
+     * The lines it was on one move ago, so landing on one can be felt.
+     * <p>
+     * A box that snaps to the edge of another gives a small knock under the finger, and that
+     * knock is most of what makes the snapping worth having: without it the box simply stops
+     * agreeing with the finger for a few pixels, which reads as the drag going wrong rather
+     * than as the box lining up with something.
+     */
+    private float knockedX = -1f;
+    private float knockedY = -1f;
     @Nullable
     private Listener listener;
     private int selected = -1;
@@ -209,6 +220,9 @@ public class DesignCanvasView extends View {
                         return false;
                     }
                     selected = grabbed;
+                    // picked up: a light tap, so it is clear the box and not the page is
+                    // now following the finger
+                    performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
                     if (listener != null) {
                         listener.onSelected(grabbed);
                     }
@@ -253,6 +267,7 @@ public class DesignCanvasView extends View {
                     guideX = to.guide;
                     guideY = down2.guide;
                 }
+                knock();
                 invalidate();
                 return true;
             }
@@ -266,6 +281,8 @@ public class DesignCanvasView extends View {
                 resizing = false;
                 guideX = -1f;
                 guideY = -1f;
+                knockedX = -1f;
+                knockedY = -1f;
                 getParent().requestDisallowInterceptTouchEvent(false);
                 if (listener != null) {
                     listener.onChanged(moved);
@@ -275,6 +292,17 @@ public class DesignCanvasView extends View {
             default:
                 return super.onTouchEvent(event);
         }
+    }
+
+    /** A knock whenever the box lands on a line it was not on a moment ago. */
+    private void knock() {
+        if (guideX >= 0f && guideX != knockedX || guideY >= 0f && guideY != knockedY) {
+            performHapticFeedback(android.os.Build.VERSION.SDK_INT >= 34
+                    ? HapticFeedbackConstants.SEGMENT_TICK
+                    : HapticFeedbackConstants.CLOCK_TICK);
+        }
+        knockedX = guideX;
+        knockedY = guideY;
     }
 
     /**

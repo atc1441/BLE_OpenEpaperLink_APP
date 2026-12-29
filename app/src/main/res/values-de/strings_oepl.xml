@@ -142,6 +142,7 @@
     <string name="oepl_info_battery_optimisation_off">Ausgenommen, Updates laufen pünktlich</string>
     <string name="oepl_info_battery_optimisation_on">An, das verzögert Updates</string>
     <string name="oepl_info_buffer">Puffer</string>
+    <string name="oepl_info_buffer_plane">%1$d B pro Ebene</string>
     <string name="oepl_info_bytes">Daten</string>
     <string name="oepl_info_card">Karte</string>
     <string name="oepl_info_card_design">%1$s (eigenes Design)</string>

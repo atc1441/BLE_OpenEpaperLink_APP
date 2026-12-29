@@ -174,18 +174,12 @@ public class DisplayInfoActivity extends BaseActivity {
         });
         // Only there when the picture on the panel is one that can be opened: an app card is
         // drawn in code, and a button offering to edit it would be a lie.
-        findViewById(R.id.oepl_info_edit_design).setOnClickListener(v -> {
-            final de.atc1441.oepllink.design.DesignSpec design =
-                    de.atc1441.oepllink.design.DesignStore.forContent(this,
-                            OEPLPrefs.contentType(prefs()));
-            if (design == null) {
-                return;
-            }
-            final Intent intent = new Intent(this, DesignEditorActivity.class);
-            intent.putExtra(DesignEditorActivity.EXTRA_DESIGN, design.id);
-            intent.putExtra(EXTRA_ADDRESS, device.getAddress());
-            startActivity(intent);
-        });
+        findViewById(R.id.oepl_info_edit_design).setOnClickListener(v -> toTheDesigner());
+        // And the picture itself goes to the same place. Somebody looking at the card and
+        // thinking it should say something else is already pointing at it; making them read
+        // down the page for a button named "edit the design" is making them look away from
+        // the thing they are working on.
+        findViewById(R.id.oepl_info_preview_frame).setOnClickListener(v -> toTheDesigner());
         findViewById(R.id.oepl_info_log).setOnClickListener(v -> {
             final Intent intent = new Intent(this, OEPLLogActivity.class);
             intent.putExtra(EXTRA_ADDRESS, device.getAddress());
@@ -207,6 +201,26 @@ public class DisplayInfoActivity extends BaseActivity {
         // biggest reason a display sits there with yesterday's weather on it.
         findViewById(R.id.oepl_info_battery_exempt).setOnClickListener(v ->
                 Permissions.askToIgnoreBatteryOptimisation(this));
+    }
+
+    /**
+     * Into the designer with whatever is on the panel.
+     * <p>
+     * A written design opens in the editor at the design itself. An app card cannot be
+     * edited - it is drawn in code - so the tap leads to the shelf of designs instead, which
+     * is the nearest thing to what was asked for: something to put on this panel that can
+     * then be changed.
+     */
+    private void toTheDesigner() {
+        final de.atc1441.oepllink.design.DesignSpec design =
+                de.atc1441.oepllink.design.DesignStore.forContent(this,
+                        OEPLPrefs.contentType(prefs()));
+        final Intent intent = design != null
+                ? new Intent(this, DesignEditorActivity.class)
+                        .putExtra(DesignEditorActivity.EXTRA_DESIGN, design.id)
+                : new Intent(this, OEPLDesignPickerActivity.class);
+        intent.putExtra(EXTRA_ADDRESS, device.getAddress());
+        startActivity(intent);
     }
 
     @Override
@@ -234,11 +248,16 @@ public class DisplayInfoActivity extends BaseActivity {
         sections.removeAllViews();
         final SharedPreferences p = prefs();
 
+        final boolean written = de.atc1441.oepllink.design.DesignStore.forContent(this,
+                OEPLPrefs.contentType(p)) != null;
         final View editDesign = findViewById(R.id.oepl_info_edit_design);
         if (editDesign != null) {
-            editDesign.setVisibility(
-                    de.atc1441.oepllink.design.DesignStore.forContent(this,
-                            OEPLPrefs.contentType(p)) != null ? View.VISIBLE : View.GONE);
+            editDesign.setVisibility(written ? View.VISIBLE : View.GONE);
+        }
+        final TextView tap = findViewById(R.id.oepl_info_preview_tap);
+        if (tap != null) {
+            tap.setText(written ? R.string.oepl_info_preview_tap_edit
+                    : R.string.oepl_info_preview_tap_pick);
         }
 
         showPreview();
@@ -252,19 +271,25 @@ public class DisplayInfoActivity extends BaseActivity {
 
     private void showPreview() {
         final View frame = findViewById(R.id.oepl_info_preview_frame);
+        // The line about tapping belongs to the picture; with no picture there is nothing to
+        // tap and the line would be an instruction to do the impossible.
+        final View tap = findViewById(R.id.oepl_info_preview_tap);
         final File file = OEPLStatusStore.previewFile(this, device.getAddress());
         if (!file.exists()) {
             frame.setVisibility(View.GONE);
+            tap.setVisibility(View.GONE);
             previewNote.setText(R.string.oepl_info_no_preview);
             return;
         }
         final Bitmap bitmap = OEPLStatusStore.readPreview(this, device.getAddress());
         if (bitmap == null) {
             frame.setVisibility(View.GONE);
+            tap.setVisibility(View.GONE);
             previewNote.setText(R.string.oepl_info_no_preview);
             return;
         }
         frame.setVisibility(View.VISIBLE);
+        tap.setVisibility(View.VISIBLE);
         preview.setVisibility(View.VISIBLE);
         PanelImage.show(preview, bitmap);
         PanelImage.shape(frame, bitmap);
@@ -440,8 +465,10 @@ public class DisplayInfoActivity extends BaseActivity {
         final int width = p.getInt(OEPLPrefs.PANEL_WIDTH, -1);
         final int height = p.getInt(OEPLPrefs.PANEL_HEIGHT, -1);
         if (width > 0 && height > 0) {
-            row(getString(R.string.oepl_info_buffer), width + " x " + height
-                    + " (" + (width * height / 8) + " B/Ebene)");
+            // one byte per eight pixels, per colour plane - said in whichever language the
+            // rest of the page is in, which this line was not
+            row(getString(R.string.oepl_info_buffer), width + " x " + height + " ("
+                    + getString(R.string.oepl_info_buffer_plane, width * height / 8) + ")");
         }
         row(getString(R.string.oepl_info_rotation),
                 ApTransport.isAccessPoint(device.getAddress())

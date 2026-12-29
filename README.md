@@ -53,7 +53,11 @@ and the phone can reach the access point.
   in the editor with this display as the panel it is drawn against, and the way
   back puts the changed picture on the panel. A switch at the top hides
   everything that cannot be edited. The display's own page carries the same
-  shortcut: when a design of yours is on the panel, one button opens it.
+  shortcut: when a design of yours is on the panel, one button opens it - and so
+  does the picture of the card itself, which is what you are looking at when you
+  decide it should say something else. Tapping it on a panel showing one of the
+  app's own cards goes to the shelf of designs instead. The same way in sits in
+  the three dot menu of every card in the list.
 - **Your own designs.** A design is a small file, not code: boxes in percent of
   the panel, text set as large as its box allows, variables like
   `{{weather.temp}}`. Fourteen kinds of element: text, areas, lines, circles,
@@ -74,6 +78,16 @@ and the phone can reach the access point.
   under it on a tall one. The editor has a Wide/Tall switch, previews the side
   you are working on at that shape, and offers to start the second side from the
   first.
+- **Figures are dialled, not typed.** Tap an element and a sheet comes up from
+  the bottom with the panel still in view above it: a slider for each figure
+  between a minus and a plus that run while held, the reading above it, and the
+  card redrawn as the slider moves. Every step gives a small knock under the
+  finger, and so does a box landing on a guide while you drag it, so the hand
+  can steer while the eye stays on the panel. The reading is a button too, for
+  the times you know the number. Nothing is lost on the way out - the sheet
+  keeps what was dialled however it is closed - and one button at the bottom
+  puts the element back the way it was. Three buttons do the arithmetic that is
+  not worth dialling: centre across, centre down, fill the panel.
 - **The editor snaps** while you drag: a box lines up with the panel's edges and
   middle, and with the edges and middles of everything already on it, and the
   line it landed on is drawn while your finger is down. Any element can be

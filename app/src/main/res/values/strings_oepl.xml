@@ -142,6 +142,7 @@
     <string name="oepl_info_battery_optimisation_off">Excluded, updates run on time</string>
     <string name="oepl_info_battery_optimisation_on">On, which delays updates</string>
     <string name="oepl_info_buffer">Buffer</string>
+    <string name="oepl_info_buffer_plane">%1$d B per plane</string>
     <string name="oepl_info_bytes">Data</string>
     <string name="oepl_info_card">Card</string>
     <string name="oepl_info_card_design">%1$s (your own design)</string>

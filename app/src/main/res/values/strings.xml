@@ -243,12 +243,12 @@
     <string name="editor_list">List</string>
     <string name="editor_bars">Rain bars</string>
     <string name="editor_field_text">Text, with {{variables}}</string>
-    <string name="editor_field_x" formatted="false">From the left, %</string>
-    <string name="editor_field_y" formatted="false">From the top, %</string>
-    <string name="editor_field_w" formatted="false">Width, %</string>
-    <string name="editor_field_h" formatted="false">Height, %</string>
-    <string name="editor_field_size" formatted="false">Text size, % of the box (0 = fill it)</string>
-    <string name="editor_field_stroke" formatted="false">Line thickness, % of the panel</string>
+    <string name="editor_field_x">From the left</string>
+    <string name="editor_field_y">From the top</string>
+    <string name="editor_field_w">Width</string>
+    <string name="editor_field_h">Height</string>
+    <string name="editor_field_size">Text size</string>
+    <string name="editor_field_stroke">Line thickness</string>
     <string name="editor_field_icon">Icon name</string>
     <string name="editor_field_source">List source</string>
     <string name="editor_field_rows">Rows</string>
@@ -272,7 +272,20 @@
     <string name="editor_side_copy_body">A design can be laid out twice: once for panels wider than they are tall, once for panels the other way round. Each display gets the one that fits its panel. Start this side from the one you have, or from nothing.</string>
     <string name="editor_side_copy">Start from the other side</string>
     <string name="editor_side_blank">Start empty</string>
-    <string name="editor_drag_hint">Drag an element to move it; drag its corner to resize. Tap it for everything else.</string>
+    <string name="editor_done">Done</string>
+    <string name="editor_reset">Back to how it was</string>
+    <string name="editor_less">One less</string>
+    <string name="editor_more">One more</string>
+    <string name="editor_group_content">What it says</string>
+    <string name="editor_group_place">Where it sits</string>
+    <string name="editor_group_look">How it looks</string>
+    <string name="editor_size_auto">fills the box</string>
+    <string name="editor_place_centre_x">Centre across</string>
+    <string name="editor_place_centre_y">Centre down</string>
+    <string name="editor_place_fill">Whole panel</string>
+    <string name="oepl_info_preview_tap_edit">Tap the picture to open this design in the editor.</string>
+    <string name="oepl_info_preview_tap_pick">Tap the picture to put a design on this panel.</string>
+    <string name="editor_drag_hint">Drag an element to move it; drag its corner to resize. Tapping it opens the sliders.</string>
     <string name="pref_app_ap">Access point</string>
     <string name="pref_app_ap_url_title">Access point address</string>
     <string name="pref_app_ap_url_summary">The OpenEPaperLink access point on your network, if you have one. Displays added from it are reached over WiFi instead of Bluetooth.</string>

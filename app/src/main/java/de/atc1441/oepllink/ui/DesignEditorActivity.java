@@ -424,8 +424,42 @@ public class DesignEditorActivity extends BaseActivity {
         if (at < 0 || at >= list().size()) {
             return;
         }
-        DesignElementSheet.show(this, list().get(at), displayOrFirst(), () -> refresh());
+        preview.select(at);
+        highlight(at);
+        DesignElementSheet.show(this, list().get(at), displayOrFirst(),
+                new DesignElementSheet.Done() {
+                    @Override
+                    public void changed() {
+                        refresh();
+                        save();
+                    }
+
+                    @Override
+                    public void nudged() {
+                        // The outline follows the slider on the instant, because drawing a
+                        // rectangle costs nothing. The card behind it is a whole render -
+                        // weather, calendar, clock, then the quantiser - so it comes a moment
+                        // later and only once the dialling has paused.
+                        preview.invalidate();
+                        liveDraw();
+                    }
+                });
     }
+
+    /**
+     * Redraws the card a breath after the last step of a slider.
+     * <p>
+     * Sixty renders a second while a thumb runs along a slider would stutter on exactly the
+     * panels that matter most, the large ones. A tenth of a second after the thumb stops is
+     * soon enough to feel immediate and long enough that a run of thirty steps is one render
+     * rather than thirty.
+     */
+    private void liveDraw() {
+        preview.removeCallbacks(redraw);
+        preview.postDelayed(redraw, 110L);
+    }
+
+    private final Runnable redraw = this::drawPreview;
 
     /**
      * The design as JSON, to read, to change by hand, or to replace with one that arrived from

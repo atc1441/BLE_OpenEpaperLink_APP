@@ -30,13 +30,19 @@
                     android:textStyle="bold" />
 
                 <!-- The frame is given the panel's shape in code (PanelImage.shape), so the
-                     white is the panel and a tall one does not grow past the screen. -->
+                     white is the panel and a tall one does not grow past the screen.
+                     It is also the way into the designer: the picture of the card is the
+                     thing somebody is looking at when they decide it should say something
+                     else, so that is where the tap belongs. -->
                 <FrameLayout
                     android:id="@+id/oepl_info_preview_frame"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center_horizontal"
-                    android:layout_marginTop="8dp">
+                    android:layout_marginTop="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground">
 
                     <ImageView
                         android:id="@+id/oepl_info_preview"
@@ -53,6 +59,16 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
+                    android:textSize="12sp" />
+
+                <!-- Said in words, because a picture that can be tapped looks exactly like
+                     one that cannot. -->
+                <TextView
+                    android:id="@+id/oepl_info_preview_tap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="?attr/colorPrimary"
                     android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

@@ -88,25 +88,37 @@ public final class DesignSpec {
         /** A copy of this one, for putting the same thing on the other side. */
         public Element copy() {
             final Element other = new Element();
-            other.type = type;
-            other.x = x;
-            other.y = y;
-            other.w = w;
-            other.h = h;
-            other.text = text;
-            other.size = size;
-            other.bold = bold;
-            other.wrap = wrap;
-            other.align = align;
-            other.valign = valign;
-            other.color = color;
-            other.fill = fill;
-            other.stroke = stroke;
-            other.icon = icon;
-            other.source = source;
-            other.rows = rows;
-            other.fit = fit;
+            other.take(this);
             return other;
+        }
+
+        /**
+         * Becomes the other one, field for field.
+         * <p>
+         * The editor works on the element itself while the sheet is open, so every slider
+         * shows on the panel as it moves. That needs a way back for somebody who dialled
+         * about and would rather have what they started with, and this is it: the element
+         * kept its place in the design all along, so only its contents are put back.
+         */
+        public void take(final Element other) {
+            type = other.type;
+            x = other.x;
+            y = other.y;
+            w = other.w;
+            h = other.h;
+            text = other.text;
+            size = other.size;
+            bold = other.bold;
+            wrap = other.wrap;
+            align = other.align;
+            valign = other.valign;
+            color = other.color;
+            fill = other.fill;
+            stroke = other.stroke;
+            icon = other.icon;
+            source = other.source;
+            rows = other.rows;
+            fit = other.fit;
         }
 
         /** The kinds this version draws. */

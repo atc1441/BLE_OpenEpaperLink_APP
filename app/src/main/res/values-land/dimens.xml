@@ -11,4 +11,9 @@
     <!-- Lying down the editor puts the panel beside the list rather than above it, so the
          panel may take most of the height. -->
     <item name="editor_most_high" format="float" type="dimen">0.46</item>
+    <!-- Lying down the screen is short and the sheet is measured against it, so a share
+         that reads as modest upright would swallow the panel here. Just over half leaves
+         the top half of the card in sight, which is where the element being dialled
+         usually is, and the form scrolls for the rest. -->
+    <item name="editor_sheet_share" format="float" type="dimen">0.56</item>
 </resources>

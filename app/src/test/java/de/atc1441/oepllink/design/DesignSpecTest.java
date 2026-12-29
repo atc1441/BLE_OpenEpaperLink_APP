@@ -198,4 +198,61 @@ public class DesignSpecTest {
         assertEquals("exporting and importing again must update, not duplicate",
                 "kueche_abc12x", read.id);
     }
+
+    /**
+     * The sheet edits the element itself so the panel can follow every step of a slider, and
+     * its way back is to put the old contents into that same object. Any field left out here
+     * is a field somebody dials, decides against, and silently keeps.
+     */
+    @Test
+    public void anElementCanBePutBackAsItWas() {
+        final DesignSpec.Element element = sample().elements.get(1);
+        final DesignSpec.Element before = element.copy();
+        element.type = DesignSpec.Element.Type.QR;
+        element.x = 44; element.y = 45; element.w = 46; element.h = 47;
+        element.text = "dialled about";
+        element.size = 70;
+        element.bold = false;
+        element.wrap = true;
+        element.align = "right";
+        element.valign = "bottom";
+        element.color = "paper";
+        element.fill = false;
+        element.stroke = 3.5f;
+        element.icon = "bolt";
+        element.source = "forecast";
+        element.rows = 9;
+        element.fit = "cover";
+
+        element.take(before);
+
+        assertEquals(DesignSpec.Element.Type.TEXT, element.type);
+        assertEquals(3f, element.x, 0.001f);
+        assertEquals(26f, element.y, 0.001f);
+        assertEquals(62f, element.w, 0.001f);
+        assertEquals(56f, element.h, 0.001f);
+        assertEquals("{{weather.temp}}", element.text);
+        assertEquals(0f, element.size, 0.001f);
+        assertTrue(element.bold);
+        assertFalse(element.wrap);
+        assertEquals("center", element.align);
+        assertEquals("top", element.valign);
+        assertEquals("accent", element.color);
+        assertTrue(element.fill);
+        assertEquals(0.5f, element.stroke, 0.001f);
+        assertEquals("", element.icon);
+        assertEquals("", element.source);
+        assertEquals(3, element.rows);
+        assertEquals("contain", element.fit);
+    }
+
+    /** And the copy is a copy: putting it back must not leave the two tied together. */
+    @Test
+    public void whatWasPutBackIsNotTheSameObject() {
+        final DesignSpec.Element element = sample().elements.get(0);
+        final DesignSpec.Element before = element.copy();
+        element.take(before);
+        element.x = 90;
+        assertEquals("the snapshot must not move with the element", 0f, before.x, 0.001f);
+    }
 }
