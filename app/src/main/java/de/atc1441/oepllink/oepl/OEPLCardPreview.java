@@ -42,6 +42,27 @@ public final class OEPLCardPreview {
         return hardware >= 0 ? OEPLTagTypes.byHardwareType(hardware) : null;
     }
 
+    /**
+     * Which accent this panel actually prints with.
+     * <p>
+     * The push works this out through {@link CardMaker}, which asks the tag what its third
+     * colour is whenever the setting is left on automatic. The preview used to treat anything
+     * that was not the word "yellow" as red, so every design on a yellow tag was shown in a
+     * colour the panel cannot print - on the one screen whose whole purpose is showing what
+     * the panel will get.
+     */
+    static boolean accentIsYellow(final SharedPreferences prefs) {
+        final String mode = OEPLPrefs.accentMode(prefs);
+        if ("yellow".equals(mode)) {
+            return true;
+        }
+        if ("red".equals(mode)) {
+            return false;
+        }
+        final OEPLTagTypes.TagType type = tagType(prefs);
+        return type != null && type.accentIsYellow();
+    }
+
     public static Bitmap render(final Context context, final OeplDisplay device,
                                 final SharedPreferences prefs, final String id,
                                 final int width, final int height, final int colors,
@@ -63,10 +84,8 @@ public final class OEPLCardPreview {
                                 final String emptyHint) {
         final CardRenderer.Options options = new CardRenderer.Options();
         options.frame = OEPLPrefs.frame(prefs);
-        options.accent = colors <= 2
-                ? OEPLImageCodec.BLACK
-                : ("yellow".equals(OEPLPrefs.accentMode(prefs))
-                ? OEPLImageCodec.YELLOW : OEPLImageCodec.RED);
+        options.accent = colors <= 2 ? OEPLImageCodec.BLACK
+                : (accentIsYellow(prefs) ? OEPLImageCodec.YELLOW : OEPLImageCodec.RED);
         options.showFooter = OEPLPrefs.showFooter(prefs);
         options.batteryMillivolts = prefs.getInt(OEPLPrefs.LAST_BATTERY_MV, CardRenderer.NO_VALUE);
         options.panelTemperature = prefs.getInt(OEPLPrefs.LAST_PANEL_TEMPERATURE,
@@ -83,7 +102,8 @@ public final class OEPLCardPreview {
         // through the quantiser as well, so a preview shows the three or four colours the panel
         // really has rather than the greys a phone screen would happily draw
         final int[] pixels = OEPLImageCodec.pixelsOf(card);
-        OEPLImageCodec.quantize(pixels, OEPLImageCodec.palette(colors, false));
+        OEPLImageCodec.quantize(pixels,
+                OEPLImageCodec.palette(colors, accentIsYellow(prefs)));
         card.setPixels(pixels, 0, width, 0, 0, width, height);
         return card;
     }

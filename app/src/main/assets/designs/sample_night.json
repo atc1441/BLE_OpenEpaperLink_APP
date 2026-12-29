@@ -1,0 +1,262 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_night",
+  "name": "Night",
+  "author": "BLE OpenEPaperLink",
+  "note": "The moon as it stands tonight, with the phase in words, sunset and sunrise. The moon element is right whether or not a forecast ever arrives - it falls back to the date.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "text",
+      "text": "{{now.greeting}}",
+      "x": 3,
+      "y": 3,
+      "w": 94,
+      "h": 16,
+      "size": 85,
+      "bold": true,
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 21,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.4
+    },
+    {
+      "type": "circle",
+      "x": 2,
+      "y": 25,
+      "w": 30,
+      "h": 50,
+      "color": "ink",
+      "fill": false,
+      "stroke": 0.5
+    },
+    {
+      "type": "moon",
+      "x": 6,
+      "y": 29,
+      "w": 22,
+      "h": 42,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.moon}}",
+      "x": 35,
+      "y": 25,
+      "w": 62,
+      "h": 20,
+      "size": 70,
+      "wrap": true,
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "icon",
+      "icon": "sunset",
+      "x": 35,
+      "y": 50,
+      "w": 9,
+      "h": 14,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.sunset}}",
+      "x": 45,
+      "y": 50,
+      "w": 23,
+      "h": 14,
+      "size": 85,
+      "valign": "middle"
+    },
+    {
+      "type": "icon",
+      "icon": "sunrise",
+      "x": 70,
+      "y": 50,
+      "w": 9,
+      "h": 14,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.sunrise}}",
+      "x": 80,
+      "y": 50,
+      "w": 17,
+      "h": 14,
+      "size": 85,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "box",
+      "x": 0,
+      "y": 78,
+      "w": 100,
+      "h": 22,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "text",
+      "text": "{{now.weekday}}, {{now.date}}",
+      "x": 3,
+      "y": 78,
+      "w": 60,
+      "h": 22,
+      "size": 52,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.tempRound}}",
+      "x": 65,
+      "y": 78,
+      "w": 32,
+      "h": 22,
+      "size": 52,
+      "bold": true,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    }
+  ],
+  "portrait": [
+    {
+      "type": "text",
+      "text": "{{now.greeting}}",
+      "x": 3,
+      "y": 2,
+      "w": 94,
+      "h": 10,
+      "size": 85,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 14,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.4
+    },
+    {
+      "type": "circle",
+      "x": 18,
+      "y": 17,
+      "w": 64,
+      "h": 30,
+      "color": "ink",
+      "fill": false,
+      "stroke": 0.5
+    },
+    {
+      "type": "moon",
+      "x": 24,
+      "y": 20,
+      "w": 52,
+      "h": 24,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.moon}}",
+      "x": 4,
+      "y": 49,
+      "w": 92,
+      "h": 14,
+      "size": 70,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "icon",
+      "icon": "sunset",
+      "x": 6,
+      "y": 66,
+      "w": 14,
+      "h": 10,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.sunset}}",
+      "x": 23,
+      "y": 66,
+      "w": 73,
+      "h": 10,
+      "size": 85,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "icon",
+      "icon": "sunrise",
+      "x": 6,
+      "y": 78,
+      "w": 14,
+      "h": 10,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.sunrise}}",
+      "x": 23,
+      "y": 78,
+      "w": 73,
+      "h": 10,
+      "size": 85,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "box",
+      "x": 0,
+      "y": 90,
+      "w": 100,
+      "h": 10,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "text",
+      "text": "{{now.dateShort}}",
+      "x": 3,
+      "y": 90,
+      "w": 45,
+      "h": 10,
+      "size": 70,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.tempRound}}",
+      "x": 52,
+      "y": 90,
+      "w": 45,
+      "h": 10,
+      "size": 70,
+      "bold": true,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    }
+  ]
+}

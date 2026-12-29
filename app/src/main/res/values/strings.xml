@@ -342,7 +342,7 @@
     </plurals>
     <string name="designs_restore">Put the app\'s own designs back</string>
     <string name="designs_restored">%1$d designs put back</string>
-    <string name="designs_restore_confirm">The thirteen designs the app brings with it are written again, as they came. One you have changed and kept under the same name is written over; anything of your own is left alone.</string>
+    <string name="designs_restore_confirm">The %1$d designs the app brings with it are written again, as they came. One you have changed and kept under the same name is written over; anything of your own is left alone.</string>
     <string name="sample_weather">Weather</string>
     <string name="sample_weather_note">The place and the clock on the bar, the temperature as large as it will go, the sky beside it. Swap weather.tempRound for weather.temp to get the decimal back.</string>
     <string name="sample_forecast">Three days</string>
@@ -369,6 +369,16 @@
     <string name="sample_poster_note">A block of accent colour with the day on it, as large as it goes. Put {{text}} in place of the weekday and the panel says whatever you typed into its settings.</string>
     <string name="sample_photo">Photo with a strip</string>
     <string name="sample_photo_note">The picture chosen in the display\'s settings, filling the panel, with a strip across the foot. Set fit to contain if you would rather see all of it.</string>
+    <string name="sample_dial">Clock face</string>
+    <string name="sample_dial_note">A face with hands, which reads from across a room long before a line of figures does, with the day, the sky and the moon beside it. The clock element needs nothing from you.</string>
+    <string name="sample_curve">Temperature curve</string>
+    <string name="sample_curve_note">The hours ahead as a shape: the temperature as a line, the rain as columns under it. Two chart elements in the same place, one with fill off and one with it on - rows says how far ahead to look.</string>
+    <string name="sample_levels">Levels</string>
+    <string name="sample_levels_note">Three bars that fill to the figure beside them: the tag\'s cell, the phone\'s, the humidity. A bar reads the first number out of its text, so any variable that says a percentage can drive one.</string>
+    <string name="sample_night">Night</string>
+    <string name="sample_night_note">The moon as it stands tonight, with the phase in words, sunset and sunrise. The moon is right whether or not a forecast ever arrives - it falls back to the date.</string>
+    <string name="sample_week">The week</string>
+    <string name="sample_week_note">Whether the week is climbing or falling, read as a shape: the highs as a line, the rain as columns, the days underneath. Set the chart source to days.min to follow the nights instead.</string>
     <string name="editor_circle">Circle</string>
     <string name="editor_progress">Bar</string>
     <string name="editor_chart">Chart</string>

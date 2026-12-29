@@ -83,11 +83,15 @@ and the phone can reach the access point.
   while the picture stays where it is; change a figure in that row and the
   panel above shows it at once, so both halves of the work are in sight
   together.
-- **Thirteen of them come with the app**, written in that same format rather than
+- **Eighteen of them come with the app**, written in that same format rather than
   in code: weather, a three day forecast, rain as bars, a clock, today with the
   agenda beside it, appointments, notifications, readings, what the tag says
   about itself, a door sign, a shelf label with a code, a poster, a photo with a
-  strip - each of them arranged both ways round. Each one says under its name
+  strip - and five built around the newer kinds: a clock face with the day and
+  the moon beside it, the temperature of the hours ahead as a line over the rain
+  as columns, three bars that fill to the tag's cell, the phone's and the
+  humidity, the moon tonight with sunset and sunrise, and the week as a shape -
+  each of them arranged both ways round. Each one says under its name
   which part of it is worth changing first,
   so the way to the design you want is to open the nearest one and move things
   about. Changing one keeps the change; deleting one keeps it deleted; the menu

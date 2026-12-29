@@ -727,8 +727,17 @@ public class DesignCard extends OeplCard {
             low = Math.min(low, value);
             high = Math.max(high, value);
         }
-        if (high - low < 0.01f) {
-            // a flat series would be a line on the floor; lift it into the middle instead
+        if (e.fill) {
+            // Columns are read against the floor of the box, so the floor has to be zero:
+            // a day with no rain is a gap, not a column of half the height of the one beside
+            // it. A series that is nothing but zeroes then draws nothing, which is the honest
+            // picture of a dry week.
+            low = Math.min(0f, low);
+            if (high - low < 0.01f) {
+                return;
+            }
+        } else if (high - low < 0.01f) {
+            // a flat line would sit on the floor; lift it into the middle instead
             low -= 0.5f;
             high += 0.5f;
         }
@@ -737,8 +746,12 @@ public class DesignCard extends OeplCard {
         if (e.fill) {
             for (int i = 0; i < series.length; i++) {
                 final float height = box.height() * (series[i] - low) / (high - low);
-                c.fillRect(box.left + i * step + step * 0.12f,
-                        box.bottom - Math.max(1f, height),
+                if (height < 0.5f) {
+                    // nothing that hour, and a hairline on the floor would read as
+                    // something: an empty place under the label is the truer picture
+                    continue;
+                }
+                c.fillRect(box.left + i * step + step * 0.12f, box.bottom - height,
                         Math.max(1f, step * 0.76f), Math.max(1f, height), color);
             }
             return;

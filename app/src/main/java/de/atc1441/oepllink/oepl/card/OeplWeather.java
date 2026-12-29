@@ -182,6 +182,12 @@ public class OeplWeather {
             final JSONArray temps = hourly.optJSONArray("temperature_2m");
             final JSONArray codes = hourly.optJSONArray("weathercode");
             final JSONArray rain = hourly.optJSONArray("precipitation");
+            // The forecast is asked for the humidity and has always sent it; nothing read it,
+            // so weather.humidity said nothing and the readings card was a row short. The
+            // hour we are standing in is the one that counts as "now".
+            final JSONArray damp = hourly.optJSONArray("relativehumidity_2m");
+            final long now = System.currentTimeMillis() / 1000L;
+            long nearest = Long.MAX_VALUE;
             final int count = times != null ? times.length() : 0;
             for (int i = 0; i < count; i++) {
                 final Hour h = new Hour();
@@ -190,6 +196,13 @@ public class OeplWeather {
                 h.wmoCode = codes != null ? codes.optInt(i, 0) : 0;
                 if (rain != null) {
                     h.precipitation = (float) rain.optDouble(i, 0);
+                }
+                if (damp != null && i < damp.length()) {
+                    final long away = Math.abs(h.epochSeconds - now);
+                    if (away < nearest) {
+                        nearest = away;
+                        w.current.humidity = damp.optInt(i, -1);
+                    }
                 }
                 w.hours.add(h);
             }

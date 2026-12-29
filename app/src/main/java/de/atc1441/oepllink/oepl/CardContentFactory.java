@@ -226,8 +226,9 @@ public final class CardContentFactory {
      * paper last, because that is what tells a grey from a coloured pixel apart.
      */
     private static int[] palette(final SharedPreferences prefs, final int colorCount) {
-        return OEPLImageCodec.palette(colorCount,
-                "yellow".equals(OEPLPrefs.accentMode(prefs)));
+        // asked the same way the push asks it, so a picture on a yellow tag is dithered
+        // against yellow rather than against a red the panel cannot print
+        return OEPLImageCodec.palette(colorCount, OEPLCardPreview.accentIsYellow(prefs));
     }
 
     private static CardContent weather(final SharedPreferences prefs) {

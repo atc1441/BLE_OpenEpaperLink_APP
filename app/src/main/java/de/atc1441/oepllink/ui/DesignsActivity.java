@@ -88,7 +88,8 @@ public class DesignsActivity extends BaseActivity {
         restore.setOnMenuItemClickListener(item -> {
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.designs_restore)
-                    .setMessage(R.string.designs_restore_confirm)
+                    .setMessage(getString(R.string.designs_restore_confirm,
+                            DesignSamples.count()))
                     .setPositiveButton(R.string.action_ok, (d, w) -> {
                         final int count = DesignSamples.installAgain(this);
                         Notify.toast(getString(R.string.designs_restored, count), 3000,

@@ -23,7 +23,7 @@ import de.atc1441.oepllink.core.log.LoggerFactory;
  * empty room.
  * <p>
  * Every card the app draws from Java is a layout somebody cannot touch: it looks the way it
- * looks, and the only thing to do with it is choose it. These thirteen are the same kinds of
+ * looks, and the only thing to do with it is choose it. These eighteen are the same kinds of
  * card written in the format the editor reads - a weather card, an agenda, a door sign, a
  * shelf label - so that the way to get the one you want is to open the nearest one and move
  * things about. That is also why each carries a note saying which part of it is worth changing
@@ -61,6 +61,11 @@ public final class DesignSamples {
             "sample_label",
             "sample_poster",
             "sample_photo",
+            "sample_dial",
+            "sample_curve",
+            "sample_levels",
+            "sample_night",
+            "sample_week",
     };
 
     /**
@@ -86,6 +91,11 @@ public final class DesignSamples {
             R.string.sample_label,
             R.string.sample_poster,
             R.string.sample_photo,
+            R.string.sample_dial,
+            R.string.sample_curve,
+            R.string.sample_levels,
+            R.string.sample_night,
+            R.string.sample_week,
     };
 
     @StringRes
@@ -103,6 +113,11 @@ public final class DesignSamples {
             R.string.sample_label_note,
             R.string.sample_poster_note,
             R.string.sample_photo_note,
+            R.string.sample_dial_note,
+            R.string.sample_curve_note,
+            R.string.sample_levels_note,
+            R.string.sample_night_note,
+            R.string.sample_week_note,
     };
 
     private DesignSamples() {

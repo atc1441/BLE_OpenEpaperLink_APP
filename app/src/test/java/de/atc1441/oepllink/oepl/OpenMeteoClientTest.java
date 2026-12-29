@@ -79,6 +79,24 @@ public class OpenMeteoClientTest {
         }
     }
 
+    /**
+     * The humidity the forecast sends has to arrive on the card.
+     * <p>
+     * It was asked for in the URL from the first day and read by nobody: the readings card was
+     * quietly a row short and {{weather.humidity}} said nothing at all, which is the kind of
+     * hole that is only ever found by looking at a panel.
+     */
+    @Test
+    public void humidityArrivesWithTheHourItBelongsTo() throws Exception {
+        final de.atc1441.oepllink.oepl.card.OeplWeather w =
+                de.atc1441.oepllink.oepl.card.OeplWeather.parse(new JSONObject(RESPONSE),
+                        "Hamburg");
+        // every slot in the captured response is behind us, so the last one is the nearest
+        assertEquals(90, w.current.humidity);
+        assertEquals(-1, de.atc1441.oepllink.oepl.card.OeplWeather
+                .parse(new JSONObject("{}"), "nowhere").current.humidity);
+    }
+
     @Test
     public void translatesTheWmoVocabulary() {
         assertEquals("clear", 800, OpenMeteoClient.toOwmCode(0));

@@ -210,6 +210,12 @@ public final class DesignSpec {
         return json;
     }
 
+    /** The kinds whose look is decided by fill and thickness, and so have to keep both. */
+    private static boolean drawsAShape(final String type) {
+        return Element.Type.BOX.equals(type) || Element.Type.LINE.equals(type)
+                || Element.Type.CIRCLE.equals(type) || Element.Type.CHART.equals(type);
+    }
+
     private static JSONArray written(final List<Element> elements) throws JSONException {
         final JSONArray array = new JSONArray();
         for (final Element e : elements) {
@@ -240,14 +246,23 @@ public final class DesignSpec {
             if (!"ink".equals(e.color)) {
                 o.put("color", e.color);
             }
-            if (Element.Type.BOX.equals(e.type) || Element.Type.LINE.equals(e.type)) {
+            // Every kind that draws a shape keeps its fill and its thickness. Writing these
+            // only for a box and a line was a quiet loss: a ring saved from the editor came
+            // back a disc, and a chart drawn as a line came back as columns, because both
+            // fields fall back to "filled, half a percent thick" when the file is silent.
+            if (drawsAShape(e.type)) {
                 o.put("fill", e.fill);
+                o.put("stroke", round(e.stroke));
+            } else if (Element.Type.PROGRESS.equals(e.type)
+                    || Element.Type.CLOCK.equals(e.type)) {
                 o.put("stroke", round(e.stroke));
             }
             if (!e.icon.isEmpty()) {
                 o.put("icon", e.icon);
             }
-            if (!e.source.isEmpty()) {
+            // A chart always carries its series and how many points of it, because an empty
+            // source is a chart of the hours ahead rather than a chart of nothing.
+            if (!e.source.isEmpty() || Element.Type.CHART.equals(e.type)) {
                 o.put("source", e.source);
                 o.put("rows", e.rows);
             }

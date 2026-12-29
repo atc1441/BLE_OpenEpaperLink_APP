@@ -1,0 +1,306 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_levels",
+  "name": "Levels",
+  "author": "BLE OpenEPaperLink",
+  "note": "Three bars that fill to the figure written beside them: the tag's own cell, the phone's, and the humidity. A progress element reads the first number out of its text, so any variable that says a percentage can drive one.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "text",
+      "text": "{{display.name}}",
+      "x": 3,
+      "y": 2,
+      "w": 62,
+      "h": 15,
+      "size": 78,
+      "bold": true,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{now.time}}",
+      "x": 66,
+      "y": 2,
+      "w": 31,
+      "h": 15,
+      "size": 78,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 19,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.4
+    },
+    {
+      "type": "icon",
+      "icon": "battery",
+      "x": 3,
+      "y": 24,
+      "w": 9,
+      "h": 13,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{display.battery}}",
+      "x": 14,
+      "y": 24,
+      "w": 21,
+      "h": 13,
+      "size": 85,
+      "valign": "middle"
+    },
+    {
+      "type": "progress",
+      "text": "{{display.battery}}",
+      "x": 38,
+      "y": 26,
+      "w": 59,
+      "h": 9,
+      "color": "ink",
+      "stroke": 0.6
+    },
+    {
+      "type": "icon",
+      "icon": "phone",
+      "x": 3,
+      "y": 43,
+      "w": 9,
+      "h": 13,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{phone.battery}}",
+      "x": 14,
+      "y": 43,
+      "w": 21,
+      "h": 13,
+      "size": 85,
+      "valign": "middle"
+    },
+    {
+      "type": "progress",
+      "text": "{{phone.battery}}",
+      "x": 38,
+      "y": 45,
+      "w": 59,
+      "h": 9,
+      "color": "ink",
+      "stroke": 0.6
+    },
+    {
+      "type": "icon",
+      "icon": "raindrop",
+      "x": 3,
+      "y": 62,
+      "w": 9,
+      "h": 13,
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.humidity}}",
+      "x": 14,
+      "y": 62,
+      "w": 21,
+      "h": 13,
+      "size": 85,
+      "valign": "middle"
+    },
+    {
+      "type": "progress",
+      "text": "{{weather.humidity}}",
+      "x": 38,
+      "y": 64,
+      "w": 59,
+      "h": 9,
+      "color": "accent",
+      "stroke": 0.6
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 80,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.4
+    },
+    {
+      "type": "text",
+      "text": "{{display.voltage}} · {{display.temperature}}",
+      "x": 3,
+      "y": 83,
+      "w": 55,
+      "h": 14,
+      "size": 80,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{display.updatedAgo}}",
+      "x": 59,
+      "y": 83,
+      "w": 38,
+      "h": 14,
+      "size": 80,
+      "align": "right",
+      "valign": "middle",
+      "color": "accent"
+    }
+  ],
+  "portrait": [
+    {
+      "type": "text",
+      "text": "{{display.name}}",
+      "x": 3,
+      "y": 2,
+      "w": 94,
+      "h": 9,
+      "size": 80,
+      "bold": true,
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 13,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.4
+    },
+    {
+      "type": "icon",
+      "icon": "battery",
+      "x": 3,
+      "y": 17,
+      "w": 13,
+      "h": 9,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{display.battery}}",
+      "x": 19,
+      "y": 17,
+      "w": 78,
+      "h": 9,
+      "size": 85,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "progress",
+      "text": "{{display.battery}}",
+      "x": 3,
+      "y": 28,
+      "w": 94,
+      "h": 7,
+      "color": "ink",
+      "stroke": 0.6
+    },
+    {
+      "type": "icon",
+      "icon": "phone",
+      "x": 3,
+      "y": 39,
+      "w": 13,
+      "h": 9,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{phone.battery}}",
+      "x": 19,
+      "y": 39,
+      "w": 78,
+      "h": 9,
+      "size": 85,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "progress",
+      "text": "{{phone.battery}}",
+      "x": 3,
+      "y": 50,
+      "w": 94,
+      "h": 7,
+      "color": "ink",
+      "stroke": 0.6
+    },
+    {
+      "type": "icon",
+      "icon": "raindrop",
+      "x": 3,
+      "y": 61,
+      "w": 13,
+      "h": 9,
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.humidity}}",
+      "x": 19,
+      "y": 61,
+      "w": 78,
+      "h": 9,
+      "size": 85,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "progress",
+      "text": "{{weather.humidity}}",
+      "x": 3,
+      "y": 72,
+      "w": 94,
+      "h": 7,
+      "color": "accent",
+      "stroke": 0.6
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 84,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.4
+    },
+    {
+      "type": "text",
+      "text": "{{display.voltage}}",
+      "x": 3,
+      "y": 87,
+      "w": 45,
+      "h": 10,
+      "size": 85,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{display.temperature}}",
+      "x": 52,
+      "y": 87,
+      "w": 45,
+      "h": 10,
+      "size": 85,
+      "align": "right",
+      "valign": "middle",
+      "color": "accent"
+    }
+  ]
+}

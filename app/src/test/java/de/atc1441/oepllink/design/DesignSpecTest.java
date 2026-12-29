@@ -123,6 +123,43 @@ public class DesignSpecTest {
         assertEquals("Kitchen", taken.get(0).name);
     }
 
+    /**
+     * A ring stays a ring and a line chart stays a line.
+     * <p>
+     * Both fields fall back to "filled, half a percent thick" when the file is silent, so a
+     * kind that draws a shape has to write them even when they look like defaults - otherwise
+     * opening a design in the editor and keeping it turns every ring into a disc and every
+     * curve into a row of columns.
+     */
+    @Test
+    public void howAShapeIsDrawnSurvivesBeingSaved() throws Exception {
+        final DesignSpec design = new DesignSpec();
+        design.name = "Shapes";
+        for (final String type : new String[]{DesignSpec.Element.Type.CIRCLE,
+                DesignSpec.Element.Type.CHART, DesignSpec.Element.Type.PROGRESS,
+                DesignSpec.Element.Type.CLOCK}) {
+            final DesignSpec.Element e = new DesignSpec.Element();
+            e.type = type;
+            e.fill = false;
+            e.stroke = 1.4f;
+            e.rows = 9;
+            design.elements.add(e);
+        }
+
+        final List<DesignSpec.Element> back =
+                DesignSpec.fromJson(design.toPrettyJson()).elements;
+        assertEquals(4, back.size());
+        for (final DesignSpec.Element e : back) {
+            assertEquals(e.type + " lost how thick it is drawn", 1.4f, e.stroke, 0.01f);
+            if (!DesignSpec.Element.Type.PROGRESS.equals(e.type)
+                    && !DesignSpec.Element.Type.CLOCK.equals(e.type)) {
+                assertFalse(e.type + " came back filled", e.fill);
+            }
+        }
+        // and a chart keeps how many points it draws, with or without a series named
+        assertEquals(9, back.get(1).rows);
+    }
+
     @Test
     public void anUnknownKindDoesNotTakeTheFileDown() throws Exception {
         final DesignSpec read = DesignSpec.fromJson(

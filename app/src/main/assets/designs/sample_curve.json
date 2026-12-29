@@ -1,0 +1,245 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_curve",
+  "name": "Temperature curve",
+  "author": "BLE OpenEPaperLink",
+  "note": "The hours ahead as a shape: the temperature as a line, the rain as columns under it, both out of the same forecast. Two chart elements in the same place, one with fill off and one with it on - change rows to look further ahead.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 16,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "text",
+      "text": "{{weather.place}}",
+      "x": 3,
+      "y": 0,
+      "w": 52,
+      "h": 16,
+      "size": 66,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.tempRound}} {{weather.condition}}",
+      "x": 56,
+      "y": 0,
+      "w": 41,
+      "h": 16,
+      "size": 66,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "chart",
+      "source": "hours.rain",
+      "rows": 12,
+      "x": 3,
+      "y": 32,
+      "w": 94,
+      "h": 34,
+      "color": "accent",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "chart",
+      "source": "hours.temp",
+      "rows": 12,
+      "x": 3,
+      "y": 21,
+      "w": 94,
+      "h": 45,
+      "color": "ink",
+      "fill": false,
+      "stroke": 0.8
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 67,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.3
+    },
+    {
+      "type": "text",
+      "text": "{{weather.h1.time}}",
+      "x": 3,
+      "y": 69,
+      "w": 30,
+      "h": 13,
+      "size": 80,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.h6.time}}",
+      "x": 35,
+      "y": 69,
+      "w": 30,
+      "h": 13,
+      "size": 80,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.h12.time}}",
+      "x": 67,
+      "y": 69,
+      "w": 30,
+      "h": 13,
+      "size": 80,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.min}} / {{weather.max}}",
+      "x": 3,
+      "y": 84,
+      "w": 52,
+      "h": 14,
+      "size": 82,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.rain}}",
+      "x": 57,
+      "y": 84,
+      "w": 40,
+      "h": 14,
+      "size": 82,
+      "align": "right",
+      "valign": "middle",
+      "color": "accent"
+    }
+  ],
+  "portrait": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 11,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "text",
+      "text": "{{weather.place}}",
+      "x": 3,
+      "y": 0,
+      "w": 94,
+      "h": 11,
+      "size": 66,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.tempRound}}",
+      "x": 3,
+      "y": 13,
+      "w": 94,
+      "h": 20,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "chart",
+      "source": "hours.rain",
+      "rows": 8,
+      "x": 3,
+      "y": 44,
+      "w": 94,
+      "h": 24,
+      "color": "accent",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "chart",
+      "source": "hours.temp",
+      "rows": 8,
+      "x": 3,
+      "y": 36,
+      "w": 94,
+      "h": 32,
+      "color": "ink",
+      "fill": false,
+      "stroke": 0.8
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 69,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.3
+    },
+    {
+      "type": "text",
+      "text": "{{weather.h1.time}}",
+      "x": 3,
+      "y": 71,
+      "w": 45,
+      "h": 9,
+      "size": 85,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.h8.time}}",
+      "x": 52,
+      "y": 71,
+      "w": 45,
+      "h": 9,
+      "size": 85,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.condition}}",
+      "x": 3,
+      "y": 82,
+      "w": 94,
+      "h": 8,
+      "size": 88,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.min}} / {{weather.max}}",
+      "x": 3,
+      "y": 90,
+      "w": 94,
+      "h": 8,
+      "size": 88,
+      "align": "center",
+      "valign": "middle"
+    }
+  ]
+}

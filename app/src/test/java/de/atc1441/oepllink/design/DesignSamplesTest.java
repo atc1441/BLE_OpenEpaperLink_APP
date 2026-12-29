@@ -29,6 +29,7 @@ import java.util.Set;
 import de.atc1441.oepllink.core.App;
 import de.atc1441.oepllink.core.Displays;
 import de.atc1441.oepllink.oepl.card.OeplGlyphs;
+import de.atc1441.oepllink.oepl.card.OeplIcons;
 
 /**
  * The designs the app ships with, held to the same rules an outside author is given.
@@ -76,6 +77,11 @@ public class DesignSamplesTest {
         for (int i = 1; i <= 5; i++) {
             for (final String tail : new String[]{"name", "min", "max", "rain", "condition"}) {
                 names.add("weather.d" + i + "." + tail);
+            }
+        }
+        for (int i = 1; i <= 24; i++) {
+            for (final String tail : new String[]{"time", "temp", "rain", "condition"}) {
+                names.add("weather.h" + i + "." + tail);
             }
         }
         return names;
@@ -205,18 +211,21 @@ public class DesignSamplesTest {
 
     @Test
     public void nothingIsDrawnWithAKindOrAnIconOrASourceTheAppDoesNotKnow() throws Exception {
-        final Set<String> types = new HashSet<>(Arrays.asList(
-                DesignSpec.Element.Type.TEXT, DesignSpec.Element.Type.BOX,
-                DesignSpec.Element.Type.LINE, DesignSpec.Element.Type.ICON,
-                DesignSpec.Element.Type.WEATHER_ICON, DesignSpec.Element.Type.IMAGE,
-                DesignSpec.Element.Type.QR, DesignSpec.Element.Type.LIST,
-                DesignSpec.Element.Type.BARS));
+        // Straight from the editor's own list, so a kind added there and never drawn, or a
+        // sample written against a kind that has since gone, is caught here rather than on
+        // somebody's wall.
+        final Set<String> types = new HashSet<>(
+                Arrays.asList(DesignSpec.Element.Type.ALL));
         final Set<String> sources = new HashSet<>(Arrays.asList(
                 "calendar", "notifications", "readings", "forecast"));
+        final Set<String> series = new HashSet<>(Arrays.asList(
+                "hours.temp", "hours.rain", "days.max", "days.min", "days.rain"));
         final Set<String> icons = new HashSet<>();
         for (final OeplGlyphs.Glyph glyph : OeplGlyphs.Glyph.values()) {
             icons.add(glyph.name().toLowerCase(Locale.ROOT));
         }
+        // and the ones drawn from the weather face, which are pickable by picture
+        icons.addAll(Arrays.asList(OeplIcons.NAMED));
         for (final String id : ids()) {
             for (final DesignSpec.Element e : everything(id)) {
                 assertTrue(id + ": unknown kind " + e.type, types.contains(e.type));
@@ -234,6 +243,12 @@ public class DesignSamplesTest {
                             sources.contains(e.source));
                     assertTrue(id + ": a list of " + e.rows + " rows",
                             e.rows >= 1 && e.rows <= 12);
+                }
+                if (DesignSpec.Element.Type.CHART.equals(e.type)) {
+                    assertTrue(id + ": unknown chart series " + e.source,
+                            series.contains(e.source));
+                    assertTrue(id + ": a chart of " + e.rows + " points",
+                            e.rows >= 2 && e.rows <= 48);
                 }
             }
         }
