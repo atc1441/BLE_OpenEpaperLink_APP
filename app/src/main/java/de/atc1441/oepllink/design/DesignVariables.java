@@ -106,7 +106,8 @@ public final class DesignVariables {
         return name.startsWith("now.") || name.startsWith("weather.")
                 || name.startsWith("display.") || name.startsWith("event.")
                 || name.startsWith("note.") || name.startsWith("reading.")
-                || name.startsWith("phone.") || "text".equals(name);
+                || name.startsWith("phone.") || name.startsWith("app.")
+                || "text".equals(name);
     }
 
     public static String value(final String name, final DesignData data) {
@@ -125,6 +126,15 @@ public final class DesignVariables {
             case "now.monthName": return format("MMMM", now.getTime());
             case "now.year": return String.valueOf(now.get(Calendar.YEAR));
             case "now.week": return String.valueOf(now.get(Calendar.WEEK_OF_YEAR));
+            case "now.hour": return two(now.get(Calendar.HOUR_OF_DAY));
+            case "now.minute": return two(now.get(Calendar.MINUTE));
+            case "now.monthShort": return format("MMM", now.getTime());
+            case "now.dateIso": return format("yyyy-MM-dd", now.getTime());
+            case "now.dayOfYear": return String.valueOf(now.get(Calendar.DAY_OF_YEAR));
+            case "now.daysLeftInYear": return String.valueOf(
+                    now.getActualMaximum(Calendar.DAY_OF_YEAR) - now.get(Calendar.DAY_OF_YEAR));
+            // a door sign that says good morning is a different sign at six in the evening
+            case "now.greeting": return greeting(now.get(Calendar.HOUR_OF_DAY), data);
             default:
                 break;
         }
@@ -143,8 +153,11 @@ public final class DesignVariables {
         if (name.startsWith("reading.")) {
             return reading(name.substring(8), data);
         }
-        if ("phone.battery".equals(name)) {
-            return data.phoneBattery < 0 ? "" : data.phoneBattery + " %";
+        if (name.startsWith("phone.")) {
+            return phone(name.substring(6), data);
+        }
+        if (name.startsWith("app.")) {
+            return app(name.substring(4), data);
         }
         if ("text".equals(name)) {
             return data.ownText();
@@ -177,6 +190,9 @@ public final class DesignVariables {
                 default: return "";
             }
         }
+        if (key.startsWith("h") && key.length() > 2 && key.indexOf('.') > 0) {
+            return hour(key, w);
+        }
         switch (key) {
             // The forecast carries a name only when the service sent one back, and for a
             // place given as plain coordinates it does not. Falling through to the name that
@@ -199,8 +215,49 @@ public final class DesignVariables {
                     : w.format("HH:mm").format(new Date(w.sunrise * 1000L));
             case "sunset": return w.sunset <= 0 ? ""
                     : w.format("HH:mm").format(new Date(w.sunset * 1000L));
+            case "dayLength": return w.sunrise <= 0 || w.sunset <= w.sunrise ? ""
+                    : span(w.sunset - w.sunrise);
+            case "windDir": return compass(w.current.windDirection);
+            case "moon": return moonWords(w.moonPhase >= 0
+                    ? w.moonPhase : DesignCard.moonDegreesNow());
+            case "updated": return format("HH:mm", new Date(w.fetchedAt));
+            case "hours": return String.valueOf(w.hours.size());
             default: return "";
         }
+    }
+
+    /** One of the hours ahead: {@code weather.h1.temp} is the next full hour. */
+    private static String hour(final String key, final OeplWeather w) {
+        final int dot = key.indexOf('.');
+        final int wanted;
+        try {
+            wanted = Integer.parseInt(key.substring(1, dot));
+        } catch (final NumberFormatException e) {
+            return "";
+        }
+        if (wanted < 1) {
+            return "";
+        }
+        final long now = System.currentTimeMillis() / 1000L;
+        int seen = 0;
+        for (final OeplWeather.Hour h : w.hours) {
+            if (h.epochSeconds < now) {
+                continue;
+            }
+            if (++seen < wanted) {
+                continue;
+            }
+            switch (key.substring(dot + 1)) {
+                case "time": return w.format("HH").format(new Date(h.epochSeconds * 1000L))
+                        + " h";
+                case "temp": return degrees(h.temperature);
+                case "rain": return h.precipitation < 0f ? ""
+                        : one(h.precipitation) + " mm";
+                case "condition": return WmoConditions.describe(h.wmoCode);
+                default: return "";
+            }
+        }
+        return "";
     }
 
     private static String display(final String key, final DesignData data) {
@@ -228,6 +285,65 @@ public final class DesignVariables {
                     : format("HH:mm", new Date(data.lastUpdate()));
             case "heard": return data.lastHeard() <= 0 ? "-"
                     : format("HH:mm", new Date(data.lastHeard()));
+            case "updatedAgo": return data.lastUpdate() <= 0 ? "-"
+                    : ago(System.currentTimeMillis() - data.lastUpdate());
+            case "heardAgo": return data.lastHeard() <= 0 ? "-"
+                    : ago(System.currentTimeMillis() - data.lastHeard());
+            case "next": {
+                final long due = data.prefs.getLong(
+                        de.atc1441.oepllink.oepl.OEPLStatusStore.NEXT_DUE_MILLIS, 0L);
+                return due <= 0 ? "-" : format("HH:mm", new Date(due));
+            }
+            case "model": {
+                final int hardware = data.prefs.getInt(
+                        de.atc1441.oepllink.oepl.OEPLPrefs.DETECTED_HARDWARE_TYPE, -1);
+                final de.atc1441.oepllink.oepl.OEPLTagTypes.TagType type =
+                        hardware < 0 ? null
+                                : de.atc1441.oepllink.oepl.OEPLTagTypes.byHardwareType(hardware);
+                return type == null ? "" : type.name;
+            }
+            case "firmware": {
+                final int version = data.prefs.getInt(
+                        de.atc1441.oepllink.oepl.OEPLPrefs.DETECTED_FIRMWARE, -1);
+                return version < 0 ? "" : String.valueOf(version);
+            }
+            case "rssi": {
+                final int rssi = data.prefs.getInt(
+                        de.atc1441.oepllink.oepl.OEPLStatusStore.LAST_RSSI, 0);
+                return rssi == 0 ? "" : rssi + " dBm";
+            }
+            case "sent": return String.valueOf(data.prefs.getInt(
+                    de.atc1441.oepllink.oepl.OEPLStatusStore.COUNT_TRANSFERS, 0));
+            case "panel": return data.panelWidth + "x" + data.panelHeight;
+            default: return "";
+        }
+    }
+
+    /** The phone this app runs on. */
+    private static String phone(final String key, final DesignData data) {
+        switch (key) {
+            case "battery": return data.phoneBattery < 0 ? "" : data.phoneBattery + " %";
+            case "model": return android.os.Build.MODEL == null ? "" : android.os.Build.MODEL;
+            case "track": {
+                final de.atc1441.oepllink.core.MusicInfo music = PhoneStateStore.music();
+                return music == null || music.getTrack() == null ? "" : music.getTrack();
+            }
+            case "artist": {
+                final de.atc1441.oepllink.core.MusicInfo music = PhoneStateStore.music();
+                return music == null || music.getArtist() == null ? "" : music.getArtist();
+            }
+            case "playing": return PhoneStateStore.musicPlaying() ? "1" : "";
+            default: return "";
+        }
+    }
+
+    /** The app itself, for a panel that says which version wrote it. */
+    private static String app(final String key, final DesignData data) {
+        switch (key) {
+            case "name": return data.context.getString(
+                    de.atc1441.oepllink.R.string.app_name);
+            case "version": return de.atc1441.oepllink.net.AppUpdates.installedVersion(
+                    data.context);
             default: return "";
         }
     }
@@ -332,6 +448,13 @@ public final class DesignVariables {
         add(all, data, "now.monthName", "month in words");
         add(all, data, "now.year", "the year");
         add(all, data, "now.week", "calendar week");
+        add(all, data, "now.hour", "the hour, two figures");
+        add(all, data, "now.minute", "the minute, two figures");
+        add(all, data, "now.monthShort", "month abbreviated");
+        add(all, data, "now.dateIso", "the date as 2026-12-31");
+        add(all, data, "now.dayOfYear", "which day of the year this is");
+        add(all, data, "now.daysLeftInYear", "how many are left of it");
+        add(all, data, "now.greeting", "good morning, good day, good evening");
 
         add(all, data, "weather.place", "the town the forecast is for");
         add(all, data, "weather.temp", "temperature now, one decimal");
@@ -350,6 +473,15 @@ public final class DesignVariables {
         add(all, data, "weather.d1.max", "that day's high");
         add(all, data, "weather.d1.rain", "that day's rain");
         add(all, data, "weather.d1.condition", "that day's sky, in words");
+        add(all, data, "weather.h1.time", "the next full hour (h1 to h24)");
+        add(all, data, "weather.h1.temp", "what it will be then");
+        add(all, data, "weather.h1.rain", "rain in that hour");
+        add(all, data, "weather.h1.condition", "that hour's sky, in words");
+        add(all, data, "weather.windDir", "where the wind comes from, N to NW");
+        add(all, data, "weather.dayLength", "how long the sun is up today");
+        add(all, data, "weather.moon", "the moon in words");
+        add(all, data, "weather.updated", "when the forecast was fetched");
+        add(all, data, "weather.hours", "how many hours ahead are known");
 
         add(all, data, "display.name", "what this display is called");
         add(all, data, "display.address", "its Bluetooth address");
@@ -361,8 +493,23 @@ public final class DesignVariables {
         add(all, data, "display.colors", "how many colours the panel has");
         add(all, data, "display.updated", "when it last took a picture");
         add(all, data, "display.heard", "when it was last heard of its own accord");
+        add(all, data, "display.updatedAgo", "how long ago that was, in words");
+        add(all, data, "display.heardAgo", "how long ago it was heard, in words");
+        add(all, data, "display.next", "when the next attempt is due");
+        add(all, data, "display.model", "what kind of tag it is");
+        add(all, data, "display.firmware", "which firmware it runs");
+        add(all, data, "display.rssi", "how strong it came through");
+        add(all, data, "display.sent", "how many pictures it has taken");
+        add(all, data, "display.panel", "the panel as 296x128");
 
         add(all, data, "phone.battery", "the phone's own cell");
+        add(all, data, "phone.model", "what the phone is");
+        add(all, data, "phone.track", "what is playing on it");
+        add(all, data, "phone.artist", "who it is by");
+        add(all, data, "phone.playing", "1 while something plays, empty otherwise");
+
+        add(all, data, "app.name", "the name of this app");
+        add(all, data, "app.version", "the version it is running");
         add(all, data, "text", "the text typed into this display's settings");
 
         add(all, data, "event.count", "how many appointments are known");
@@ -409,6 +556,75 @@ public final class DesignVariables {
 
     private static String format(final String pattern, final Date when) {
         return new SimpleDateFormat(pattern, Locale.getDefault()).format(when);
+    }
+
+    private static String two(final int value) {
+        return value < 10 ? "0" + value : String.valueOf(value);
+    }
+
+    /** A span of seconds as hours and minutes, for the length of a day. */
+    private static String span(final long seconds) {
+        final long minutes = Math.max(0, seconds) / 60L;
+        return minutes / 60L + ":" + two((int) (minutes % 60L)) + " h";
+    }
+
+    /** How long ago something was, in the words the lists use. */
+    private static String ago(final long millis) {
+        final long minutes = Math.max(0, millis) / 60000L;
+        if (minutes < 1) {
+            return "gerade eben";
+        }
+        if (minutes < 60) {
+            return "vor " + minutes + " min";
+        }
+        final long hours = minutes / 60L;
+        return hours < 48 ? "vor " + hours + " h" : "vor " + hours / 24L + " d";
+    }
+
+    /** Where the wind comes from, in the eight points a panel has room for. */
+    private static String compass(final int degrees) {
+        if (degrees < 0) {
+            return "";
+        }
+        final String[] points = {"N", "NO", "O", "SO", "S", "SW", "W", "NW"};
+        return points[(int) Math.round(((degrees % 360) / 45.0)) % 8];
+    }
+
+    /** The moon in words, from its phase in degrees. */
+    private static String moonWords(final int degrees) {
+        final int at = ((degrees % 360) + 360) % 360;
+        if (at < 23 || at >= 338) {
+            return "Neumond";
+        }
+        if (at < 68) {
+            return "zunehmende Sichel";
+        }
+        if (at < 113) {
+            return "erstes Viertel";
+        }
+        if (at < 158) {
+            return "zunehmend";
+        }
+        if (at < 203) {
+            return "Vollmond";
+        }
+        if (at < 248) {
+            return "abnehmend";
+        }
+        if (at < 293) {
+            return "letztes Viertel";
+        }
+        return "abnehmende Sichel";
+    }
+
+    /** Good morning, good day, good evening - as the clock has it. */
+    private static String greeting(final int hour, final DesignData data) {
+        final int which = hour < 5 ? 0 : hour < 11 ? 1 : hour < 18 ? 2 : 3;
+        final int[] words = {de.atc1441.oepllink.R.string.var_greeting_night,
+                de.atc1441.oepllink.R.string.var_greeting_morning,
+                de.atc1441.oepllink.R.string.var_greeting_day,
+                de.atc1441.oepllink.R.string.var_greeting_evening};
+        return data.context.getString(words[which]);
     }
 
     private static String degrees(final float celsius) {

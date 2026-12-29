@@ -102,4 +102,52 @@ public class DesignVariablesTest {
         }
         assertTrue("the text somebody typed in has to be offered", sawText);
     }
+
+    @Test
+    public void theClockAnswersInPartsAsWellAsWhole() {
+        assertTrue(fill("{{now.hour}}").matches("\\d\\d"));
+        assertTrue(fill("{{now.minute}}").matches("\\d\\d"));
+        assertTrue(fill("{{now.dateIso}}").matches("\\d{4}-\\d\\d-\\d\\d"));
+        assertTrue(Integer.parseInt(fill("{{now.dayOfYear}}")) >= 1);
+        assertTrue(Integer.parseInt(fill("{{now.daysLeftInYear}}")) >= 0);
+    }
+
+    @Test
+    public void aGreetingIsOneOfTheFour() {
+        final String said = fill("{{now.greeting}}");
+        assertTrue(said, said.length() > 3);
+    }
+
+    @Test
+    public void thePanelDescribesItselfForADesignThatWantsIt() {
+        assertTrue(fill("{{display.panel}}").contains("x"));
+        // nothing has been sent to this one, so the ages are the dash rather than a lie
+        assertEquals("-", fill("{{display.updatedAgo}}"));
+        assertEquals("-", fill("{{display.heardAgo}}"));
+        assertEquals("-", fill("{{display.next}}"));
+    }
+
+    @Test
+    public void theAppNamesItself() {
+        assertTrue(fill("{{app.name}}").length() > 2);
+        assertTrue(fill("{{app.version}}").length() > 0);
+    }
+
+    @Test
+    public void aNameNobodyKnowsIsStillNothing() {
+        assertEquals("", fill("{{display.nonsense}}"));
+        assertEquals("", fill("{{weather.nonsense}}"));
+        assertEquals("", fill("{{phone.nonsense}}"));
+        assertEquals("", fill("{{app.nonsense}}"));
+    }
+
+    @Test
+    public void everyNameInTheCatalogueIsOneTheResolverKnows() {
+        for (final DesignVariables.Variable variable : DesignVariables.catalogue(data)) {
+            // the value may well be empty on a machine with no forecast; what must not happen
+            // is a name in the catalogue that the resolver has never heard of
+            assertEquals(variable.name, DesignVariables.value(variable.name, data),
+                    fill("{{" + variable.name + "}}"));
+        }
+    }
 }

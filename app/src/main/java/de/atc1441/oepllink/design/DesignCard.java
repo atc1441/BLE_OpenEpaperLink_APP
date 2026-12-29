@@ -8,6 +8,7 @@ import android.graphics.RectF;
 import androidx.annotation.Nullable;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -108,6 +109,21 @@ public class DesignCard extends OeplCard {
                 break;
             case DesignSpec.Element.Type.BARS:
                 bars(c, box, color);
+                break;
+            case DesignSpec.Element.Type.CIRCLE:
+                circle(c, e, box, color);
+                break;
+            case DesignSpec.Element.Type.PROGRESS:
+                progress(c, e, box, color);
+                break;
+            case DesignSpec.Element.Type.CHART:
+                chart(c, e, box, color);
+                break;
+            case DesignSpec.Element.Type.CLOCK:
+                clock(c, e, box, color);
+                break;
+            case DesignSpec.Element.Type.MOON:
+                moon(c, box, color);
                 break;
             default:
                 // a kind from a later version of the format; the rest of the card still draws
@@ -283,11 +299,17 @@ public class DesignCard extends OeplCard {
     private void glyph(final OeplCanvas c, final DesignSpec.Element e, final RectF box,
                        final int color) {
         final OeplGlyphs.Glyph shape = glyphNamed(e.icon);
-        if (shape == null) {
+        if (shape != null) {
+            OeplGlyphs.draw(c, shape, box.centerX(), box.centerY(),
+                    Math.min(box.width(), box.height()), color);
             return;
         }
-        OeplGlyphs.draw(c, shape, box.centerX(), box.centerY(),
-                Math.min(box.width(), box.height()), color);
+        // not one of the drawn shapes, so try the weather face, where the sun, the cloud and
+        // the rest already live - naming them costs nothing and doubles the set
+        final String fromTheFace = OeplIcons.named(e.icon);
+        if (fromTheFace != null) {
+            drawIcon(c, fromTheFace, box, color);
+        }
     }
 
     @Nullable
@@ -624,6 +646,221 @@ public class DesignCard extends OeplCard {
             }
             at++;
         }
+    }
+
+    /** A disc, or a ring of the given thickness. */
+    private void circle(final OeplCanvas c, final DesignSpec.Element e, final RectF box,
+                        final int color) {
+        final float r = Math.min(box.width(), box.height()) / 2f;
+        final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(color);
+        if (e.fill) {
+            paint.setStyle(Paint.Style.FILL);
+        } else {
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(thickness(c, e));
+        }
+        c.canvas.drawCircle(box.centerX(), box.centerY(), Math.max(1f, r - (e.fill ? 0f
+                : thickness(c, e) / 2f)), paint);
+    }
+
+    /**
+     * A bar that fills up to a percentage.
+     * <p>
+     * The figure comes out of the element's own text, so it is written the same way everything
+     * else on a panel is: {@code {{display.battery}}} reads "87 %" and fills the bar to 87.
+     * Anything that is not a number leaves the bar empty rather than taking the card down, and
+     * the track is always drawn - an empty track says "nothing yet", a missing one says
+     * nothing at all.
+     */
+    private void progress(final OeplCanvas c, final DesignSpec.Element e, final RectF box,
+                          final int color) {
+        final float line = thickness(c, e);
+        c.strokeRect(box.left, box.top, box.width(), box.height(), color, line);
+        final float share = Math.max(0f, Math.min(100f, numberIn(DesignVariables.fill(e.text, data)))) / 100f;
+        final float inner = box.width() - line * 4f;
+        if (share <= 0f || inner <= 0f) {
+            return;
+        }
+        c.fillRect(box.left + line * 2f, box.top + line * 2f,
+                Math.max(1f, inner * share), Math.max(1f, box.height() - line * 4f), color);
+    }
+
+    /** The first number in a line, however it is dressed: "87 %", "3.4 V", "-2°". */
+    private static float numberIn(final String text) {
+        final StringBuilder digits = new StringBuilder();
+        boolean started = false;
+        for (int i = 0; i < text.length(); i++) {
+            final char ch = text.charAt(i);
+            final boolean part = ch >= '0' && ch <= '9' || ch == '.' || ch == ','
+                    || (!started && (ch == '-' || ch == '+'));
+            if (part) {
+                digits.append(ch == ',' ? '.' : ch);
+                started = true;
+            } else if (started) {
+                break;
+            }
+        }
+        try {
+            return digits.length() == 0 ? 0f : Float.parseFloat(digits.toString());
+        } catch (final NumberFormatException problem) {
+            return 0f;
+        }
+    }
+
+    /**
+     * A series as a line or as columns: the days ahead, or the hours.
+     * <p>
+     * A panel is a poor place for a chart with axes and labels, and a good one for a shape:
+     * whether the week is climbing or falling is read in an instant and needs no figures. The
+     * scale is the series itself, so the shape always fills the box.
+     */
+    private void chart(final OeplCanvas c, final DesignSpec.Element e, final RectF box,
+                       final int color) {
+        final float[] series = series(e);
+        if (series == null || series.length < 2) {
+            return;
+        }
+        float low = series[0];
+        float high = series[0];
+        for (final float value : series) {
+            low = Math.min(low, value);
+            high = Math.max(high, value);
+        }
+        if (high - low < 0.01f) {
+            // a flat series would be a line on the floor; lift it into the middle instead
+            low -= 0.5f;
+            high += 0.5f;
+        }
+        final float step = box.width() / (e.fill ? series.length : series.length - 1);
+        final float line = thickness(c, e);
+        if (e.fill) {
+            for (int i = 0; i < series.length; i++) {
+                final float height = box.height() * (series[i] - low) / (high - low);
+                c.fillRect(box.left + i * step + step * 0.12f,
+                        box.bottom - Math.max(1f, height),
+                        Math.max(1f, step * 0.76f), Math.max(1f, height), color);
+            }
+            return;
+        }
+        for (int i = 1; i < series.length; i++) {
+            final float fromX = box.left + (i - 1) * step;
+            final float toX = box.left + i * step;
+            final float fromY = box.bottom - box.height() * (series[i - 1] - low) / (high - low);
+            final float toY = box.bottom - box.height() * (series[i] - low) / (high - low);
+            c.line(fromX, fromY, toX, toY, color, line);
+        }
+    }
+
+    /** The numbers a chart draws, as its source names them. */
+    @Nullable
+    private float[] series(final DesignSpec.Element e) {
+        final OeplWeather w = data.weather;
+        if (w == null) {
+            return null;
+        }
+        final int most = Math.max(2, Math.min(48, e.rows <= 1 ? 12 : e.rows));
+        final String source = e.source == null || e.source.isEmpty() ? "hours" : e.source;
+        final List<Float> values = new ArrayList<>();
+        if (source.startsWith("hours")) {
+            final long now = System.currentTimeMillis() / 1000L;
+            final boolean rain = source.endsWith("rain");
+            for (final OeplWeather.Hour h : w.hours) {
+                if (h.epochSeconds >= now && values.size() < most) {
+                    values.add(rain ? Math.max(0f, h.precipitation) : h.temperature);
+                }
+            }
+        } else {
+            final List<OeplWeather.Day> days = w.upcomingDays();
+            for (int i = 0; i < days.size() && values.size() < most; i++) {
+                final OeplWeather.Day d = days.get(i);
+                if (source.endsWith("rain")) {
+                    values.add(Math.max(0f, d.precipitation));
+                } else if (source.endsWith("min")) {
+                    values.add(d.minTemperature);
+                } else {
+                    values.add(d.maxTemperature);
+                }
+            }
+        }
+        if (values.size() < 2) {
+            return null;
+        }
+        final float[] out = new float[values.size()];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = values.get(i);
+        }
+        return out;
+    }
+
+    /**
+     * A clock face with hands.
+     * <p>
+     * A panel that is rewritten once an hour cannot carry a second hand and does not want one:
+     * what it can do is show the hour the way a wall clock does, which is read from the far
+     * side of a room long before a line of figures is.
+     */
+    private void clock(final OeplCanvas c, final DesignSpec.Element e, final RectF box,
+                       final int color) {
+        final float r = Math.min(box.width(), box.height()) / 2f;
+        if (r < 4f) {
+            return;
+        }
+        final float cx = box.centerX();
+        final float cy = box.centerY();
+        final float line = Math.max(1f, thickness(c, e));
+        final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ring.setColor(color);
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setStrokeWidth(line);
+        c.canvas.drawCircle(cx, cy, r - line / 2f, ring);
+        for (int hour = 0; hour < 12; hour++) {
+            final double angle = Math.toRadians(hour * 30 - 90);
+            final float from = r * (hour % 3 == 0 ? 0.74f : 0.86f);
+            final float to = r * 0.95f;
+            c.line(cx + (float) Math.cos(angle) * from, cy + (float) Math.sin(angle) * from,
+                    cx + (float) Math.cos(angle) * to, cy + (float) Math.sin(angle) * to,
+                    color, line);
+        }
+        final Calendar now = Calendar.getInstance();
+        final float minutes = now.get(Calendar.MINUTE);
+        final float hours = now.get(Calendar.HOUR) + minutes / 60f;
+        hand(c, cx, cy, hours * 30f, r * 0.52f, color, line * 1.8f);
+        hand(c, cx, cy, minutes * 6f, r * 0.8f, color, line * 1.1f);
+        final Paint pin = new Paint(Paint.ANTI_ALIAS_FLAG);
+        pin.setColor(color);
+        c.canvas.drawCircle(cx, cy, Math.max(1f, line), pin);
+    }
+
+    private void hand(final OeplCanvas c, final float cx, final float cy, final float degrees,
+                      final float length, final int color, final float width) {
+        final double angle = Math.toRadians(degrees - 90);
+        c.line(cx, cy, cx + (float) Math.cos(angle) * length,
+                cy + (float) Math.sin(angle) * length, color, Math.max(1f, width));
+    }
+
+    /**
+     * The moon as it stands tonight, from the face the weather cards use.
+     * <p>
+     * Taken from the forecast when it carries the phase, and worked out from the date when it
+     * does not - the moon is the one thing on a panel that needs no service to be right.
+     */
+    private void moon(final OeplCanvas c, final RectF box, final int color) {
+        final int degrees = data.weather != null && data.weather.moonPhase >= 0
+                ? data.weather.moonPhase : moonDegreesNow();
+        drawIcon(c, OeplIcons.moonFor(degrees), box, color);
+    }
+
+    /** The moon's phase in degrees, from a known new moon and the length of a lunation. */
+    static int moonDegreesNow() {
+        final double daysSinceNewMoon = (System.currentTimeMillis() / 86400000.0) - 10957.0
+                + 0.5;
+        final double phases = (daysSinceNewMoon - 6.0) / 29.530588853;
+        double fraction = phases - Math.floor(phases);
+        if (fraction < 0) {
+            fraction += 1.0;
+        }
+        return (int) Math.round(fraction * 360.0) % 360;
     }
 
     // ------------------------------------------------------------------ geometry

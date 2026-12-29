@@ -368,19 +368,7 @@ public class DesignEditorActivity extends BaseActivity {
     }
 
     private String titleOf(final DesignSpec.Element element) {
-        switch (element.type) {
-            case DesignSpec.Element.Type.TEXT: return getString(R.string.editor_text);
-            case DesignSpec.Element.Type.BOX: return getString(R.string.editor_box);
-            case DesignSpec.Element.Type.LINE: return getString(R.string.editor_line);
-            case DesignSpec.Element.Type.ICON: return getString(R.string.editor_icon);
-            case DesignSpec.Element.Type.WEATHER_ICON:
-                return getString(R.string.editor_weather_icon);
-            case DesignSpec.Element.Type.IMAGE: return getString(R.string.editor_image);
-            case DesignSpec.Element.Type.QR: return getString(R.string.editor_qr);
-            case DesignSpec.Element.Type.LIST: return getString(R.string.editor_list);
-            case DesignSpec.Element.Type.BARS: return getString(R.string.editor_bars);
-            default: return element.type;
-        }
+        return DesignKinds.name(this, element.type);
     }
 
     private String detailOf(final DesignSpec.Element element) {
@@ -400,37 +388,31 @@ public class DesignEditorActivity extends BaseActivity {
 
     // ------------------------------------------------------------------ editing
 
+    /**
+     * What may be added, each with the line that says what it is for.
+     * <p>
+     * A column of bare words - "Fläche", "Linie", "Balken" - is a list somebody has to try
+     * their way through. Fourteen kinds is too many for that, so each one says in a line what
+     * it draws and where it gets it from, and arrives placed and filled in rather than as an
+     * empty box in the corner.
+     */
     private void addElement() {
-        final String[] kinds = {
-                getString(R.string.editor_text), getString(R.string.editor_box),
-                getString(R.string.editor_line), getString(R.string.editor_icon),
-                getString(R.string.editor_weather_icon), getString(R.string.editor_image),
-                getString(R.string.editor_qr), getString(R.string.editor_list),
-                getString(R.string.editor_bars)};
-        final String[] types = {
-                DesignSpec.Element.Type.TEXT, DesignSpec.Element.Type.BOX,
-                DesignSpec.Element.Type.LINE, DesignSpec.Element.Type.ICON,
-                DesignSpec.Element.Type.WEATHER_ICON, DesignSpec.Element.Type.IMAGE,
-                DesignSpec.Element.Type.QR, DesignSpec.Element.Type.LIST,
-                DesignSpec.Element.Type.BARS};
+        final String[] types = DesignKinds.all();
+        final List<java.util.Map<String, String>> rows = new java.util.ArrayList<>();
+        for (final String type : types) {
+            final java.util.Map<String, String> row = new java.util.HashMap<>();
+            row.put("name", DesignKinds.name(this, type));
+            row.put("about", DesignKinds.about(this, type));
+            rows.add(row);
+        }
+        final android.widget.SimpleAdapter adapter = new android.widget.SimpleAdapter(this,
+                rows, android.R.layout.simple_list_item_2,
+                new String[]{"name", "about"},
+                new int[]{android.R.id.text1, android.R.id.text2});
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.editor_kind)
-                .setItems(kinds, (dialog, which) -> {
-                    final DesignSpec.Element element = new DesignSpec.Element();
-                    element.type = types[which];
-                    element.x = 5;
-                    element.y = 30;
-                    element.w = 60;
-                    element.h = 25;
-                    if (DesignSpec.Element.Type.TEXT.equals(element.type)) {
-                        element.text = "{{weather.temp}}";
-                    } else if (DesignSpec.Element.Type.LIST.equals(element.type)) {
-                        element.source = "calendar";
-                    } else if (DesignSpec.Element.Type.ICON.equals(element.type)) {
-                        element.icon = "clock";
-                    } else if (DesignSpec.Element.Type.QR.equals(element.type)) {
-                        element.text = "https://";
-                    }
+                .setAdapter(adapter, (dialog, which) -> {
+                    final DesignSpec.Element element = DesignKinds.starter(types[which]);
                     list().add(element);
                     refresh();
                     editElement(list().size() - 1);

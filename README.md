@@ -56,7 +56,13 @@ and the phone can reach the access point.
   shortcut: when a design of yours is on the panel, one button opens it.
 - **Your own designs.** A design is a small file, not code: boxes in percent of
   the panel, text set as large as its box allows, variables like
-  `{{weather.temp}}`. Drag an element to move it, drag its corner to resize.
+  `{{weather.temp}}`. Fourteen kinds of element: text, areas, lines, circles,
+  symbols, the weather symbol, a picture, a QR code, lists, rain columns, a bar
+  that fills to a percentage, a chart of the hours or days ahead, a clock face
+  with hands and the moon as it stands tonight. Around a hundred variables -
+  the clock down to the hour, the forecast by day and by hour, the wind's
+  quarter, the length of the day, the moon in words, what this display is and
+  how it has been doing, what the phone is playing. Drag an element to move it, drag its corner to resize.
   A text can wrap over several lines, and a placeholder can name alternatives -
   `{{text|display.name}}` is the text you typed in, and failing that the
   display's own name, so a design is never blank just because one display has
@@ -86,6 +92,12 @@ and the phone can reach the access point.
   so the way to the design you want is to open the nearest one and move things
   about. Changing one keeps the change; deleting one keeps it deleted; the menu
   on that screen puts them all back as they came.
+- **Symbols are picked by looking at them.** The symbol chooser draws all
+  thirty-nine of them with the same code that draws them on the panel, in the
+  two colours the panel has, so what is picked is what appears - rather than a
+  column of words like "plug" and "bolt" tried one at a time. The variables are
+  grouped and each says what it reads right now, which is the difference between
+  choosing one and guessing.
 - **A brief for an AI.** One button produces everything something else would need
   to design for exactly this panel - resolution, colours, the rules e-paper
   imposes, the annotated schema and every variable with what it says right now.

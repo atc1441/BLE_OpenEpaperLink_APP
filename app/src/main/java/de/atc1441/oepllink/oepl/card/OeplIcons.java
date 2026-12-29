@@ -47,6 +47,57 @@ public final class OeplIcons {
     }
 
     /**
+     * The symbols of this face that a written design may ask for by name.
+     * <p>
+     * The shapes in {@link OeplGlyphs} are the things a dashboard needs - a battery, a door, a
+     * lamp. This is the other half: sun, cloud, rain and the rest, which already sit in the
+     * face the weather cards set from. Naming them costs nothing and doubles what somebody
+     * laying out a panel can reach for, and the names are the words rather than code points,
+     * so a design file stays readable.
+     */
+    public static final String[] NAMED = {
+            "sun", "moon", "cloud", "cloudy", "suncloud", "mooncloud", "haze", "fog",
+            "drizzle", "rain", "sleet", "hail", "snow", "snowshower", "storm", "stormhail",
+            "sunrise", "sunset", "thermometer", "raindrop", "wind", "umbrella"};
+
+    /** One of {@link #NAMED} as the face draws it, or null when the name is not one of them. */
+    public static String named(final String name) {
+        if (name == null) {
+            return null;
+        }
+        switch (name.trim().toLowerCase(java.util.Locale.ROOT)) {
+            case "sun": return String.valueOf(SUN);
+            case "moon": return String.valueOf(MOON);
+            case "cloud":
+            case "cloudy": return String.valueOf(CLOUDS);
+            case "suncloud": return String.valueOf(SUN_CLOUD);
+            case "mooncloud": return String.valueOf(MOON_CLOUD);
+            case "haze": return String.valueOf(SUN_HAZE);
+            case "fog": return String.valueOf(FOG);
+            case "drizzle": return String.valueOf(DRIZZLE);
+            case "rain": return String.valueOf(RAIN);
+            case "sleet": return String.valueOf(SLEET);
+            case "hail": return String.valueOf(HAIL);
+            case "snow": return String.valueOf(SNOW);
+            case "snowshower": return String.valueOf(SNOW_SHOWER);
+            case "storm": return String.valueOf(THUNDER);
+            case "stormhail": return String.valueOf(THUNDER_HAIL);
+            case "sunrise": return String.valueOf(SUNRISE);
+            case "sunset": return String.valueOf(SUNSET);
+            case "thermometer": return String.valueOf(THERMOMETER);
+            case "raindrop": return String.valueOf(RAINDROP);
+            case "wind": return String.valueOf(WIND);
+            case "umbrella": return String.valueOf(UMBRELLA);
+            default: return null;
+        }
+    }
+
+    /** The moon as it stands tonight, by its age in days; see {@link #moonAge}. */
+    public static String moonFor(final int phaseDegrees) {
+        return moonPhase(moonAge(phaseDegrees));
+    }
+
+    /**
      * The pictogram for a WMO weather code.
      *
      * @param wmoCode as Open-Meteo reports it: 0 clear, 3 overcast, 45 fog, 61 rain, 95 storm...

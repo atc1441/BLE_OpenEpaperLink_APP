@@ -120,6 +120,21 @@ public final class DesignSpec {
             public static final String QR = "qr";
             public static final String LIST = "list";
             public static final String BARS = "bars";
+            /** A circle, filled or drawn as a ring. */
+            public static final String CIRCLE = "circle";
+            /** A bar that fills up to a percentage read out of its text. */
+            public static final String PROGRESS = "progress";
+            /** A series drawn as a line or as columns: the forecast, hour by hour or day by day. */
+            public static final String CHART = "chart";
+            /** A clock face with hands, which reads at a glance from across a room. */
+            public static final String CLOCK = "clock";
+            /** The moon as it stands tonight. */
+            public static final String MOON = "moon";
+
+            /** Every kind this version draws, in the order the editor offers them. */
+            public static final String[] ALL = {
+                    TEXT, BOX, LINE, CIRCLE, ICON, WEATHER_ICON, IMAGE, QR, LIST, BARS,
+                    PROGRESS, CHART, CLOCK, MOON};
 
             private Type() {
             }

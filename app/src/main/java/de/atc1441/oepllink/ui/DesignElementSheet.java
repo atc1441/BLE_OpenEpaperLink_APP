@@ -56,10 +56,18 @@ final class DesignElementSheet {
         final boolean isText = DesignSpec.Element.Type.TEXT.equals(type);
         final boolean isQr = DesignSpec.Element.Type.QR.equals(type);
         final boolean isShape = DesignSpec.Element.Type.BOX.equals(type)
-                || DesignSpec.Element.Type.LINE.equals(type);
+                || DesignSpec.Element.Type.LINE.equals(type)
+                || DesignSpec.Element.Type.CIRCLE.equals(type)
+                || DesignSpec.Element.Type.CHART.equals(type)
+                || DesignSpec.Element.Type.CLOCK.equals(type)
+                || DesignSpec.Element.Type.PROGRESS.equals(type);
+        final boolean isProgress = DesignSpec.Element.Type.PROGRESS.equals(type);
+        final boolean isChart = DesignSpec.Element.Type.CHART.equals(type);
 
-        final EditText text = isText || isQr
-                ? field(form, context, R.string.editor_field_text, element.text,
+        final EditText text = isText || isQr || isProgress
+                ? field(form, context,
+                        isProgress ? R.string.editor_field_value : R.string.editor_field_text,
+                        element.text,
                         InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE) : null;
         if (text != null && display != null) {
             final MaterialButton variables = new MaterialButton(context, null,
@@ -102,8 +110,9 @@ final class DesignElementSheet {
         final EditText stroke = isShape
                 ? field(form, context, R.string.editor_field_stroke, number(element.stroke))
                 : null;
-        final EditText rows = DesignSpec.Element.Type.LIST.equals(type)
-                ? field(form, context, R.string.editor_field_rows,
+        final EditText rows = DesignSpec.Element.Type.LIST.equals(type) || isChart
+                ? field(form, context,
+                        isChart ? R.string.editor_field_points : R.string.editor_field_rows,
                         String.valueOf(element.rows)) : null;
 
         final MaterialSwitch bold = isText
@@ -132,22 +141,52 @@ final class DesignElementSheet {
                 ? choice(form, context, R.string.editor_field_source,
                         new String[]{"calendar", "notifications", "readings", "forecast"},
                         new String[]{"calendar", "notes", "values", "forecast"},
-                        element.source.isEmpty() ? "calendar" : element.source) : null;
+                        element.source.isEmpty() ? "calendar" : element.source)
+                : (isChart ? choice(form, context, R.string.editor_field_series,
+                        new String[]{"hours.temp", "hours.rain", "days.max", "days.min",
+                                "days.rain"},
+                        new String[]{"h °", "h mm", "d max", "d min", "d mm"},
+                        element.source.isEmpty() ? "hours.temp" : element.source) : null);
 
         final EditText icon = DesignSpec.Element.Type.ICON.equals(type)
                 ? field(form, context, R.string.editor_field_icon, element.icon) : null;
         if (icon != null) {
+            // the name beside the picture of it, because "plug" and "bolt" are not symbols
+            final android.widget.ImageView shown = new android.widget.ImageView(context);
+            final int shownSize = Math.round(
+                    context.getResources().getDisplayMetrics().density * 44f);
+            shown.setBackgroundColor(android.graphics.Color.WHITE);
+            shown.setImageBitmap(DesignIconPicker.drawn(element.icon, shownSize));
+            final LinearLayout row = new LinearLayout(context);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.addView(shown, new LinearLayout.LayoutParams(shownSize, shownSize));
             final MaterialButton pick = new MaterialButton(context, null,
                     com.google.android.material.R.attr.materialButtonOutlinedStyle);
-            pick.setText(R.string.editor_field_icon);
-            form.addView(pick);
-            final String[] names = new String[OeplGlyphs.Glyph.values().length];
-            for (int i = 0; i < names.length; i++) {
-                names[i] = OeplGlyphs.Glyph.values()[i].name().toLowerCase(Locale.ROOT);
-            }
-            pick.setOnClickListener(v -> new MaterialAlertDialogBuilder(context)
-                    .setItems(names, (d, which) -> icon.setText(names[which]))
-                    .show());
+            pick.setText(R.string.editor_icon_pick);
+            final LinearLayout.LayoutParams wide = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            wide.setMarginStart(dp(context, 10));
+            row.addView(pick, wide);
+            form.addView(row);
+            icon.addTextChangedListener(new android.text.TextWatcher() {
+                @Override
+                public void beforeTextChanged(final CharSequence s, final int a, final int b,
+                                              final int c) {
+                }
+
+                @Override
+                public void onTextChanged(final CharSequence s, final int a, final int b,
+                                          final int c) {
+                }
+
+                @Override
+                public void afterTextChanged(final android.text.Editable s) {
+                    shown.setImageBitmap(DesignIconPicker.drawn(s.toString(), shownSize));
+                }
+            });
+            pick.setOnClickListener(v ->
+                    DesignIconPicker.show(context, name -> icon.setText(name)));
         }
 
         final ScrollView scroll = new ScrollView(context);
@@ -204,20 +243,86 @@ final class DesignElementSheet {
                 .show();
     }
 
-    /** The whole catalogue, with what each name says right now, to pick one from. */
+    /**
+     * The whole catalogue to pick a name from: grouped, with what each one says right now.
+     * <p>
+     * A hundred names in one flat column is a wall. They fall into groups on their own - the
+     * clock, the forecast, this display, the phone - so the groups are headed and the live
+     * value stands beside each name: picking "weather.h3.temp" is a different decision when
+     * the column says it reads 7° than when it says nothing at all.
+     */
     private static void pickVariable(final BaseActivity activity, final OeplDisplay display,
                                      final Chosen chosen) {
         final DesignData data = DesignData.of(activity, display);
         final List<DesignVariables.Variable> all = DesignVariables.catalogue(data);
-        final List<String> labels = new ArrayList<>(all.size());
-        for (final DesignVariables.Variable v : all) {
-            labels.add(v.example.isEmpty() ? v.name : v.name + "   ·   " + v.example);
+        final Context context = activity;
+        final LinearLayout column = new LinearLayout(context);
+        column.setOrientation(LinearLayout.VERTICAL);
+        final int pad = dp(context, 18);
+        column.setPadding(pad, dp(context, 4), pad, 0);
+
+        final androidx.appcompat.app.AlertDialog[] open =
+                new androidx.appcompat.app.AlertDialog[1];
+        String group = "";
+        for (final DesignVariables.Variable variable : all) {
+            final String mine = variable.name.contains(".")
+                    ? variable.name.substring(0, variable.name.indexOf('.')) : variable.name;
+            if (!mine.equals(group)) {
+                group = mine;
+                final TextView heading = new TextView(context);
+                heading.setText(groupName(context, mine));
+                heading.setTextAppearance(
+                        com.google.android.material.R.style.TextAppearance_Material3_TitleSmall);
+                heading.setPadding(0, dp(context, 14), 0, dp(context, 2));
+                column.addView(heading);
+            }
+            final LinearLayout row = new LinearLayout(context);
+            row.setOrientation(LinearLayout.VERTICAL);
+            row.setClickable(true);
+            row.setBackgroundResource(R.drawable.design_element_row);
+            row.setPadding(dp(context, 8), dp(context, 8), dp(context, 8), dp(context, 8));
+            final TextView name = new TextView(context);
+            name.setText(variable.name);
+            row.addView(name);
+            final TextView says = new TextView(context);
+            says.setText(variable.example.isEmpty()
+                    ? context.getString(R.string.editor_variable_empty)
+                    : variable.example);
+            says.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+            says.setTextColor(com.google.android.material.color.MaterialColors.getColor(says,
+                    androidx.appcompat.R.attr.colorPrimary));
+            row.addView(says);
+            column.addView(row);
+            final String picked = variable.name;
+            row.setOnClickListener(v -> {
+                chosen.pick(picked);
+                if (open[0] != null) {
+                    open[0].dismiss();
+                }
+            });
         }
-        new MaterialAlertDialogBuilder(activity)
+        final ScrollView scroll = new ScrollView(context);
+        scroll.addView(column);
+        open[0] = new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.editor_variables)
-                .setItems(labels.toArray(new String[0]),
-                        (dialog, which) -> chosen.pick(all.get(which).name))
+                .setView(scroll)
+                .setNegativeButton(R.string.action_cancel, null)
                 .show();
+    }
+
+    /** What a group of variables is called, so the headings are words and not prefixes. */
+    private static String groupName(final Context context, final String prefix) {
+        switch (prefix) {
+            case "now": return context.getString(R.string.editor_group_now);
+            case "weather": return context.getString(R.string.editor_group_weather);
+            case "display": return context.getString(R.string.editor_group_display);
+            case "phone": return context.getString(R.string.editor_group_phone);
+            case "app": return context.getString(R.string.editor_group_app);
+            case "event": return context.getString(R.string.editor_group_event);
+            case "note": return context.getString(R.string.editor_group_note);
+            case "reading": return context.getString(R.string.editor_group_reading);
+            default: return context.getString(R.string.editor_group_other);
+        }
     }
 
     private interface Chosen {
@@ -227,19 +332,7 @@ final class DesignElementSheet {
     // ------------------------------------------------------------------ small builders
 
     private static String titleOf(final Context context, final String type) {
-        switch (type) {
-            case DesignSpec.Element.Type.TEXT: return context.getString(R.string.editor_text);
-            case DesignSpec.Element.Type.BOX: return context.getString(R.string.editor_box);
-            case DesignSpec.Element.Type.LINE: return context.getString(R.string.editor_line);
-            case DesignSpec.Element.Type.ICON: return context.getString(R.string.editor_icon);
-            case DesignSpec.Element.Type.WEATHER_ICON:
-                return context.getString(R.string.editor_weather_icon);
-            case DesignSpec.Element.Type.IMAGE: return context.getString(R.string.editor_image);
-            case DesignSpec.Element.Type.QR: return context.getString(R.string.editor_qr);
-            case DesignSpec.Element.Type.LIST: return context.getString(R.string.editor_list);
-            case DesignSpec.Element.Type.BARS: return context.getString(R.string.editor_bars);
-            default: return type;
-        }
+        return DesignKinds.name(context, type);
     }
 
     /** Two short fields on one line, each with its caption above it. */

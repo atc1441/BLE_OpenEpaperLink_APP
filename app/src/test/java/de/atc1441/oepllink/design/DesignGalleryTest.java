@@ -132,6 +132,97 @@ public class DesignGalleryTest {
         assertEquals("unreadable amount of ink:\n" + bad, 0, bad.length());
     }
 
+    /**
+     * Every kind of element, one to a card, drawn at every panel shape.
+     * <p>
+     * A kind that draws nothing is the one failure the overlap checks and the ink share of a
+     * whole design cannot see: a clock whose hands are off the face, a chart with no series,
+     * a bar that never fills. Each is given a card of its own and has to put ink on it. The
+     * picture is let off, because a test machine has no picture to show.
+     */
+    @Test
+    public void everyKindOfElementDrawsSomething() {
+        final StringBuilder bad = new StringBuilder();
+        final int[][] shapes = {{296, 128, 3, 4}, {152, 200, 3, 4}, {400, 300, 3, 4}};
+        for (final int[] shape : shapes) {
+            for (final DesignSpec design : oneOfEachKind()) {
+                if (design.id.contains("image")) {
+                    continue;
+                }
+                final Bitmap card = draw(design, shape);
+                final int[] pixels = new int[shape[0] * shape[1]];
+                card.getPixels(pixels, 0, shape[0], 0, 0, shape[0], shape[1]);
+                int ink = 0;
+                for (final int pixel : pixels) {
+                    if ((pixel & 0xffffff) != 0xffffff) {
+                        ink++;
+                    }
+                }
+                if (ink < 12) {
+                    bad.append(design.id).append(" at ").append(shape[0]).append('x')
+                            .append(shape[1]).append(" drew ").append(ink)
+                            .append(" pixels\n");
+                }
+            }
+        }
+        assertEquals("a kind of element that draws nothing:\n" + bad, 0, bad.length());
+    }
+
+    /** And the same cards onto a sheet, so the new kinds can be looked at. */
+    @Test
+    public void everyKindGoesOntoAContactSheet() throws Exception {
+        for (final int[] shape : new int[][]{{296, 128, 3, 4}, {152, 200, 3, 5}}) {
+            write(contactSheet(oneOfEachKind(), shape),
+                    String.format("kinds_%dx%d.png", shape[0], shape[1]));
+        }
+    }
+
+    /** One design per kind, each filling most of the panel so it can be seen. */
+    private List<DesignSpec> oneOfEachKind() {
+        final List<DesignSpec> designs = new ArrayList<>();
+        for (final String kind : DesignSpec.Element.Type.ALL) {
+            final DesignSpec design = new DesignSpec();
+            design.id = "kind_" + kind;
+            design.name = kind;
+            final DesignSpec.Element e = new DesignSpec.Element();
+            e.type = kind;
+            e.x = 6;
+            e.y = 10;
+            e.w = 88;
+            e.h = 76;
+            e.stroke = 1.2f;
+            switch (kind) {
+                case DesignSpec.Element.Type.TEXT:
+                    e.text = "{{weather.tempRound}}";
+                    break;
+                case DesignSpec.Element.Type.QR:
+                    e.text = "https://example.org";
+                    break;
+                case DesignSpec.Element.Type.ICON:
+                    e.icon = "battery";
+                    break;
+                case DesignSpec.Element.Type.LIST:
+                    e.source = "calendar";
+                    e.rows = 3;
+                    break;
+                case DesignSpec.Element.Type.PROGRESS:
+                    e.text = "{{display.battery}}";
+                    e.h = 20;
+                    break;
+                case DesignSpec.Element.Type.CHART:
+                    e.source = "hours.temp";
+                    e.rows = 12;
+                    e.fill = false;
+                    break;
+                default:
+                    break;
+            }
+            design.elements.add(e);
+            designs.add(design);
+        }
+        return designs;
+    }
+
     // ------------------------------------------------------------------ the plumbing
 
     private List<DesignSpec> all() {

@@ -80,6 +80,9 @@ public final class DesignBrief {
             }
             names.append('`').append(glyph.name().toLowerCase(Locale.ROOT)).append('`');
         }
+        for (final String named : de.atc1441.oepllink.oepl.card.OeplIcons.NAMED) {
+            names.append(", `").append(named).append('`');
+        }
         out.append(names).append("\n\n");
 
         if (current != null) {
@@ -139,8 +142,23 @@ public final class DesignBrief {
             + "      \"x\": 2, \"y\": 55, \"w\": 66, \"h\": 42 },\n"
             + "                            // source: calendar | notifications | readings |\n"
             + "                            //   forecast\n"
-            + "    { \"type\": \"bars\", \"x\": 2, \"y\": 70, \"w\": 96, \"h\": 28 }\n"
+            + "    { \"type\": \"bars\", \"x\": 2, \"y\": 70, \"w\": 96, \"h\": 28 },\n"
             + "                            // the rain of the hours ahead\n"
+            + "    { \"type\": \"circle\", \"x\": 86, \"y\": 4, \"w\": 10, \"h\": 16,\n"
+            + "      \"fill\": false, \"stroke\": 1 },\n"
+            + "    { \"type\": \"progress\", \"text\": \"{{display.battery}}\",\n"
+            + "      \"x\": 2, \"y\": 92, \"w\": 40, \"h\": 6, \"stroke\": 1 },\n"
+            + "                            // a bar filled to the figure its text reads,\n"
+            + "                            //   0 to 100; anything but a number stays empty\n"
+            + "    { \"type\": \"chart\", \"source\": \"hours.temp\", \"rows\": 12,\n"
+            + "      \"x\": 50, \"y\": 60, \"w\": 48, \"h\": 30, \"fill\": false },\n"
+            + "                            // source: hours.temp | hours.rain | days.max |\n"
+            + "                            //   days.min | days.rain. rows: how many points.\n"
+            + "                            //   fill true draws columns, false a line.\n"
+            + "    { \"type\": \"clock\", \"x\": 70, \"y\": 20, \"w\": 26, \"h\": 50,\n"
+            + "      \"stroke\": 1 },      // a face with hands, at the time it is drawn\n"
+            + "    { \"type\": \"moon\", \"x\": 90, \"y\": 70, \"w\": 8, \"h\": 16 }\n"
+            + "                            // the moon as it stands tonight\n"
             + "  ],\n"
             + "  \"portrait\": [\n"
             + "    // The same design arranged for a panel taller than it is wide. Send both.\n"
