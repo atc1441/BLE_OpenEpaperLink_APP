@@ -405,17 +405,30 @@
     <string name="var_greeting_day">Guten Tag</string>
     <string name="var_greeting_evening">Guten Abend</string>
     <!-- die Absturzberichte, die die App von sich selbst aufhebt -->
-    <string name="crash_title">Absturzberichte</string>
-    <string name="crash_summary">Letzter %1$s. Neueste zuerst.</string>
+    <string name="crash_title">Abstürze &amp; Diagnose</string>
+    <string name="crash_summary">Letzter Absturz %1$s. Der ganze Bericht steht unten.</string>
     <string name="crash_empty">Nichts da - die App ist nicht abgestürzt.</string>
+    <string name="crash_none_kept">Kein Absturz gespeichert. Der Bericht unten sagt trotzdem, wie die App beendet wurde.</string>
+    <string name="crash_building">Bericht wird erstellt ...</string>
+    <string name="crash_save">Bericht speichern</string>
+    <string name="crash_saved">Bericht gespeichert</string>
+    <string name="crash_save_failed">Bericht konnte nicht geschrieben werden</string>
     <string name="crash_share">Bericht senden</string>
     <string name="crash_clear">Löschen</string>
     <string name="crash_clear_confirm">Wirft die aufgehobenen Berichte weg. Vorher senden, falls sie noch gebraucht werden.</string>
     <string name="health_crash">Absturzbericht</string>
     <string name="health_crash_about">Die App hat unerwartet aufgehört und den Verlauf aufgehoben. Lohnt sich weiterzugeben.</string>
     <string name="health_crash_kept">vorhanden</string>
-    <string name="pref_app_crash_title">Absturzberichte</string>
-    <string name="pref_app_crash_summary">Letzter %1$s</string>
+    <string name="pref_app_crash_title">Abstürze &amp; Diagnose</string>
+    <string name="pref_app_crash_summary">Letzter Absturz %1$s</string>
+    <string name="pref_app_crash_none">Speichern oder senden, was die App über sich selbst weiß</string>
+    <string name="health_exit">Unerwartet beendet</string>
+    <string name="health_exit_about">Der letzte Lauf der App endete nicht von selbst. Der Bericht sagt, was mit ihr passiert ist.</string>
+    <string name="health_exit_crash">abgestürzt</string>
+    <string name="health_exit_native">Absturz (nativ)</string>
+    <string name="health_exit_frozen">eingefroren</string>
+    <string name="health_exit_memory">Speicher voll</string>
+    <string name="health_exit_killed">abgeschossen</string>
     <!-- die eigene Sicherung der App, anstelle der von Android -->
     <string name="pref_app_backup">Sicherung</string>
     <string name="pref_app_backup_save_title">Einrichtung sichern</string>

@@ -417,17 +417,30 @@
     <string name="var_greeting_day">Good afternoon</string>
     <string name="var_greeting_evening">Good evening</string>
     <!-- the crash reports the app keeps of itself -->
-    <string name="crash_title">Crash reports</string>
-    <string name="crash_summary">Newest one %1$s. Newest first.</string>
+    <string name="crash_title">Crashes &amp; diagnostics</string>
+    <string name="crash_summary">Newest crash %1$s. The whole report is below.</string>
     <string name="crash_empty">Nothing here - the app has not crashed.</string>
+    <string name="crash_none_kept">No crash kept. The report below still says how the app was stopped.</string>
+    <string name="crash_building">Putting the report together ...</string>
+    <string name="crash_save">Save report</string>
+    <string name="crash_saved">Report saved</string>
+    <string name="crash_save_failed">The report could not be written</string>
     <string name="crash_share">Send report</string>
     <string name="crash_clear">Delete</string>
     <string name="crash_clear_confirm">Throws the kept reports away. Send one on first if it is still wanted.</string>
     <string name="health_crash">Crash report</string>
     <string name="health_crash_about">The app stopped unexpectedly and kept the trace. Worth sending on.</string>
     <string name="health_crash_kept">kept</string>
-    <string name="pref_app_crash_title">Crash reports</string>
-    <string name="pref_app_crash_summary">Newest one %1$s</string>
+    <string name="pref_app_crash_title">Crashes &amp; diagnostics</string>
+    <string name="pref_app_crash_summary">Newest crash %1$s</string>
+    <string name="pref_app_crash_none">Save or send what the app knows about itself</string>
+    <string name="health_exit">Stopped unexpectedly</string>
+    <string name="health_exit_about">The app\'s last run did not end by itself. The report says what happened to it.</string>
+    <string name="health_exit_crash">crashed</string>
+    <string name="health_exit_native">native crash</string>
+    <string name="health_exit_frozen">frozen</string>
+    <string name="health_exit_memory">out of memory</string>
+    <string name="health_exit_killed">killed</string>
     <!-- the app's own backup, in place of the Android one -->
     <string name="pref_app_backup">Backup</string>
     <string name="pref_app_backup_save_title">Save setup</string>

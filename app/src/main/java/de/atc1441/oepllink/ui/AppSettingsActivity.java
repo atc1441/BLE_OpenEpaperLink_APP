@@ -83,11 +83,13 @@ public class AppSettingsActivity extends BaseActivity {
             }
             final Preference crash = findPreference("pref_app_crash");
             if (crash != null) {
-                // Only there when there is something to show, so the screen does not carry a
-                // row about crashes on a phone where the app has never crashed.
-                crash.setVisible(CrashLog.has(requireContext()));
-                crash.setSummary(getString(R.string.pref_app_crash_summary,
-                        Ago.of(requireContext(), CrashLog.when(requireContext()))));
+                // Always there, even with no crash kept. The ways this app vanishes most often -
+                // the system killing it, an ANR, a native crash in the Bluetooth stack - leave
+                // no trace of their own, and the report is the only place they can be read.
+                crash.setSummary(CrashLog.has(requireContext())
+                        ? getString(R.string.pref_app_crash_summary,
+                                Ago.of(requireContext(), CrashLog.when(requireContext())))
+                        : getString(R.string.pref_app_crash_none));
                 crash.setOnPreferenceClickListener(p -> {
                     startActivity(new Intent(requireContext(), CrashActivity.class));
                     return true;

@@ -89,6 +89,22 @@
         <activity android:name=".ui.HealthActivity" android:exported="false" />
         <activity android:name=".ui.AboutActivity" android:exported="false" />
         <activity android:name=".ui.CrashActivity" android:exported="false" />
+
+        <!--
+            Hands a written report to whatever the person picks to send it with. A report runs
+            to a hundred kilobytes once the app's own log is in it, which is more than an intent
+            carries as text - and as a file it arrives as an attachment, which is what anybody
+            wants from a phone that keeps crashing.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
         <activity android:name=".ui.DesignsActivity" android:exported="false" />
         <activity android:name=".ui.DesignEditorActivity" android:exported="false" />
         <activity android:name=".ui.OEPLDesignPickerActivity" android:exported="false" />

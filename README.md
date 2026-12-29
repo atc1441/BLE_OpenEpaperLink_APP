@@ -165,6 +165,16 @@ setting is in the way.
    and one to send it on. A crash on an alarm at four in the morning is a crash
    nobody sees, and Android's own copy of it needs a cable to read and is gone
    in a few days.
+9. **A report that says how the app was stopped.** A crash handler only sees the
+   app throwing. The more common ways an Android app disappears - the system
+   killing it, a hang, a native crash in the Bluetooth stack, the low memory
+   killer - leave no exception anywhere, which is exactly what "it crashes
+   sometimes" looks like. The app asks Android for the record of its own past
+   processes and puts it in one report, together with what it was doing at the
+   time: it keeps its own log on its own disk, because an app may not read the
+   system log, not even its own lines. The report is saved as a file or sent on
+   as an attachment, so a phone with no cable attached can still say what
+   happened. Settings -> Crashes & diagnostics.
 
 ## The cards
 

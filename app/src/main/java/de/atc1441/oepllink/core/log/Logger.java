@@ -43,7 +43,8 @@ public final class Logger {
     }
 
     private void emit(final int level, final String message, final Object... args) {
-        if (!Log.isLoggable(TAG, level) && level < Log.INFO) {
+        final boolean toLogcat = Log.isLoggable(TAG, level) || level >= Log.INFO;
+        if (!toLogcat && level < Log.DEBUG) {
             return;
         }
         Throwable thrown = null;
@@ -54,12 +55,30 @@ public final class Logger {
             System.arraycopy(args, 0, values, 0, values.length);
         }
         final String text = who + ": " + format(message, values);
+        // Also into the app's own journal, from debug up. Logcat is only readable with a cable
+        // attached; the journal is what comes back from a phone that is somewhere else.
+        if (level >= Log.DEBUG) {
+            Journal.add(letter(level), text, thrown);
+        }
+        if (!toLogcat) {
+            return;
+        }
         switch (level) {
             case Log.VERBOSE: Log.v(TAG, text, thrown); break;
             case Log.DEBUG: Log.d(TAG, text, thrown); break;
             case Log.INFO: Log.i(TAG, text, thrown); break;
             case Log.WARN: Log.w(TAG, text, thrown); break;
             default: Log.e(TAG, text, thrown); break;
+        }
+    }
+
+    private static String letter(final int level) {
+        switch (level) {
+            case Log.VERBOSE: return "V";
+            case Log.DEBUG: return "D";
+            case Log.INFO: return "I";
+            case Log.WARN: return "W";
+            default: return "E";
         }
     }
 

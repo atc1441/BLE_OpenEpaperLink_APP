@@ -12,6 +12,7 @@ import androidx.preference.PreferenceManager;
 import java.util.HashMap;
 import java.util.Map;
 
+import de.atc1441.oepllink.core.log.Journal;
 import de.atc1441.oepllink.core.log.Logger;
 import de.atc1441.oepllink.core.log.LoggerFactory;
 
@@ -41,6 +42,9 @@ public class App extends Application {
         super.onCreate();
         instance = this;
         // Before anything else, so that a crash on the way up is recorded too.
+        // The journal first: from here on every line the app logs is also on its own disk,
+        // which is the only place it can be read back from a phone without a cable.
+        Journal.open(this, CrashLog.version(this));
         CrashLog.install(this);
         createChannels();
         Displays.load(this);

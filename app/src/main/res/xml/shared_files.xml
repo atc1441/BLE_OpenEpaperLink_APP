@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The one folder the app hands out to other apps: the diagnostic reports it writes for sending
+    on. Nothing else of the app's own storage is reachable this way.
+-->
+<paths>
+    <cache-path name="reports" path="reports/" />
+</paths>

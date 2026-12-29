@@ -73,6 +73,15 @@ public final class CrashLog {
         out.println();
         out.flush();
 
+        // The journal holds what the app was doing in the seconds before this: get it onto
+        // the disk now, while there is still a process to do it with.
+        try {
+            de.atc1441.oepllink.core.log.Journal.add("E", "CrashLog: the app is going down", thrown);
+            de.atc1441.oepllink.core.log.Journal.flush();
+        } catch (final Throwable ignored) {
+            // never the reason a crash report is lost
+        }
+
         final String kept = read(context);
         final StringBuilder all = new StringBuilder(text.toString());
         if (!kept.isEmpty()) {
@@ -134,7 +143,8 @@ public final class CrashLog {
         return androidx.preference.PreferenceManager.getDefaultSharedPreferences(context);
     }
 
-    private static String version(@Nullable final Context context) {
+    /** What the app calls itself, for a report header. */
+    public static String version(@Nullable final Context context) {
         if (context == null) {
             return "?";
         }

@@ -16,6 +16,7 @@ import com.google.android.material.button.MaterialButton;
 import de.atc1441.oepllink.R;
 import de.atc1441.oepllink.core.AppPrefs;
 import de.atc1441.oepllink.core.CrashLog;
+import de.atc1441.oepllink.core.Diagnostics;
 import de.atc1441.oepllink.core.Permissions;
 import de.atc1441.oepllink.service.NotificationBridge;
 import de.atc1441.oepllink.service.OeplService;
@@ -58,6 +59,15 @@ public class HealthActivity extends BaseActivity {
                     known ? State.OPTIONAL : State.MISSING, R.string.health_crash_kept,
                     R.string.health_crash_read,
                     () -> startActivity(new Intent(this, CrashActivity.class)));
+        } else {
+            // No trace of our own, which is the usual case: the app was killed, frozen or went
+            // down in native code, and only Android's record of the last process says so.
+            final Diagnostics.Exit exit = Diagnostics.lastExit(this);
+            if (exit != null && exit.worthTelling()) {
+                row(R.string.health_exit, R.string.health_exit_about, R.drawable.ic_warn,
+                        State.OPTIONAL, exitWord(exit.kind), R.string.health_crash_read,
+                        () -> startActivity(new Intent(this, CrashActivity.class)));
+            }
         }
 
         row(R.string.health_bluetooth, R.string.health_bluetooth_about, R.drawable.ic_signal,
@@ -135,6 +145,17 @@ public class HealthActivity extends BaseActivity {
             }
         }
         return false;
+    }
+
+    /** The one word that goes in the status column for a run that ended badly. */
+    private static int exitWord(final int kind) {
+        switch (kind) {
+            case Diagnostics.Exit.KIND_CRASH: return R.string.health_exit_crash;
+            case Diagnostics.Exit.KIND_NATIVE: return R.string.health_exit_native;
+            case Diagnostics.Exit.KIND_FROZEN: return R.string.health_exit_frozen;
+            case Diagnostics.Exit.KIND_MEMORY: return R.string.health_exit_memory;
+            default: return R.string.health_exit_killed;
+        }
     }
 
     /**
