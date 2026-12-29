@@ -71,10 +71,31 @@ final class DesignElementSheet {
                             "{{" + name + "}}")));
         }
 
-        final EditText x = field(form, context, R.string.editor_field_x, number(element.x));
-        final EditText y = field(form, context, R.string.editor_field_y, number(element.y));
-        final EditText w = field(form, context, R.string.editor_field_w, number(element.w));
-        final EditText h = field(form, context, R.string.editor_field_h, number(element.h));
+        // Where the box is and how large it is: four short numbers that go in pairs. On a
+        // screen lying down each pair shares a line, which is the difference between a
+        // dialog somebody scrolls through and one they can see.
+        final boolean twoColumns = context.getResources().getBoolean(R.bool.form_two_columns);
+        final EditText x;
+        final EditText y;
+        final EditText w;
+        final EditText h;
+        if (twoColumns) {
+            final EditText[] place = pair(form, context,
+                    R.string.editor_field_x, number(element.x),
+                    R.string.editor_field_y, number(element.y));
+            x = place[0];
+            y = place[1];
+            final EditText[] size2 = pair(form, context,
+                    R.string.editor_field_w, number(element.w),
+                    R.string.editor_field_h, number(element.h));
+            w = size2[0];
+            h = size2[1];
+        } else {
+            x = field(form, context, R.string.editor_field_x, number(element.x));
+            y = field(form, context, R.string.editor_field_y, number(element.y));
+            w = field(form, context, R.string.editor_field_w, number(element.w));
+            h = field(form, context, R.string.editor_field_h, number(element.h));
+        }
 
         final EditText size = isText
                 ? field(form, context, R.string.editor_field_size, number(element.size)) : null;
@@ -219,6 +240,33 @@ final class DesignElementSheet {
             case DesignSpec.Element.Type.BARS: return context.getString(R.string.editor_bars);
             default: return type;
         }
+    }
+
+    /** Two short fields on one line, each with its caption above it. */
+    private static EditText[] pair(final LinearLayout form, final Context context,
+                                   final int leftLabel, final String leftValue,
+                                   final int rightLabel, final String rightValue) {
+        final LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        form.addView(row, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        final LinearLayout left = column(context, row, 0);
+        final LinearLayout right = column(context, row, dp(context, 12));
+        return new EditText[]{
+                field(left, context, leftLabel, leftValue),
+                field(right, context, rightLabel, rightValue)};
+    }
+
+    private static LinearLayout column(final Context context, final LinearLayout row,
+                                       final int gap) {
+        final LinearLayout column = new LinearLayout(context);
+        column.setOrientation(LinearLayout.VERTICAL);
+        final LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        params.setMarginStart(gap);
+        row.addView(column, params);
+        return column;
     }
 
     private static EditText field(final LinearLayout form, final Context context,

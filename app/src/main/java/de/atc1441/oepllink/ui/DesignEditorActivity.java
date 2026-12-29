@@ -58,6 +58,13 @@ public class DesignEditorActivity extends BaseActivity {
     }
 
     @Override
+    protected boolean contentIsAColumn() {
+        // This one uses the width: lying down the panel is beside its elements, not above
+        // them, so holding it to a column would throw away the room that arrangement needs.
+        return false;
+    }
+
+    @Override
     protected void onCreate(@Nullable final Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_design_editor);

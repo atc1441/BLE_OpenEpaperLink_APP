@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- How wide a screenful of content may become before it is held back and centred. Zero
+         means no limit, which is what a phone held upright wants: there the width is already
+         a column. The landscape value is in values-land. -->
+    <dimen name="content_most_wide">0dp</dimen>
+
+    <!-- How tall a preview of a panel may become, as a share of the screen. A picture of an
+         e-paper panel is drawn at the panel's own shape, and a tall panel drawn to the full
+         width of the screen is taller than the screen - so it is held to this and the width
+         follows. -->
+    <item name="preview_most_high" format="float" type="dimen">0.36</item>
+
+    <!-- And the same for the editor's own preview, which is pinned above the element list
+         rather than scrolling with it, so it has to leave the list something. -->
+    <item name="editor_most_high" format="float" type="dimen">0.36</item>
+</resources>

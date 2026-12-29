@@ -58,9 +58,12 @@
                 app:icon="@drawable/ic_more" />
         </LinearLayout>
 
+        <!-- Sized to the panel's own shape in code; see PanelImage.shape. -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/design_frame"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="8dp"
             app:cardCornerRadius="8dp"
             app:cardElevation="0dp"
@@ -70,11 +73,10 @@
             <ImageView
                 android:id="@+id/design_preview"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:adjustViewBounds="true"
+                android:layout_height="match_parent"
                 android:background="#FFFFFFFF"
                 android:contentDescription="@string/designs_preview"
-                android:scaleType="fitCenter" />
+                android:scaleType="fitXY" />
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -28,16 +28,22 @@
                     android:text="@string/oepl_image_preview_title"
                     android:textStyle="bold" />
 
-                <ImageView
-                    android:id="@+id/oepl_image_preview"
+                <!-- Given the panel's shape in code; see PanelImage.shape. -->
+                <FrameLayout
+                    android:id="@+id/oepl_image_preview_frame"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:adjustViewBounds="true"
-                    android:background="#ffffff"
-                    android:contentDescription="@string/oepl_image_preview_title"
-                    android:padding="3dp"
-                    android:scaleType="fitCenter" />
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp">
+
+                    <ImageView
+                        android:id="@+id/oepl_image_preview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="#ffffff"
+                        android:contentDescription="@string/oepl_image_preview_title"
+                        android:scaleType="fitXY" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/oepl_image_note"

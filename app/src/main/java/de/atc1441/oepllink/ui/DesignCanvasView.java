@@ -130,8 +130,12 @@ public class DesignCanvasView extends View {
             // leaves it the shape it is. The ceiling is a third of the screen rather than
             // more, because the panel no longer scrolls away: it sits above the list for as
             // long as the screen is open, and the list needs room of its own under it.
+            // Lying down it may have most of the height instead, because there the list is
+            // beside it rather than under it - see res/values-land.
+            final android.util.TypedValue share = new android.util.TypedValue();
+            getResources().getValue(de.atc1441.oepllink.R.dimen.editor_most_high, share, true);
             final int ceiling = Math.round(
-                    getResources().getDisplayMetrics().heightPixels * 0.36f);
+                    getResources().getDisplayMetrics().heightPixels * share.getFloat());
             if (height > ceiling) {
                 height = ceiling;
                 width = Math.max(1, Math.round(

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lying down, the screen is far wider than a line of text wants to be: a row of label
+         and value stretched across it leaves half a hand's width of nothing in the middle and
+         is read by travelling. The content is held to a column and centred instead. -->
+    <dimen name="content_most_wide">600dp</dimen>
+
+    <!-- And far shorter, so a preview may take half of it rather than a third. -->
+    <item name="preview_most_high" format="float" type="dimen">0.42</item>
+
+    <!-- Lying down the editor puts the panel beside the list rather than above it, so the
+         panel may take most of the height. -->
+    <item name="editor_most_high" format="float" type="dimen">0.46</item>
+</resources>

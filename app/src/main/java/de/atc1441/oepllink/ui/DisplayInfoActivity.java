@@ -251,20 +251,23 @@ public class DisplayInfoActivity extends BaseActivity {
     }
 
     private void showPreview() {
+        final View frame = findViewById(R.id.oepl_info_preview_frame);
         final File file = OEPLStatusStore.previewFile(this, device.getAddress());
         if (!file.exists()) {
-            preview.setVisibility(View.GONE);
+            frame.setVisibility(View.GONE);
             previewNote.setText(R.string.oepl_info_no_preview);
             return;
         }
         final Bitmap bitmap = OEPLStatusStore.readPreview(this, device.getAddress());
         if (bitmap == null) {
-            preview.setVisibility(View.GONE);
+            frame.setVisibility(View.GONE);
             previewNote.setText(R.string.oepl_info_no_preview);
             return;
         }
+        frame.setVisibility(View.VISIBLE);
         preview.setVisibility(View.VISIBLE);
         PanelImage.show(preview, bitmap);
+        PanelImage.shape(frame, bitmap);
         previewNote.setText(getString(R.string.oepl_info_preview_note,
                 bitmap.getWidth() + "x" + bitmap.getHeight(),
                 ago(file.lastModified())));

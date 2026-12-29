@@ -93,6 +93,15 @@ and the phone can reach the access point.
 - **Firmware updates over the air**, one display or several.
 - **Home Assistant**: pick entities out of your instance, grouped by area, and
   put them on a panel.
+- **Held sideways it is laid out sideways.** A screen turned on its side is twice
+  as wide and half as tall, which is not the shape anything here was drawn for:
+  the list of displays stands in two columns, the editor puts the panel beside
+  its elements instead of above them, the four numbers of a box share two lines
+  rather than four, and every preview of a panel is given the panel's own shape
+  and a ceiling of half the height, so a picture of a tag no longer fills the
+  screen on its own. Pages that are mostly words are held to a column and
+  centred, because a line of text pulled across the full width is read by
+  travelling.
 - **English and German**, everywhere.
 
 ## Staying alive in the background

@@ -8,7 +8,6 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -93,9 +92,6 @@ public class OEPLDesignPickerActivity extends BaseActivity {
             this.group = group;
         }
     }
-
-    /** How tall a preview may become, so a tall panel does not fill the screen on its own. */
-    private static final float TALLEST_PREVIEW_DP = 300f;
 
     private OeplDisplay device;
     private LinearLayout list;
@@ -281,7 +277,7 @@ public class OEPLDesignPickerActivity extends BaseActivity {
         }
         if (preview != null) {
             PanelImage.show(image, preview);
-            shape(row, preview);
+            PanelImage.shape(row.findViewById(R.id.oepl_design_frame), preview);
         } else {
             row.findViewById(R.id.oepl_design_frame).setVisibility(View.GONE);
         }
@@ -341,7 +337,7 @@ public class OEPLDesignPickerActivity extends BaseActivity {
                 final ImageView image = row.findViewById(R.id.oepl_design_preview);
                 row.findViewById(R.id.oepl_design_frame).setVisibility(View.VISIBLE);
                 PanelImage.show(image, drawn);
-                shape(row, drawn);
+                PanelImage.shape(row.findViewById(R.id.oepl_design_frame), drawn);
             });
         }, "oepl-design-redraw");
         thread.setDaemon(true);
@@ -350,41 +346,6 @@ public class OEPLDesignPickerActivity extends BaseActivity {
         if (content.equals(OEPLPrefs.contentType(prefs))) {
             UpdateScheduler.requestUpdateNow(this, device);
         }
-    }
-
-    /**
-     * Gives the frame around a preview the panel's own shape.
-     * <p>
-     * The picture used to sit centred in a box as wide as the card, which meant a tall panel
-     * was drawn inside a white rectangle far wider than the panel is. On a screen whose one
-     * job is to say what the panel will look like, that white is a lie: it reads as part of
-     * the picture. The frame is now exactly as large as the panel allows - the width of the
-     * card, or less when the panel is tall enough to run into the height limit - so the white
-     * is the panel and nothing else, and the shapes of 296x128 and 152x200 differ at a glance.
-     */
-    private void shape(final View row, final Bitmap panel) {
-        final View frame = row.findViewById(R.id.oepl_design_frame);
-        final int pw = panel.getWidth();
-        final int ph = panel.getHeight();
-        if (pw <= 0 || ph <= 0) {
-            return;
-        }
-        frame.post(() -> {
-            final ViewGroup parent = (ViewGroup) frame.getParent();
-            final ViewGroup.MarginLayoutParams lp =
-                    (ViewGroup.MarginLayoutParams) frame.getLayoutParams();
-            final int room = parent.getWidth() - parent.getPaddingLeft()
-                    - parent.getPaddingRight() - lp.leftMargin - lp.rightMargin;
-            if (room <= 0) {
-                return;
-            }
-            final float tallest = TALLEST_PREVIEW_DP
-                    * getResources().getDisplayMetrics().density;
-            final float scale = Math.min(room / (float) pw, tallest / ph);
-            lp.width = Math.max(1, Math.round(pw * scale));
-            lp.height = Math.max(1, Math.round(ph * scale));
-            frame.setLayoutParams(lp);
-        });
     }
 
     /** Hides or shows one line for the filter at the top. */

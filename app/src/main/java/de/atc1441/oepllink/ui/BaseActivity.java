@@ -170,6 +170,7 @@ public abstract class BaseActivity extends AppCompatActivity {
     public void setContentView(@LayoutRes final int layout) {
         content.removeAllViews();
         LayoutInflater.from(this).inflate(layout, content, true);
+        holdToAColumn();
     }
 
     @Override
@@ -177,6 +178,40 @@ public abstract class BaseActivity extends AppCompatActivity {
         content.removeAllViews();
         content.addView(view, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        holdToAColumn();
+    }
+
+    /**
+     * Whether this screen wants its content held to a column when the phone is lying down.
+     * <p>
+     * Nearly all of them do: a row of label and value pulled across a screen twice as wide as
+     * it is tall is read by travelling from one side to the other, and a paragraph that wide
+     * loses its place at every line. A screen that puts two things side by side instead - the
+     * editor, with the panel beside its elements - says no, because it is using the width.
+     */
+    protected boolean contentIsAColumn() {
+        return true;
+    }
+
+    /**
+     * Holds the content to a readable width and centres it, when there is more width than it
+     * can use. In portrait the limit is nought, which means no limit at all, so nothing here
+     * changes a phone held upright.
+     */
+    private void holdToAColumn() {
+        if (!contentIsAColumn() || content.getChildCount() != 1) {
+            return;
+        }
+        final int most = getResources().getDimensionPixelSize(R.dimen.content_most_wide);
+        if (most <= 0) {
+            return;
+        }
+        final View child = content.getChildAt(0);
+        final FrameLayout.LayoutParams params =
+                (FrameLayout.LayoutParams) child.getLayoutParams();
+        params.width = Math.min(most, getResources().getDisplayMetrics().widthPixels);
+        params.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        child.setLayoutParams(params);
     }
 
     protected ViewGroup contentFrame() {

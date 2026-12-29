@@ -366,13 +366,16 @@ public class OEPLImageActivity extends BaseActivity {
         if (stopped || isFinishing()) {
             return;
         }
+        final View frame = findViewById(R.id.oepl_image_preview_frame);
         if (card == null) {
-            preview.setVisibility(View.GONE);
+            frame.setVisibility(View.GONE);
             note.setText(R.string.oepl_image_none);
             return;
         }
+        frame.setVisibility(View.VISIBLE);
         preview.setVisibility(View.VISIBLE);
         PanelImage.show(preview, card);
+        PanelImage.shape(frame, card);
         final String source = CardContentFactory.IMAGE_URL.equals(
                 OEPLPrefs.contentType(prefs()))
                 ? OEPLPrefs.imageUrl(prefs()) : OEPLPrefs.imageUri(prefs());

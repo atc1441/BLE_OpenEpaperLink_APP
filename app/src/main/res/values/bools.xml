@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Whether a form may put two short fields side by side. Not upright: there a line is
+         only as wide as a thumb, and two fields on it would be two cramped fields. -->
+    <bool name="form_two_columns">false</bool>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lying down there is width to spare and hardly any height, so the pairs that belong
+         together - left and top, width and height - share a line and the dialog is half as
+         tall. -->
+    <bool name="form_two_columns">true</bool>
+</resources>

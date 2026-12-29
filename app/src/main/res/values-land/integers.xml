@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lying down a card the full width of the screen is mostly the gap between its name
+         and its picture, and three of them fill the screen. Two columns put four in front
+         of you and give each one the shape it has upright. -->
+    <integer name="display_columns">2</integer>
+</resources>

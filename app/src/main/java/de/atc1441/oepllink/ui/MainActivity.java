@@ -72,6 +72,13 @@ public class MainActivity extends BaseActivity {
     private Set<String> picked;
 
     @Override
+    protected boolean contentIsAColumn() {
+        // The list of displays uses the width instead: lying down it stands in two columns,
+        // which is four cards in front of you rather than one and a half.
+        return false;
+    }
+
+    @Override
     protected void onCreate(@Nullable final Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_displays);
@@ -80,7 +87,12 @@ public class MainActivity extends BaseActivity {
         list = findViewById(R.id.displays_list);
         empty = findViewById(R.id.displays_empty);
         refresh = findViewById(R.id.displays_refresh);
-        list.setLayoutManager(new LinearLayoutManager(this));
+        // One column upright, two lying down: the number comes from the resources, so it
+        // follows the screen rather than a guess made here.
+        final int columns = getResources().getInteger(R.integer.display_columns);
+        list.setLayoutManager(columns > 1
+                ? new androidx.recyclerview.widget.GridLayoutManager(this, columns)
+                : new LinearLayoutManager(this));
         list.setAdapter(adapter);
         dragging.attachToRecyclerView(list);
 
@@ -357,6 +369,20 @@ public class MainActivity extends BaseActivity {
      */
     private final ItemTouchHelper dragging = new ItemTouchHelper(
             new ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
+                @Override
+                public int getMovementFlags(@NonNull final RecyclerView view,
+                        @NonNull final RecyclerView.ViewHolder held) {
+                    // In two columns a card's neighbour is as often beside it as under it,
+                    // and a drag that may only go up and down cannot reach it.
+                    final boolean grid = view.getLayoutManager()
+                            instanceof androidx.recyclerview.widget.GridLayoutManager;
+                    final int drag = grid
+                            ? ItemTouchHelper.UP | ItemTouchHelper.DOWN
+                                    | ItemTouchHelper.START | ItemTouchHelper.END
+                            : ItemTouchHelper.UP | ItemTouchHelper.DOWN;
+                    return makeMovementFlags(drag, 0);
+                }
+
                 @Override
                 public boolean isLongPressDragEnabled() {
                     // In the manual order a long press is how a card is picked up and moved,

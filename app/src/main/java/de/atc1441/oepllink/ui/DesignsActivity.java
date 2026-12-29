@@ -123,8 +123,12 @@ public class DesignsActivity extends BaseActivity {
                     detailOf(design));
             final ImageView preview = row.findViewById(R.id.design_preview);
             final Bitmap card = render(design);
+            final View frame = row.findViewById(R.id.design_frame);
             if (card != null) {
                 PanelImage.show(preview, card);
+                PanelImage.shape(frame, card);
+            } else {
+                frame.setVisibility(View.GONE);
             }
             row.setOnClickListener(v -> edit(design));
             row.findViewById(R.id.design_more).setOnClickListener(
