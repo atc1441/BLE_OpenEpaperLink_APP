@@ -46,16 +46,17 @@ jobs:
       # number that reliably climbs here is the run number. build.gradle.kts
       # reads both from the environment, so nothing in the tree is rewritten and
       # a build made here and one made by hand stay the same build.
-      # The run number is the version. The offset is 1010 rather than 1000 because
-      # builds made by hand during development already occupied codes up to 1013 on
+      # The run number is the version. The offset is 1100 rather than 1000 because
+      # builds made by hand during development already occupied codes up to 1060 on
       # a real phone, and Android refuses to install anything with a lower code than
-      # what is already there. Raising the floor once costs nothing and spares
-      # anybody holding such a build from having to uninstall to move on.
+      # what is already there - the only way out of that is uninstalling, which
+      # takes the displays with it. Raising the floor once costs nothing and spares
+      # anybody holding such a build from having to.
       - name: Pick version
         id: version
         run: |
           set -euo pipefail
-          echo "code=$(( ${{ github.run_number }} + 1010 ))" >> "$GITHUB_OUTPUT"
+          echo "code=$(( ${{ github.run_number }} + 1100 ))" >> "$GITHUB_OUTPUT"
           echo "name=1.0.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
 
       # Instrumented tests need a device, so only the JVM ones run here. They
