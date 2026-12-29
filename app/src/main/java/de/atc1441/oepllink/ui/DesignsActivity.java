@@ -160,12 +160,8 @@ public class DesignsActivity extends BaseActivity {
     @Nullable
     private Bitmap render(final DesignSpec design) {
         final OeplDisplay display = displayOrFirst();
-        if (display == null) {
-            return null;
-        }
         try {
-            final android.content.SharedPreferences prefs =
-                    App.getDeviceSpecificSharedPrefs(display.getAddress());
+            final android.content.SharedPreferences prefs = SamplePanel.prefsOf(this, display);
             final int[] panel = OEPLCardPreview.panelSize(prefs);
             return OEPLCardPreview.render(this, display, prefs,
                     new DesignCard(design, new DesignData(this, display, prefs)),
@@ -175,14 +171,18 @@ public class DesignsActivity extends BaseActivity {
         }
     }
 
-    @Nullable
+    /**
+     * The panel these designs are drawn against: the display this screen was opened from, any
+     * display at all, or the stand-in while nothing is paired - without it this list had no
+     * pictures on it, which is no way to choose a design.
+     */
     private OeplDisplay displayOrFirst() {
         final OeplDisplay own = display();
         if (own != null) {
             return own;
         }
         final List<OeplDisplay> all = de.atc1441.oepllink.core.Displays.all();
-        return all.isEmpty() ? null : all.get(0);
+        return all.isEmpty() ? SamplePanel.display(this) : all.get(0);
     }
 
     private void more(final View anchor, final DesignSpec design) {
@@ -231,7 +231,9 @@ public class DesignsActivity extends BaseActivity {
         final Intent intent = new Intent(this, DesignEditorActivity.class)
                 .putExtra(DesignEditorActivity.EXTRA_DESIGN, design.id);
         final OeplDisplay display = displayOrFirst();
-        if (display != null) {
+        // The stand-in is not handed on: the editor works that out for itself, and an
+        // address nothing answers to has no business travelling in an intent.
+        if (!SamplePanel.is(display)) {
             intent.putExtra(EXTRA_ADDRESS, display.getAddress());
         }
         startActivity(intent);
@@ -239,7 +241,8 @@ public class DesignsActivity extends BaseActivity {
 
     private void use(final DesignSpec design) {
         final OeplDisplay display = displayOrFirst();
-        if (display == null) {
+        if (SamplePanel.is(display)) {
+            Notify.toast(getString(R.string.designs_no_display), 3000, Notify.WARN);
             return;
         }
         App.getDeviceSpecificSharedPrefs(display.getAddress()).edit()
@@ -265,12 +268,8 @@ public class DesignsActivity extends BaseActivity {
      */
     private void shareBrief(@Nullable final DesignSpec design) {
         final OeplDisplay display = displayOrFirst();
-        if (display == null) {
-            return;
-        }
         final DesignData data = DesignData.of(this, display);
-        final int[] panel = OEPLCardPreview.panelSize(
-                App.getDeviceSpecificSharedPrefs(display.getAddress()));
+        final int[] panel = OEPLCardPreview.panelSize(SamplePanel.prefsOf(this, display));
         data.panelWidth = panel[0];
         data.panelHeight = panel[1];
         data.panelColors = panel[2];
@@ -353,12 +352,8 @@ public class DesignsActivity extends BaseActivity {
 
     /** The elements of the side the display this screen previews against would use. */
     private java.util.List<DesignSpec.Element> shownSide(final DesignSpec design) {
-        final OeplDisplay display = displayOrFirst();
-        if (display == null) {
-            return design.elements;
-        }
         final int[] panel = de.atc1441.oepllink.oepl.OEPLCardPreview.panelSize(
-                App.getDeviceSpecificSharedPrefs(display.getAddress()));
+                SamplePanel.prefsOf(this, displayOrFirst()));
         return design.forPanel(panel[0], panel[1]);
     }
 

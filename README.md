@@ -78,6 +78,12 @@ and the phone can reach the access point.
   under it on a tall one. The editor has a Wide/Tall switch, previews the side
   you are working on at that shape, and offers to start the second side from the
   first.
+- **The designer works before the first tag arrives.** With nothing paired yet
+  there was no panel to draw against, so the list of designs had no pictures on
+  it and the editor opened on a blank white rectangle. It now falls back to a
+  stand-in panel, a 2.9 inch three colour tag, and everything draws: previews,
+  outlines, the quantiser, the lot. The moment a real display is paired, that
+  one is used instead.
 - **Figures are dialled, not typed.** Tap an element and a sheet comes up from
   the bottom with the panel still in view above it: a slider for each figure
   between a minus and a plus that run while held, the reading above it, and the

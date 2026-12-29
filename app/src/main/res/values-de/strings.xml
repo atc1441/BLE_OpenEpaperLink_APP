@@ -273,6 +273,8 @@
     <string name="editor_place_fill">Ganzes Panel</string>
     <string name="oepl_info_preview_tap_edit">Bild antippen, um dieses Design im Editor zu öffnen.</string>
     <string name="oepl_info_preview_tap_pick">Bild antippen, um ein Design auf dieses Panel zu legen.</string>
+    <string name="editor_sample_panel">Beispielpanel</string>
+    <string name="designs_no_display">Noch kein Display gekoppelt, es gibt also nichts, worauf es gelegt werden könnte. Die Designs bleiben erhalten.</string>
     <string name="editor_drag_hint">Element ziehen zum Verschieben, an der Ecke ziehen zum Größe ändern. Antippen öffnet die Regler.</string>
     <string name="pref_app_ap">Access Point</string>
     <string name="pref_app_ap_url_title">Adresse des Access Points</string>

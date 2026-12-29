@@ -285,6 +285,8 @@
     <string name="editor_place_fill">Whole panel</string>
     <string name="oepl_info_preview_tap_edit">Tap the picture to open this design in the editor.</string>
     <string name="oepl_info_preview_tap_pick">Tap the picture to put a design on this panel.</string>
+    <string name="editor_sample_panel">Sample panel</string>
+    <string name="designs_no_display">No display paired yet, so there is nothing to put it on. The designs keep.</string>
     <string name="editor_drag_hint">Drag an element to move it; drag its corner to resize. Tapping it opens the sliders.</string>
     <string name="pref_app_ap">Access point</string>
     <string name="pref_app_ap_url_title">Access point address</string>

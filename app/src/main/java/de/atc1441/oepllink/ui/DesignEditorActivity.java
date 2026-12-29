@@ -170,11 +170,7 @@ public class DesignEditorActivity extends BaseActivity {
     /** The side the display this is being previewed against would ask for. */
     private boolean startingSide() {
         final OeplDisplay display = displayOrFirst();
-        if (display == null) {
-            return false;
-        }
-        final int[] panel = OEPLCardPreview.panelSize(
-                App.getDeviceSpecificSharedPrefs(display.getAddress()));
+        final int[] panel = OEPLCardPreview.panelSize(SamplePanel.prefsOf(this, display));
         final boolean panelIsTall = panel[1] > panel[0];
         // and if that side is empty, the one that actually has something in it
         return panelIsTall && design.has(true) || panelIsTall && !design.has(false);
@@ -327,11 +323,7 @@ public class DesignEditorActivity extends BaseActivity {
 
     private void drawPreview() {
         final OeplDisplay display = displayOrFirst();
-        if (display == null) {
-            return;
-        }
-        final SharedPreferences prefs =
-                App.getDeviceSpecificSharedPrefs(display.getAddress());
+        final SharedPreferences prefs = SamplePanel.prefsOf(this, display);
         final int[] panel = OEPLCardPreview.panelSize(prefs);
         // The side being worked on decides the shape of the preview, not the display: a tall
         // arrangement has to be seen on a tall panel even while the tag in the room is wide.
@@ -357,14 +349,18 @@ public class DesignEditorActivity extends BaseActivity {
         }
     }
 
-    @Nullable
+    /**
+     * The panel this design is being drawn against: the display this screen was opened from,
+     * any display at all, or - with nothing paired yet - the stand-in, so that the editor
+     * works on the day the app is installed rather than only after the first tag arrives.
+     */
     private OeplDisplay displayOrFirst() {
         final OeplDisplay own = display();
         if (own != null) {
             return own;
         }
         final List<OeplDisplay> all = de.atc1441.oepllink.core.Displays.all();
-        return all.isEmpty() ? null : all.get(0);
+        return all.isEmpty() ? SamplePanel.display(this) : all.get(0);
     }
 
     private String titleOf(final DesignSpec.Element element) {
@@ -500,7 +496,9 @@ public class DesignEditorActivity extends BaseActivity {
     private void use() {
         save();
         final OeplDisplay display = displayOrFirst();
-        if (display == null) {
+        // The stand-in is a drawing board, not a display: there is nothing to send to.
+        if (SamplePanel.is(display)) {
+            Notify.toast(getString(R.string.designs_no_display), 3000, Notify.WARN);
             return;
         }
         App.getDeviceSpecificSharedPrefs(display.getAddress()).edit()
@@ -525,9 +523,8 @@ public class DesignEditorActivity extends BaseActivity {
                                         design.name + ".oepldesign.json")
                                 .putExtra(Intent.EXTRA_TEXT, design.toPrettyJson()),
                                 getString(R.string.designs_export)));
-                    } else if (display != null) {
-                        final SharedPreferences prefs =
-                                App.getDeviceSpecificSharedPrefs(display.getAddress());
+                    } else {
+                        final SharedPreferences prefs = SamplePanel.prefsOf(this, display);
                         final int[] panel = OEPLCardPreview.panelSize(prefs);
                         final DesignData data = new DesignData(this, display, prefs);
                         data.panelWidth = panel[0];
