@@ -233,11 +233,17 @@ public final class SettingsCustomizer {
         }
         // A design written by hand is not one of the entries in that list, so the list had
         // nothing to show for it and said "not set" over a display that was quite plainly set.
-        if (DesignStore.isDesign(content)) {
-            final Preference picked = handler.findPreference(OEPLPrefs.PREF_CONTENT);
-            final DesignSpec design = DesignStore.forContent(context, content);
-            if (picked != null && design != null) {
-                picked.setSummary(design.name);
+        final Preference picked = handler.findPreference(OEPLPrefs.PREF_CONTENT);
+        final DesignSpec design = DesignStore.isDesign(content)
+                ? DesignStore.forContent(context, content) : null;
+        if (picked != null) {
+            if (design != null) {
+                ownSummary(picked, design.name);
+            } else {
+                // Back to one of the entries in the list, so the list says what it is set to
+                // again. The same preference object lives as long as the screen does, so a
+                // design name left on it would otherwise sit over a quite different setting.
+                listSummary(picked);
             }
         }
         summary(handler, SCREEN_POWER, entry(handler, OEPLPrefs.PREF_ADV_INTERVAL));
@@ -265,7 +271,32 @@ public final class SettingsCustomizer {
                          final String value) {
         final Preference preference = handler.findPreference(key);
         if (preference != null && value != null && !value.isEmpty()) {
-            preference.setSummary(value);
+            ownSummary(preference, value);
+        }
+    }
+
+    /**
+     * Puts our own text on a preference, whatever the preference had in mind.
+     * <p>
+     * A list that was given {@code useSimpleSummaryProvider} in the layout answers
+     * {@code setSummary} with {@code IllegalStateException: Preference already has a
+     * SummaryProvider set} - it refuses to be told, because it means to say which entry it is
+     * on. That threw the app out of the display settings every single time, on any display
+     * whose content was a design, since a design is not one of the entries and the app has to
+     * fill the line in itself. Dropping the provider first is what makes the line ours.
+     */
+    static void ownSummary(final Preference preference, final CharSequence text) {
+        if (preference.getSummaryProvider() != null) {
+            preference.setSummaryProvider(null);
+        }
+        preference.setSummary(text);
+    }
+
+    /** Hands a list back the job of saying which of its entries it is set to. */
+    static void listSummary(final Preference preference) {
+        if (preference instanceof ListPreference && preference.getSummaryProvider() == null) {
+            ((ListPreference) preference).setSummaryProvider(
+                    ListPreference.SimpleSummaryProvider.getInstance());
         }
     }
 
