@@ -1,0 +1,159 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_state",
+  "name": "The state of things",
+  "author": "BLE OpenEPaperLink",
+  "note": "The poll as columns beside what is being written about it. The line at the foot credits whoever published the figures and belongs there.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 13,
+      "color": "accent",
+      "fill": true
+    },
+    {
+      "type": "text",
+      "x": 2,
+      "y": 0,
+      "w": 54,
+      "h": 13,
+      "text": "{{poll.parliament}}",
+      "size": 72,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "x": 56,
+      "y": 0,
+      "w": 42,
+      "h": 13,
+      "text": "{{poll.date}}",
+      "size": 68,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "chart",
+      "x": 3,
+      "y": 17,
+      "w": 28,
+      "h": 50,
+      "source": "polls",
+      "rows": 5,
+      "fill": true,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 69,
+      "w": 28,
+      "h": 12,
+      "text": "{{poll.lead}} {{poll.1.value}}",
+      "size": 62,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "list",
+      "x": 34,
+      "y": 16,
+      "w": 63,
+      "h": 68,
+      "source": "news",
+      "rows": 4
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 88,
+      "w": 94,
+      "h": 10,
+      "text": "{{poll.institute}} - {{poll.source}}",
+      "size": 62,
+      "valign": "middle"
+    }
+  ],
+  "portrait": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 9,
+      "color": "accent",
+      "fill": true
+    },
+    {
+      "type": "text",
+      "x": 2,
+      "y": 0,
+      "w": 56,
+      "h": 9,
+      "text": "{{poll.parliament}}",
+      "size": 70,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "x": 58,
+      "y": 0,
+      "w": 40,
+      "h": 9,
+      "text": "{{poll.date}}",
+      "size": 66,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "chart",
+      "x": 3,
+      "y": 12,
+      "w": 94,
+      "h": 22,
+      "source": "polls",
+      "rows": 5,
+      "fill": true,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 36,
+      "w": 94,
+      "h": 9,
+      "text": "{{poll.lead}} {{poll.1.value}}",
+      "size": 70,
+      "valign": "middle"
+    },
+    {
+      "type": "list",
+      "x": 3,
+      "y": 48,
+      "w": 94,
+      "h": 42,
+      "source": "news",
+      "rows": 4
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 92,
+      "w": 94,
+      "h": 7,
+      "text": "{{poll.institute}} - {{poll.source}}",
+      "size": 62,
+      "valign": "middle"
+    }
+  ]
+}

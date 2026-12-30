@@ -569,4 +569,14 @@
     <string name="sample_pollen_note">Hake deine Allergien unter Inhalte an, dann stehen sie hier.</string>
     <string name="sample_world">Die Welt heute früh</string>
     <string name="sample_world_note">Eine Schlagzeile, zwei Kurse und der Pollenflug auf einem Panel.</string>
+    <string name="sample_morning">Guten Morgen</string>
+    <string name="sample_morning_note">Gruß, Himmel, die erste Schlagzeile und was ansteht. Der Gruß richtet sich von selbst nach der Uhrzeit.</string>
+    <string name="sample_frontpage">Titelseite</string>
+    <string name="sample_frontpage_note">Zwei Schlagzeilen und zwei Kurse, wie eine einmal gefaltete Zeitung.</string>
+    <string name="sample_outside">Rausgehen</string>
+    <string name="sample_outside_note">Was man an der Tür prüft: wie warm, was fällt, was in der Luft liegt.</string>
+    <string name="sample_wallboard">Wandzeitung</string>
+    <string name="sample_wallboard_note">Uhr, Himmel, eine Schlagzeile und die Kurse, je eins pro Viertel.</string>
+    <string name="sample_state">Die Lage</string>
+    <string name="sample_state_note">Die Umfrage als Balken neben dem, was dazu geschrieben wird.</string>
 </resources>

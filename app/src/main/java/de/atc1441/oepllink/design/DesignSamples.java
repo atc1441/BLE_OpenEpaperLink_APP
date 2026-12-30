@@ -76,6 +76,11 @@ public final class DesignSamples {
             "sample_sunday",
             "sample_pollen",
             "sample_world",
+            "sample_morning",
+            "sample_frontpage",
+            "sample_outside",
+            "sample_wallboard",
+            "sample_state",
     };
 
     /**
@@ -116,6 +121,11 @@ public final class DesignSamples {
             R.string.sample_sunday,
             R.string.sample_pollen,
             R.string.sample_world,
+            R.string.sample_morning,
+            R.string.sample_frontpage,
+            R.string.sample_outside,
+            R.string.sample_wallboard,
+            R.string.sample_state,
     };
 
     @StringRes
@@ -148,6 +158,11 @@ public final class DesignSamples {
             R.string.sample_sunday_note,
             R.string.sample_pollen_note,
             R.string.sample_world_note,
+            R.string.sample_morning_note,
+            R.string.sample_frontpage_note,
+            R.string.sample_outside_note,
+            R.string.sample_wallboard_note,
+            R.string.sample_state_note,
     };
 
     private DesignSamples() {

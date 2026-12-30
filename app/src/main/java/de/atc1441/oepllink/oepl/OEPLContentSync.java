@@ -122,8 +122,12 @@ public final class OEPLContentSync {
      * one to a tag yet is a shelf nobody picks from. The caches are the app's rather than one
      * display's, so what is fetched here serves the next push as well.
      *
-     * @return true when there was something of theirs to fetch and it was fetched, so that a
-     *         caller knows whether drawing them again would show anything new
+     * @return true when there was something of theirs to fetch, so that a caller knows whether
+     *         drawing them again is worth doing. Deliberately not "and all of it arrived": a
+     *         screen that only redrew when everything answered stayed blank on the one run
+     *         where it mattered, the first one after installing, when every source is cold
+     *         and the slowest of them overruns the budget. Whatever did arrive is worth
+     *         showing, and the rest keeps coming in the background for the next draw.
      */
     public static boolean freshenFor(final List<de.atc1441.oepllink.design.DesignSpec> designs,
                                      final SharedPreferences prefs, final long budgetMillis) {
@@ -131,8 +135,8 @@ public final class OEPLContentSync {
         if (!wanted[0] && !wanted[1] && !wanted[2] && !wanted[3]) {
             return false;
         }
-        return whatTheseDesignsDrawOn(designs, prefs,
-                System.currentTimeMillis() + budgetMillis);
+        whatTheseDesignsDrawOn(designs, prefs, System.currentTimeMillis() + budgetMillis);
+        return true;
     }
 
     /** Which of the four families a set of designs draws on: news, prices, polls, pollen. */

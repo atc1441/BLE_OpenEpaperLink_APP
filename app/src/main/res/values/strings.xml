@@ -581,4 +581,14 @@
     <string name="sample_pollen_note">Tick your allergies under Content and they appear here.</string>
     <string name="sample_world">The world this morning</string>
     <string name="sample_world_note">A headline, two prices and the pollen count on one panel.</string>
+    <string name="sample_morning">Good morning</string>
+    <string name="sample_morning_note">Greeting, sky, the first headline and what is next. The greeting follows the hour on its own.</string>
+    <string name="sample_frontpage">Front page</string>
+    <string name="sample_frontpage_note">Two headlines and two prices, like a paper folded once.</string>
+    <string name="sample_outside">Going out</string>
+    <string name="sample_outside_note">What you check at the door: how warm, what is falling, what is in the air.</string>
+    <string name="sample_wallboard">Wall board</string>
+    <string name="sample_wallboard_note">Clock, sky, a headline and the prices, one to a quarter.</string>
+    <string name="sample_state">The state of things</string>
+    <string name="sample_state_note">The poll as columns beside what is being written about it.</string>
 </resources>

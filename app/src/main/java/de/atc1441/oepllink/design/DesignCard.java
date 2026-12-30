@@ -174,20 +174,30 @@ public class DesignCard extends OeplCard {
         paint.setFakeBoldText(e.bold);
         final Rect ink = new Rect();
         paint.getTextBounds(written, 0, written.length(), ink);
-        // A line that cannot be made to fit is cut rather than let out of its box. The fitting
-        // above has a floor under it - a heading set at four pixels is no heading - so a very
-        // long variable, a feed that names itself in a sentence, used to run straight across
-        // whatever was beside it. Cut, it says what it can and leaves its neighbour alone.
+        // A line that cannot be made to fit is first set smaller and only then cut. Both steps
+        // matter. The fitting above converges on the size where the glyphs just touch the box
+        // and accepts a couple of percent over, so a temperature filling its box can end a
+        // hair too wide - and cutting that is how "13 degrees" turned into nothing at all. A
+        // feed that names itself in a whole sentence, on the other hand, is still four times
+        // too wide at the smallest size worth reading, and then it is cut: it says what it
+        // can and leaves whatever is beside it alone.
         String line = written;
         if (ink.width() > box.width() && box.width() > 0f) {
-            while (line.length() > 1
-                    && paint.measureText(line + "\u2026") > box.width()) {
-                line = line.substring(0, line.length() - 1);
+            final float floor = Math.max(OeplCanvas.READABLE, size * 0.6f);
+            while (paint.getTextSize() > floor && ink.width() > box.width()) {
+                paint.setTextSize(Math.max(floor, paint.getTextSize() * 0.96f));
+                paint.getTextBounds(line, 0, line.length(), ink);
             }
-            if (line.trim().length() < 2) {
-                return;
+            if (ink.width() > box.width()) {
+                while (line.length() > 1
+                        && paint.measureText(line + "\u2026") > box.width()) {
+                    line = line.substring(0, line.length() - 1);
+                }
+                if (line.trim().length() < 2) {
+                    return;
+                }
+                line = line.trim() + "\u2026";
             }
-            line = line.trim() + "\u2026";
             paint.getTextBounds(line, 0, line.length(), ink);
         }
 

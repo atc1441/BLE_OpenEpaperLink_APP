@@ -534,6 +534,8 @@ public final class DesignVariables {
                 return worst.isEmpty() ? "" : ContentSources.allergenName(data.context, worst);
             }
             case "level": return PollenClient.bandName(data.context, pollen.worstBand());
+            // the same as a figure, 0 to 4, for a bar that fills to it
+            case "band": return String.valueOf(pollen.worstBand());
             default: break;
         }
         if (key.startsWith("d") && key.length() > 2 && key.charAt(2) == '.') {
@@ -812,6 +814,7 @@ public final class DesignVariables {
         add(all, data, "pollen.count", "how many allergies are ticked under Content");
         add(all, data, "pollen.worst", "which of them is worst right now");
         add(all, data, "pollen.level", "how bad that is, in words");
+        add(all, data, "pollen.band", "and as 0 to 4, for a bar");
         add(all, data, "pollen.updated", "when the count was fetched");
         add(all, data, "pollen.1.name", "the first ticked allergy (1 to 6)");
         add(all, data, "pollen.1.level", "its load in words");

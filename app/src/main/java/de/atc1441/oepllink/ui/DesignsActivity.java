@@ -129,7 +129,7 @@ public class DesignsActivity extends BaseActivity {
         final android.content.SharedPreferences prefs = SamplePanel.prefsOf(this, display);
         new Thread(() -> {
             final boolean anything = de.atc1441.oepllink.oepl.OEPLContentSync.freshenFor(
-                    designs, prefs, 8000L);
+                    designs, prefs, 15000L);
             if (anything) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {

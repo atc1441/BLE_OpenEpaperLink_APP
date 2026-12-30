@@ -1,0 +1,182 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_wallboard",
+  "name": "Wall board",
+  "author": "BLE OpenEPaperLink",
+  "note": "The clock, the sky, a headline and the prices, one to a quarter. Swap any quarter and the other three stay where they are.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "line",
+      "x": 0,
+      "y": 49,
+      "w": 100,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "line",
+      "x": 50,
+      "y": 2,
+      "w": 0,
+      "h": 96,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "text",
+      "x": 2,
+      "y": 3,
+      "w": 45,
+      "h": 29,
+      "text": "{{now.time}}",
+      "size": 95,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "x": 2,
+      "y": 33,
+      "w": 45,
+      "h": 13,
+      "text": "{{now.weekdayShort}} {{now.dateShort}}",
+      "size": 72,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "weather_icon",
+      "x": 54,
+      "y": 4,
+      "w": 15,
+      "h": 27,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "x": 71,
+      "y": 4,
+      "w": 27,
+      "h": 28,
+      "text": "{{weather.tempRound}}",
+      "size": 95,
+      "bold": true,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "x": 52,
+      "y": 33,
+      "w": 46,
+      "h": 13,
+      "text": "{{pollen.worst}} {{pollen.level}}",
+      "size": 66,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "x": 2,
+      "y": 53,
+      "w": 45,
+      "h": 44,
+      "text": "{{news.1.title|text|display.name}}",
+      "wrap": true
+    },
+    {
+      "type": "list",
+      "x": 52,
+      "y": 53,
+      "w": 46,
+      "h": 44,
+      "source": "markets",
+      "rows": 3
+    }
+  ],
+  "portrait": [
+    {
+      "type": "text",
+      "x": 3,
+      "y": 2,
+      "w": 94,
+      "h": 14,
+      "text": "{{now.time}}",
+      "size": 95,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 18,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "weather_icon",
+      "x": 6,
+      "y": 21,
+      "w": 24,
+      "h": 13,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "x": 34,
+      "y": 20,
+      "w": 62,
+      "h": 15,
+      "text": "{{weather.tempRound}}",
+      "size": 95,
+      "bold": true,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 37,
+      "w": 94,
+      "h": 8,
+      "text": "{{pollen.worst}} {{pollen.level}}",
+      "size": 70,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 48,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 50,
+      "w": 94,
+      "h": 22,
+      "text": "{{news.1.title|text|display.name}}",
+      "wrap": true
+    },
+    {
+      "type": "list",
+      "x": 3,
+      "y": 74,
+      "w": 94,
+      "h": 24,
+      "source": "markets",
+      "rows": 2
+    }
+  ]
+}

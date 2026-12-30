@@ -178,7 +178,7 @@ public class DesignEditorActivity extends BaseActivity {
         final DesignSpec shown = design;
         new Thread(() -> {
             if (de.atc1441.oepllink.oepl.OEPLContentSync.freshenFor(
-                    java.util.Collections.singletonList(shown), source, 8000L)) {
+                    java.util.Collections.singletonList(shown), source, 15000L)) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
                         drawPreview();

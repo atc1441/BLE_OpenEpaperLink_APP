@@ -1,0 +1,217 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_outside",
+  "name": "Going out",
+  "author": "BLE OpenEPaperLink",
+  "note": "What you check at the door: how warm it is, what is falling and what is in the air. The pollen follows what you ticked under Content.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "text",
+      "x": 3,
+      "y": 4,
+      "w": 36,
+      "h": 46,
+      "text": "{{weather.tempRound}}",
+      "bold": true,
+      "valign": "middle"
+    },
+    {
+      "type": "weather_icon",
+      "x": 41,
+      "y": 8,
+      "w": 22,
+      "h": 38,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 52,
+      "w": 60,
+      "h": 14,
+      "text": "{{weather.condition}}",
+      "size": 75,
+      "valign": "middle"
+    },
+    {
+      "type": "icon",
+      "x": 87,
+      "y": 4,
+      "w": 10,
+      "h": 15,
+      "icon": "flower",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "x": 66,
+      "y": 21,
+      "w": 31,
+      "h": 13,
+      "text": "{{pollen.worst}}",
+      "size": 70,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "x": 66,
+      "y": 35,
+      "w": 31,
+      "h": 13,
+      "text": "{{pollen.level}}",
+      "size": 70,
+      "align": "right",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "x": 66,
+      "y": 51,
+      "w": 31,
+      "h": 14,
+      "text": "UV {{air.uv}}",
+      "size": 66,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "box",
+      "x": 0,
+      "y": 70,
+      "w": 100,
+      "h": 30,
+      "color": "accent",
+      "fill": true
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 72,
+      "w": 46,
+      "h": 26,
+      "text": "{{weather.min}} / {{weather.max}}",
+      "size": 72,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "x": 51,
+      "y": 72,
+      "w": 46,
+      "h": 26,
+      "text": "{{weather.rain|weather.wind}}",
+      "size": 72,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    }
+  ],
+  "portrait": [
+    {
+      "type": "text",
+      "x": 3,
+      "y": 3,
+      "w": 94,
+      "h": 22,
+      "text": "{{weather.tempRound}}",
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "weather_icon",
+      "x": 30,
+      "y": 27,
+      "w": 40,
+      "h": 18,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 47,
+      "w": 94,
+      "h": 8,
+      "text": "{{weather.condition}}",
+      "size": 75,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 58,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "icon",
+      "x": 3,
+      "y": 61,
+      "w": 14,
+      "h": 9,
+      "icon": "flower",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "x": 19,
+      "y": 61,
+      "w": 78,
+      "h": 9,
+      "text": "{{pollen.worst}}",
+      "size": 70,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 72,
+      "w": 94,
+      "h": 9,
+      "text": "{{pollen.level}}",
+      "size": 72,
+      "align": "right",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 83,
+      "w": 94,
+      "h": 8,
+      "text": "UV {{air.uv}}",
+      "size": 70,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "box",
+      "x": 0,
+      "y": 92,
+      "w": 100,
+      "h": 8,
+      "color": "accent",
+      "fill": true
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 92,
+      "w": 94,
+      "h": 8,
+      "text": "{{weather.min}} / {{weather.max}}",
+      "size": 72,
+      "valign": "middle",
+      "color": "paper"
+    }
+  ]
+}

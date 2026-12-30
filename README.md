@@ -104,7 +104,7 @@ and the phone can reach the access point.
   while the picture stays where it is; change a figure in that row and the
   panel above shows it at once, so both halves of the work are in sight
   together.
-- **Twenty eight of them come with the app**, written in that same format rather than
+- **Thirty three of them come with the app**, written in that same format rather than
   in code: weather, a three day forecast, rain as bars, a clock, today with the
   agenda beside it, appointments, notifications, readings, what the tag says
   about itself, a door sign, a shelf label with a code, a poster, a photo with a
@@ -119,7 +119,13 @@ and the phone can reach the access point.
   the watch list as a column of prices, one price as large as the panel allows
   with its last month under it, the newest poll as a list and as columns, the
   allergy calendar on its own, and all of it at once - a headline, two prices and
-  the pollen count on one panel. Each of them is arranged both ways round. Each one says under its name
+  the pollen count on one panel. Five more mix the new with the old, which is
+  what a panel on a wall actually wants: a morning greeting over the sky, the
+  first headline and what is next; a front page with two headlines and two
+  prices; everything you check at the door, from how warm it is to what is in the
+  air; a wall board with the clock, the sky, a headline and the prices one to a
+  quarter; and the poll as columns beside what is being written about it. Each of
+  them is arranged both ways round. Each one says under its name
   which part of it is worth changing first,
   so the way to the design you want is to open the nearest one and move things
   about. Changing one keeps the change; deleting one keeps it deleted; the menu
