@@ -496,4 +496,77 @@
         <item quantity="one">%1$d Element</item>
         <item quantity="other">%1$d Elemente</item>
     </plurals>
+
+    <!-- Inhalte: die Quellen, aus denen jedes Design schoepft -->
+    <string name="nav_content">Inhalte</string>
+    <string name="content_title">Inhalte</string>
+    <string name="content_intro">Hier einmal eingestellt, von jedem Design auf jedem Panel genutzt. Ein Display kann in seinen eigenen Einstellungen trotzdem eine eigene Quelle bekommen.</string>
+    <string name="content_news">Nachrichten</string>
+    <string name="content_news_pick_title">Quelle</string>
+    <string name="content_news_pick_own">Eigene Adresse</string>
+    <string name="content_news_url_title">Adresse der Quelle</string>
+    <string name="content_news_url_summary">Alles, was RSS oder Atom spricht.</string>
+    <string name="content_news_test">Schlagzeilen jetzt abrufen</string>
+    <string name="content_markets">Kurse</string>
+    <string name="content_market_pick_title">Fertige Listen</string>
+    <string name="content_market_pick_own">Eigene Liste</string>
+    <string name="content_market_symbols_title">Beobachtungsliste</string>
+    <string name="content_market_symbols_summary">SYMBOL | Name, eins pro Zeile oder mit Komma getrennt. Bis zu zehn.</string>
+    <string name="content_market_about">Aktien, Indizes, Währungen, Metalle und Münzen, geschrieben wie bei Yahoo Finance: AAPL, ^GDAXI, BTC-EUR, GC=F.</string>
+    <string name="content_market_test">Kurse jetzt abrufen</string>
+    <string name="content_polls">Umfragen</string>
+    <string name="content_poll_parliament_title">Parlament</string>
+    <string name="content_poll_test">Umfrage jetzt abrufen</string>
+    <string name="content_poll_about">Die Zahlen kommen von dawum.de, wo jede veröffentlichte deutsche Umfrage gesammelt wird, und werden unter der Open Database License genutzt.</string>
+    <string name="content_pollen">Allergien</string>
+    <string name="content_allergies_title">Worauf du reagierst</string>
+    <string name="content_allergies_none">Nichts angehakt, also werden alle sechs gezeigt</string>
+    <string name="content_pollen_place_title">Ort</string>
+    <string name="content_pollen_place_summary">Leer lassen, dann wird dort gezählt, wo das Display sein Wetter herholt.</string>
+    <string name="content_pollen_test">Pollenflug jetzt abrufen</string>
+    <string name="content_pollen_about">Die Pollen stammen aus der europäischen Vorhersage, also gibt es Zahlen für Europa und Lücken überall sonst.</string>
+    <string name="content_working">Wird abgerufen…</string>
+    <string name="content_nothing">Es kam nichts zurück. Adresse prüfen und ob das Handy online ist.</string>
+    <string name="content_news_got">%1$d Schlagzeilen, neueste: %2$s</string>
+    <string name="content_market_got">%1$d Kurse, %2$s bei %3$s</string>
+    <string name="content_poll_got">%1$s, %2$s: %3$s</string>
+    <string name="content_pollen_got">%1$s: %2$s</string>
+    <string name="content_pollen_quiet">im Moment nichts in der Luft</string>
+    <string name="content_not_set">nicht gesetzt</string>
+
+    <!-- was die Pollenvorhersage abdeckt -->
+    <string name="pollen_alder">Erle</string>
+    <string name="pollen_birch">Birke</string>
+    <string name="pollen_grass">Gräser</string>
+    <string name="pollen_mugwort">Beifuß</string>
+    <string name="pollen_ragweed">Ambrosia</string>
+    <string name="pollen_olive">Olive</string>
+    <string name="pollen_band_none">keine</string>
+    <string name="pollen_band_low">gering</string>
+    <string name="pollen_band_some">mäßig</string>
+    <string name="pollen_band_high">hoch</string>
+    <string name="pollen_band_very_high">sehr hoch</string>
+
+    <!-- das Element, das den Allergiekalender zeichnet -->
+    <string name="editor_field_days">Tage</string>
+    <string name="editor_pollen">Allergiekalender</string>
+    <string name="editor_about_pollen">Deine Allergien an der Seite, die nächsten Tage quer, ein Balken je Tag</string>
+
+    <!-- womit die App anfaengt, bis jemand eigenes waehlt -->
+    <string name="news_feed_default">https://www.tagesschau.de/index~rss2.xml</string>
+    <string name="market_symbols_default">BTC-EUR|Bitcoin, ^GDAXI|DAX, ^GSPC|S&amp;P 500, GC=F|Gold</string>
+
+    <!-- die Designs, die daraus zeichnen -->
+    <string name="sample_headlines">Schlagzeilen</string>
+    <string name="sample_headlines_note">Die Quelle steht unter Inhalte; hier stehen die ersten vier davon.</string>
+    <string name="sample_ticker">Kurse</string>
+    <string name="sample_ticker_note">Vier Zeilen aus der Beobachtungsliste unter Inhalte.</string>
+    <string name="sample_coin">Ein Kurs</string>
+    <string name="sample_coin_note">Der erste der Liste, groß, mit seinem Monat darunter.</string>
+    <string name="sample_sunday">Wenn Sonntag Wahl wäre</string>
+    <string name="sample_sunday_note">Die neueste Umfrage für das Parlament, das unter Inhalte steht.</string>
+    <string name="sample_pollen">Pollenkalender</string>
+    <string name="sample_pollen_note">Hake deine Allergien unter Inhalte an, dann stehen sie hier.</string>
+    <string name="sample_world">Die Welt heute früh</string>
+    <string name="sample_world_note">Eine Schlagzeile, zwei Kurse und der Pollenflug auf einem Panel.</string>
 </resources>

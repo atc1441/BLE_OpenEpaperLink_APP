@@ -16,8 +16,13 @@ import java.util.Locale;
 import de.atc1441.oepllink.core.CalendarEvent;
 import de.atc1441.oepllink.core.log.Logger;
 import de.atc1441.oepllink.core.log.LoggerFactory;
+import de.atc1441.oepllink.oepl.ContentSources;
+import de.atc1441.oepllink.oepl.MarketsClient;
 import de.atc1441.oepllink.oepl.OEPLImageSource;
 import de.atc1441.oepllink.oepl.PhoneStateStore;
+import de.atc1441.oepllink.oepl.PollenClient;
+import de.atc1441.oepllink.oepl.PollsClient;
+import de.atc1441.oepllink.oepl.card.OeplRssClient;
 import de.atc1441.oepllink.oepl.card.OeplCanvas;
 import de.atc1441.oepllink.oepl.card.OeplCard;
 import de.atc1441.oepllink.oepl.card.OeplDays;
@@ -125,6 +130,9 @@ public class DesignCard extends OeplCard {
             case DesignSpec.Element.Type.MOON:
                 moon(c, box, color);
                 break;
+            case DesignSpec.Element.Type.POLLEN:
+                pollenCalendar(c, e, box, color);
+                break;
             default:
                 // a kind from a later version of the format; the rest of the card still draws
                 break;
@@ -166,6 +174,22 @@ public class DesignCard extends OeplCard {
         paint.setFakeBoldText(e.bold);
         final Rect ink = new Rect();
         paint.getTextBounds(written, 0, written.length(), ink);
+        // A line that cannot be made to fit is cut rather than let out of its box. The fitting
+        // above has a floor under it - a heading set at four pixels is no heading - so a very
+        // long variable, a feed that names itself in a sentence, used to run straight across
+        // whatever was beside it. Cut, it says what it can and leaves its neighbour alone.
+        String line = written;
+        if (ink.width() > box.width() && box.width() > 0f) {
+            while (line.length() > 1
+                    && paint.measureText(line + "\u2026") > box.width()) {
+                line = line.substring(0, line.length() - 1);
+            }
+            if (line.trim().length() < 2) {
+                return;
+            }
+            line = line.trim() + "\u2026";
+            paint.getTextBounds(line, 0, line.length(), ink);
+        }
 
         float x = box.left - ink.left;
         if ("center".equals(e.align)) {
@@ -179,7 +203,7 @@ public class DesignCard extends OeplCard {
         } else if ("bottom".equals(e.valign)) {
             baseline = box.bottom - ink.bottom;
         }
-        c.canvas.drawText(written, x, baseline, paint);
+        c.canvas.drawText(line, x, baseline, paint);
     }
 
     /**
@@ -580,6 +604,41 @@ public class DesignCard extends OeplCard {
             final OeplReading r = data.readings.get(index);
             return new String[]{"", r.label, r.value};
         }
+        if ("news".equals(source)) {
+            if (index >= data.headlines.size()) {
+                return null;
+            }
+            final OeplRssClient.Item item = data.headlines.get(index);
+            return new String[]{"", item.title == null ? "" : item.title, ""};
+        }
+        if (source != null && source.startsWith("markets")) {
+            if (index >= data.quotes.size()) {
+                return null;
+            }
+            final MarketsClient.Quote quote = data.quotes.get(index);
+            return new String[]{"", quote.label,
+                    source.endsWith("change") ? quote.percent() : quote.price()};
+        }
+        if ("polls".equals(source)) {
+            final PollsClient.Poll poll = data.poll;
+            if (poll == null || index >= poll.shares.size()) {
+                return null;
+            }
+            final PollsClient.Share share = poll.shares.get(index);
+            return new String[]{"", share.party, share.percent()};
+        }
+        if ("pollen".equals(source)) {
+            final PollenClient.Pollen pollen = data.pollen;
+            final java.util.List<String> wanted = ContentSources.allergies();
+            if (pollen == null || index >= wanted.size()) {
+                return null;
+            }
+            final String allergen = wanted.get(index);
+            final float count = pollen.now(allergen);
+            return new String[]{"", ContentSources.allergenName(data.context, allergen),
+                    count < 0f ? "-" : PollenClient.bandName(data.context,
+                            PollenClient.band(allergen, count))};
+        }
         if ("forecast".equals(source)) {
             final OeplWeather w = data.weather;
             if (w == null) {
@@ -768,12 +827,23 @@ public class DesignCard extends OeplCard {
     /** The numbers a chart draws, as its source names them. */
     @Nullable
     private float[] series(final DesignSpec.Element e) {
+        final int most = Math.max(2, Math.min(48, e.rows <= 1 ? 12 : e.rows));
+        final String source = e.source == null || e.source.isEmpty() ? "hours" : e.source;
+        // the series that come from somewhere other than the forecast, which is the one thing
+        // a chart used to be able to draw
+        if (source.startsWith("market.")) {
+            return priceSeries(source.substring(7), most);
+        }
+        if (source.startsWith("polls")) {
+            return pollSeries(most);
+        }
+        if (source.startsWith("pollen.")) {
+            return pollenSeries(source.substring(7));
+        }
         final OeplWeather w = data.weather;
         if (w == null) {
             return null;
         }
-        final int most = Math.max(2, Math.min(48, e.rows <= 1 ? 12 : e.rows));
-        final String source = e.source == null || e.source.isEmpty() ? "hours" : e.source;
         final List<Float> values = new ArrayList<>();
         if (source.startsWith("hours")) {
             final long now = System.currentTimeMillis() / 1000L;
@@ -804,6 +874,178 @@ public class DesignCard extends OeplCard {
             out[i] = values.get(i);
         }
         return out;
+    }
+
+    /** The last weeks of one price, as the watch list names it or by its place in the list. */
+    @Nullable
+    private float[] priceSeries(final String which, final int most) {
+        MarketsClient.Quote found = null;
+        try {
+            final int index = Integer.parseInt(which);
+            if (index >= 1 && index <= data.quotes.size()) {
+                found = data.quotes.get(index - 1);
+            }
+        } catch (final NumberFormatException notANumber) {
+            for (final MarketsClient.Quote quote : data.quotes) {
+                if (quote.symbol.equalsIgnoreCase(which) || quote.label.equalsIgnoreCase(which)) {
+                    found = quote;
+                    break;
+                }
+            }
+        }
+        if (found == null || found.series.length < 2) {
+            return null;
+        }
+        // the end of the series rather than the start of it: what a price did last week is
+        // what a panel is asked about
+        final int from = Math.max(0, found.series.length - most);
+        final float[] out = new float[found.series.length - from];
+        System.arraycopy(found.series, from, out, 0, out.length);
+        return out;
+    }
+
+    /** The parties' shares as columns, strongest first. */
+    @Nullable
+    private float[] pollSeries(final int most) {
+        final PollsClient.Poll poll = data.poll;
+        if (poll == null || poll.shares.size() < 2) {
+            return null;
+        }
+        final int rows = Math.min(most, poll.shares.size());
+        final float[] out = new float[rows];
+        for (int i = 0; i < rows; i++) {
+            out[i] = poll.shares.get(i).percent;
+        }
+        return out;
+    }
+
+    /** One allergen over the days the forecast covers. */
+    @Nullable
+    private float[] pollenSeries(final String allergen) {
+        final PollenClient.Pollen pollen = data.pollen;
+        if (pollen == null || PollenClient.indexOf(allergen) < 0) {
+            return null;
+        }
+        final float[] out = new float[PollenClient.DAYS];
+        boolean anything = false;
+        for (int day = 0; day < out.length; day++) {
+            final float value = pollen.day(allergen, day);
+            out[day] = Math.max(0f, value);
+            anything |= value > 0f;
+        }
+        return anything ? out : null;
+    }
+
+    /**
+     * The allergy calendar: what somebody reacts to, down the side, and the days across.
+     * <p>
+     * A row per allergy that was ticked under Content and a column per day, each cell a bar
+     * as tall as the load of that day - which is the one shape that stays readable when the
+     * whole thing is two centimetres wide and has been through a quantiser that knows three
+     * colours. Words would not: "sehr hoch" in a cell of eleven pixels is a smudge, and the
+     * bars can be compared down a column and across a row without being read at all.
+     * <p>
+     * The heaviest load of a day rather than its average, because that is the question being
+     * asked. A day with one bad afternoon is a bad day for somebody with hay fever.
+     */
+    private void pollenCalendar(final OeplCanvas c, final DesignSpec.Element e, final RectF box,
+                                final int color) {
+        final PollenClient.Pollen pollen = data.pollen;
+        if (pollen == null || box.height() < 12f || box.width() < 30f) {
+            return;
+        }
+        final List<String> wanted = ContentSources.allergies();
+        final int days = Math.max(1, Math.min(PollenClient.DAYS, e.rows <= 1 ? PollenClient.DAYS
+                : e.rows));
+        // As many rows as will carry a legible name, and no more. Six allergies squeezed into
+        // a quarter panel come out as six grey smears; four of them read, and the two that
+        // were dropped are the ones nobody ticked first. The head of the calendar takes a row
+        // of its own, which is where the extra one comes from.
+        int rows = wanted.size();
+        float line = box.height() / (rows + 1f);
+        float size = c.sizeForHeight(line * 0.7f, line * 0.92f, OeplCanvas.READABLE);
+        while (rows > 1 && size <= 0f) {
+            rows--;
+            line = box.height() / (rows + 1f);
+            size = c.sizeForHeight(line * 0.7f, line * 0.92f, OeplCanvas.READABLE);
+        }
+        if (size <= 0f) {
+            return;
+        }
+        // The names may not take more than two fifths of a narrow panel: the columns are what
+        // the calendar is for, and a tag stood on end has barely a hundred pixels across. The
+        // longest name is what decides the size they are all set at - sized one by one, a row
+        // called Mugwort came out half the height of the row above it, which reads as a
+        // mistake rather than as a long word.
+        final float widest = box.width() * 0.42f;
+        float nameSize = size;
+        while (nameSize > 6f && longestName(c, wanted, rows, nameSize) + nameSize * 0.4f
+                > widest) {
+            nameSize *= 0.93f;
+        }
+        final float names = Math.min(longestName(c, wanted, rows, nameSize) + nameSize * 0.4f,
+                widest);
+        final float cell = (box.width() - names) / days;
+        if (cell < 4f) {
+            return;
+        }
+
+        // The head: which day each column is. Fitted to its own column rather than set at the
+        // size of the rows, because three weekdays over three narrow columns otherwise run
+        // into one another and read as one word.
+        for (int day = 0; day < days; day++) {
+            final String what = day < pollen.dayNames.length ? pollen.dayNames[day] : "";
+            if (!what.isEmpty()) {
+                c.textFitted(what, box.left + names + cell * (day + 0.5f), box.top, size * 0.9f,
+                        OeplCanvas.CENTER, color, cell * 0.92f);
+            }
+        }
+        final float gap = Math.max(1f, cell * 0.16f);
+        for (int row = 0; row < rows; row++) {
+            final String allergen = wanted.get(row);
+            final float top = box.top + line * (row + 1f);
+            c.textFitted(ContentSources.allergenName(data.context, allergen), box.left,
+                    top + (line - c.lineHeight(nameSize)) / 2f, nameSize, OeplCanvas.LEFT,
+                    color, names - nameSize * 0.3f);
+            for (int day = 0; day < days; day++) {
+                final float count = pollen.day(allergen, day);
+                final float left = box.left + names + cell * day + gap;
+                final float right = box.left + names + cell * (day + 1f) - gap;
+                final float bottom = top + line * 0.92f;
+                final float room = line * 0.78f;
+                final float rule = Math.max(1f, line * 0.08f);
+                if (count < 0f) {
+                    // Nothing known here, which is not the same as calm air: a short dash at
+                    // half height, well clear of the rule a quiet day sits on.
+                    final float middle = bottom - room * 0.45f;
+                    c.line(left + cell * 0.18f, middle, right - cell * 0.18f, middle, color,
+                            rule);
+                    continue;
+                }
+                // Every cell stands on a rule, and the load grows up from it. The rule is what
+                // makes a quiet day a quiet day rather than a cell nobody filled in - and it
+                // costs a fraction of the ink an outline round each cell did, which on a tag
+                // of a hundred pixels was most of what one could see.
+                c.fillRect(left, bottom - rule, right - left, rule, color);
+                final int band = PollenClient.band(allergen, count);
+                if (band > 0) {
+                    final float high = room * band / 4f;
+                    c.fillRect(left, bottom - rule - high, right - left, high,
+                            band >= 3 ? c.accent : color);
+                }
+            }
+        }
+    }
+
+    /** How wide the longest of the allergy names is at one size. */
+    private float longestName(final OeplCanvas c, final List<String> wanted, final int rows,
+                              final float size) {
+        float widest = 0f;
+        for (int i = 0; i < rows && i < wanted.size(); i++) {
+            widest = Math.max(widest,
+                    c.measure(ContentSources.allergenName(data.context, wanted.get(i)), size));
+        }
+        return widest;
     }
 
     /**

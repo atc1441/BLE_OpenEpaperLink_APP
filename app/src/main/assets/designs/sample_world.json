@@ -1,0 +1,148 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_world",
+  "name": "The world this morning",
+  "author": "BLE OpenEPaperLink",
+  "note": "A headline, the prices and the pollen count on one panel. Each part comes from Content, so the same design reads differently in two flats.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 13,
+      "color": "accent",
+      "fill": true
+    },
+    {
+      "type": "text",
+      "x": 2,
+      "y": 0,
+      "w": 66,
+      "h": 13,
+      "text": "{{news.source|weather.place}}",
+      "size": 70,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "x": 68,
+      "y": 0,
+      "w": 30,
+      "h": 13,
+      "text": "{{now.time}}",
+      "size": 70,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 15,
+      "w": 94,
+      "h": 30,
+      "text": "{{news.1.title|text|display.name}}",
+      "wrap": true
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 47,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "list",
+      "x": 3,
+      "y": 50,
+      "w": 46,
+      "h": 47,
+      "source": "markets.change",
+      "rows": 3
+    },
+    {
+      "type": "pollen",
+      "x": 52,
+      "y": 50,
+      "w": 45,
+      "h": 47,
+      "rows": 3
+    }
+  ],
+  "portrait": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 8,
+      "color": "accent",
+      "fill": true
+    },
+    {
+      "type": "text",
+      "x": 2,
+      "y": 0,
+      "w": 60,
+      "h": 8,
+      "text": "{{news.source|weather.place}}",
+      "size": 70,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "x": 62,
+      "y": 0,
+      "w": 36,
+      "h": 8,
+      "text": "{{now.time}}",
+      "size": 70,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 10,
+      "w": 94,
+      "h": 24,
+      "text": "{{news.1.title|text|display.name}}",
+      "wrap": true
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 36,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "list",
+      "x": 3,
+      "y": 38,
+      "w": 94,
+      "h": 22,
+      "source": "markets.change",
+      "rows": 2
+    },
+    {
+      "type": "pollen",
+      "x": 3,
+      "y": 62,
+      "w": 94,
+      "h": 36,
+      "rows": 3
+    }
+  ]
+}

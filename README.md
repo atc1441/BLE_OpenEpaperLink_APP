@@ -60,10 +60,11 @@ and the phone can reach the access point.
   the three dot menu of every card in the list.
 - **Your own designs.** A design is a small file, not code: boxes in percent of
   the panel, text set as large as its box allows, variables like
-  `{{weather.temp}}`. Fourteen kinds of element: text, areas, lines, circles,
+  `{{weather.temp}}`. Fifteen kinds of element: text, areas, lines, circles,
   symbols, the weather symbol, a picture, a QR code, lists, rain columns, a bar
-  that fills to a percentage, a chart of the hours or days ahead, a clock face
-  with hands and the moon as it stands tonight. Around a hundred variables -
+  that fills to a percentage, a chart of the hours, days or weeks ahead, a clock
+  face with hands, the moon as it stands tonight and the allergy calendar.
+  Around a hundred and thirty variables -
   the clock down to the hour, the forecast by day and by hour, the wind's
   quarter, the length of the day, the moon in words, what this display is and
   how it has been doing, what the phone is playing. Drag an element to move it, drag its corner to resize.
@@ -103,7 +104,7 @@ and the phone can reach the access point.
   while the picture stays where it is; change a figure in that row and the
   panel above shows it at once, so both halves of the work are in sight
   together.
-- **Twenty two of them come with the app**, written in that same format rather than
+- **Twenty eight of them come with the app**, written in that same format rather than
   in code: weather, a three day forecast, rain as bars, a clock, today with the
   agenda beside it, appointments, notifications, readings, what the tag says
   about itself, a door sign, a shelf label with a code, a poster, a photo with a
@@ -114,7 +115,11 @@ and the phone can reach the access point.
   Four more came later: what the phone is playing, one appointment as large as
   the panel allows for a door, the clock, the sky, what is next and what came in
   one to a corner, and the next four hours in columns over the day's temperature
-  as a line - each of them arranged both ways round. Each one says under its name
+  as a line. Six more draw on the Content screen below: the headlines of a feed,
+  the watch list as a column of prices, one price as large as the panel allows
+  with its last month under it, the newest poll as a list and as columns, the
+  allergy calendar on its own, and all of it at once - a headline, two prices and
+  the pollen count on one panel. Each of them is arranged both ways round. Each one says under its name
   which part of it is worth changing first,
   so the way to the design you want is to open the nearest one and move things
   about. Changing one keeps the change; deleting one keeps it deleted; the menu
@@ -142,6 +147,35 @@ and the phone can reach the access point.
   every design written out where you choose, and read back on another phone or
   after a reinstall. The app does this itself rather than leaving it to Android's
   backup, for the reason under "Staying alive in the background".
+- **Content: news, prices, polls and pollen**, set once for the app and drawn by
+  every design on every panel. That is what makes a design worth passing around -
+  it asks for "the first headline" rather than for one particular newspaper.
+  - **News** from any RSS or Atom feed, with twenty to pick from: tagesschau,
+    Spiegel, ZEIT, FAZ, Süddeutsche, n-tv, Deutschlandfunk, heise, Golem, the
+    Postillon, BBC World and Technology, the Guardian, the New York Times, Al
+    Jazeera, Euronews, Hacker News, Ars Technica, The Verge, NASA. A display may
+    still be given a feed of its own in its own settings - a different paper in
+    the kitchen from the one in the hall.
+  - **Prices** for up to ten shares, indices, currencies, metals or coins at a
+    time, each with what it stands at, what it did today and a month of daily
+    closes a design can draw as a line. Six ready-made lists, or write your own:
+    `BTC-EUR | Bitcoin, ^GDAXI | DAX, AAPL | Apple, GC=F | Gold`.
+  - **Polls**: the newest Sonntagsfrage for the Bundestag, any of the sixteen
+    state parliaments or the European Parliament, from
+    [dawum.de](https://dawum.de), which collects every published German poll and
+    gives them away under the Open Database License. The design that draws them
+    credits the publisher on the panel, which is where that credit belongs.
+  - **Pollen, by what you actually react to.** Tick alder, birch, grass,
+    mugwort, ragweed or olive and the allergy calendar shows those and no
+    others: a row each, the next four days across, every cell a bar as tall as
+    that day's worst hour. It is an element like any other, so it drops into any
+    design - beside a clock, under the weather, in a corner. Figures come from
+    the European forecast through Open-Meteo, for wherever that display takes
+    its weather, and a place the forecast does not cover reads as a gap rather
+    than as clean air. The air quality index and the dust counts come with it.
+  - Each of the four has a button that fetches it once and says what came back,
+    because a feed that has moved and a symbol with a letter missing both look
+    exactly like a working setting until a panel on a wall comes out half empty.
 - **Home Assistant**: pick entities out of your instance, grouped by area, and
   put them on a panel.
 - **Held sideways it is laid out sideways.** A screen turned on its side is twice

@@ -508,4 +508,77 @@
         <item quantity="one">%1$d element</item>
         <item quantity="other">%1$d elements</item>
     </plurals>
+
+    <!-- Content: the sources every design draws on, set once for the app -->
+    <string name="nav_content">Content</string>
+    <string name="content_title">Content</string>
+    <string name="content_intro">Set here once, drawn by every design on every panel. A display can still be given its own feed in its own settings.</string>
+    <string name="content_news">News</string>
+    <string name="content_news_pick_title">Feed</string>
+    <string name="content_news_pick_own">Own address</string>
+    <string name="content_news_url_title">Feed address</string>
+    <string name="content_news_url_summary">Anything that speaks RSS or Atom.</string>
+    <string name="content_news_test">Fetch the headlines now</string>
+    <string name="content_markets">Prices</string>
+    <string name="content_market_pick_title">Ready-made lists</string>
+    <string name="content_market_pick_own">Own list</string>
+    <string name="content_market_symbols_title">Watch list</string>
+    <string name="content_market_symbols_summary">SYMBOL | name, one per line or separated by commas. Up to ten of them.</string>
+    <string name="content_market_about">Shares, indices, currencies, metals and coins, written the way Yahoo Finance writes them: AAPL, ^GDAXI, BTC-EUR, GC=F.</string>
+    <string name="content_market_test">Fetch the prices now</string>
+    <string name="content_polls">Polls</string>
+    <string name="content_poll_parliament_title">Parliament</string>
+    <string name="content_poll_test">Fetch the poll now</string>
+    <string name="content_poll_about">The figures come from dawum.de, which collects every published German poll, and are used under the Open Database License.</string>
+    <string name="content_pollen">Allergies</string>
+    <string name="content_allergies_title">What you react to</string>
+    <string name="content_allergies_none">Nothing ticked, so all six are shown</string>
+    <string name="content_pollen_place_title">Place</string>
+    <string name="content_pollen_place_summary">Leave it empty and the count is taken where the display takes its weather.</string>
+    <string name="content_pollen_test">Fetch the pollen count now</string>
+    <string name="content_pollen_about">Pollen comes from the European forecast, so there are figures for Europe and gaps everywhere else.</string>
+    <string name="content_working">Fetching…</string>
+    <string name="content_nothing">Nothing came back. Check the address and whether the phone is online.</string>
+    <string name="content_news_got">%1$d headlines, newest: %2$s</string>
+    <string name="content_market_got">%1$d prices, %2$s at %3$s</string>
+    <string name="content_poll_got">%1$s, %2$s: %3$s</string>
+    <string name="content_pollen_got">%1$s: %2$s</string>
+    <string name="content_pollen_quiet">nothing in the air at the moment</string>
+    <string name="content_not_set">not set</string>
+
+    <!-- what the pollen forecast covers -->
+    <string name="pollen_alder">Alder</string>
+    <string name="pollen_birch">Birch</string>
+    <string name="pollen_grass">Grass</string>
+    <string name="pollen_mugwort">Mugwort</string>
+    <string name="pollen_ragweed">Ragweed</string>
+    <string name="pollen_olive">Olive</string>
+    <string name="pollen_band_none">none</string>
+    <string name="pollen_band_low">low</string>
+    <string name="pollen_band_some">moderate</string>
+    <string name="pollen_band_high">high</string>
+    <string name="pollen_band_very_high">very high</string>
+
+    <!-- the element that draws the allergy calendar -->
+    <string name="editor_field_days">Days</string>
+    <string name="editor_pollen">Allergy calendar</string>
+    <string name="editor_about_pollen">Your allergies down the side, the next days across, one bar per day</string>
+
+    <!-- what the app starts with until somebody picks their own -->
+    <string name="news_feed_default">https://feeds.bbci.co.uk/news/world/rss.xml</string>
+    <string name="market_symbols_default">BTC-USD|Bitcoin, ^GSPC|S&amp;P 500, ^IXIC|Nasdaq, GC=F|Gold</string>
+
+    <!-- the designs that draw them -->
+    <string name="sample_headlines">Headlines</string>
+    <string name="sample_headlines_note">Change the feed under Content; this one shows the first four of it.</string>
+    <string name="sample_ticker">Prices</string>
+    <string name="sample_ticker_note">Four rows out of the watch list under Content.</string>
+    <string name="sample_coin">One coin</string>
+    <string name="sample_coin_note">The first of the watch list, large, with its month underneath.</string>
+    <string name="sample_sunday">If there were an election</string>
+    <string name="sample_sunday_note">The newest poll for the parliament set under Content.</string>
+    <string name="sample_pollen">Pollen calendar</string>
+    <string name="sample_pollen_note">Tick your allergies under Content and they appear here.</string>
+    <string name="sample_world">The world this morning</string>
+    <string name="sample_world_note">A headline, two prices and the pollen count on one panel.</string>
 </resources>

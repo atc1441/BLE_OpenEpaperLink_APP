@@ -37,6 +37,18 @@ public final class OeplGlyphs {
         HOUSE,
         CLOCK,
         PERSON,
+        /** A triangle pointing up, for a price that has risen. */
+        UP,
+        /** The same pointing down. */
+        DOWN,
+        /** Three columns climbing, for prices and for anything else that is charted. */
+        CHART,
+        /** A folded newspaper, for the headlines. */
+        NEWS,
+        /** A coin on edge, for money. */
+        COIN,
+        /** A flower, for the pollen count. */
+        FLOWER,
         /** A filled disc, for a state that is on. */
         ON,
         /** An open ring, for a state that is off. */
@@ -62,6 +74,11 @@ public final class OeplGlyphs {
             case BOLT:
             case PLUG:
                 return size * 0.7f;
+            case UP:
+            case DOWN:
+                return size * 0.8f;
+            case NEWS:
+                return size * 1.1f;
             default:
                 return size;
         }
@@ -249,6 +266,74 @@ public final class OeplGlyphs {
                 final RectF shoulders = new RectF(cx - size * 0.38f, cy,
                         cx + size * 0.38f, top + size * 1.3f);
                 canvas.drawArc(shoulders, 180f, 180f, false, line);
+                break;
+            }
+            case UP:
+            case DOWN: {
+                // a solid triangle, because an arrow drawn with a stem loses the stem at the
+                // size these end up on a tag
+                final float w = size * 0.8f;
+                final Path path = new Path();
+                if (glyph == Glyph.UP) {
+                    path.moveTo(cx, cy - size * 0.34f);
+                    path.lineTo(cx + w / 2f, cy + size * 0.3f);
+                    path.lineTo(cx - w / 2f, cy + size * 0.3f);
+                } else {
+                    path.moveTo(cx, cy + size * 0.34f);
+                    path.lineTo(cx + w / 2f, cy - size * 0.3f);
+                    path.lineTo(cx - w / 2f, cy - size * 0.3f);
+                }
+                path.close();
+                canvas.drawPath(path, fill);
+                break;
+            }
+            case CHART: {
+                // three columns, each a third of the width, climbing to the right
+                final float w = size * 0.26f;
+                final float gap = size * 0.1f;
+                final float base = cy + size * 0.36f;
+                final float[] heights = {size * 0.3f, size * 0.52f, size * 0.72f};
+                for (int i = 0; i < 3; i++) {
+                    final float x = cx - size * 0.44f + i * (w + gap);
+                    canvas.drawRect(new RectF(x, base - heights[i], x + w, base), fill);
+                }
+                break;
+            }
+            case NEWS: {
+                final float w = size * 1.1f;
+                final float h = size * 0.82f;
+                final float x = cx - w / 2f;
+                final float y = cy - h / 2f;
+                canvas.drawRect(new RectF(x, y, x + w, y + h), line);
+                // a masthead and two columns of type, which is what makes it a newspaper
+                canvas.drawRect(new RectF(x + stroke * 1.4f, y + stroke * 1.4f,
+                        x + w * 0.52f, y + h * 0.34f), fill);
+                for (int i = 0; i < 2; i++) {
+                    final float ruleY = y + h * (0.52f + i * 0.22f);
+                    canvas.drawRect(new RectF(x + stroke * 1.4f, ruleY,
+                            x + w - stroke * 1.4f, ruleY + Math.max(1f, stroke * 0.7f)), fill);
+                }
+                canvas.drawRect(new RectF(x + w * 0.6f, y + stroke * 1.4f,
+                        x + w * 0.6f + Math.max(1f, stroke * 0.7f), y + h * 0.34f), fill);
+                break;
+            }
+            case COIN: {
+                canvas.drawCircle(cx, cy, half - stroke * 0.5f, line);
+                // a bar across it rather than a currency sign: the sign would be a different
+                // shape in every country and none of them survives twelve pixels
+                canvas.drawRect(new RectF(cx - size * 0.22f, cy - stroke * 0.6f,
+                        cx + size * 0.22f, cy + stroke * 0.6f), fill);
+                break;
+            }
+            case FLOWER: {
+                // four petals and a middle, which reads as a blossom at any size
+                final float petal = size * 0.2f;
+                final float reach = size * 0.24f;
+                canvas.drawCircle(cx, cy - reach, petal, line);
+                canvas.drawCircle(cx, cy + reach, petal, line);
+                canvas.drawCircle(cx - reach, cy, petal, line);
+                canvas.drawCircle(cx + reach, cy, petal, line);
+                canvas.drawCircle(cx, cy, Math.max(1.5f, size * 0.12f), fill);
                 break;
             }
             case ON:

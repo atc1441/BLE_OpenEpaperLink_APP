@@ -365,7 +365,7 @@ public final class OpenMeteoClient {
 
     /** Accepts "lat,lon" directly, otherwise looks the place name up. */
     @Nullable
-    private static Place resolve(final String place) throws Exception {
+    static Place resolve(final String place) throws Exception {
         final String[] parts = place.split(",");
         if (parts.length == 2) {
             try {

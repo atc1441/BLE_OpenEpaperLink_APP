@@ -70,6 +70,12 @@ public final class DesignSamples {
             "sample_next",
             "sample_quarters",
             "sample_playing",
+            "sample_headlines",
+            "sample_ticker",
+            "sample_coin",
+            "sample_sunday",
+            "sample_pollen",
+            "sample_world",
     };
 
     /**
@@ -104,6 +110,12 @@ public final class DesignSamples {
             R.string.sample_next,
             R.string.sample_quarters,
             R.string.sample_playing,
+            R.string.sample_headlines,
+            R.string.sample_ticker,
+            R.string.sample_coin,
+            R.string.sample_sunday,
+            R.string.sample_pollen,
+            R.string.sample_world,
     };
 
     @StringRes
@@ -130,6 +142,12 @@ public final class DesignSamples {
             R.string.sample_next_note,
             R.string.sample_quarters_note,
             R.string.sample_playing_note,
+            R.string.sample_headlines_note,
+            R.string.sample_ticker_note,
+            R.string.sample_coin_note,
+            R.string.sample_sunday_note,
+            R.string.sample_pollen_note,
+            R.string.sample_world_note,
     };
 
     private DesignSamples() {

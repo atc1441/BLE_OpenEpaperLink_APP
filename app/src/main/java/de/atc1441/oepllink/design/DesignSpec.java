@@ -142,15 +142,65 @@ public final class DesignSpec {
             public static final String CLOCK = "clock";
             /** The moon as it stands tonight. */
             public static final String MOON = "moon";
+            /**
+             * The allergy calendar: the pollen somebody reacts to, over the next days.
+             * <p>
+             * A kind of its own rather than something built out of boxes, because it is a
+             * grid whose shape depends on how many allergies are ticked under Content - and
+             * because that is what makes it droppable into any design, beside the weather or
+             * under a clock, without the design having to know any of it.
+             */
+            public static final String POLLEN = "pollen";
 
             /** Every kind this version draws, in the order the editor offers them. */
             public static final String[] ALL = {
                     TEXT, BOX, LINE, CIRCLE, ICON, WEATHER_ICON, IMAGE, QR, LIST, BARS,
-                    PROGRESS, CHART, CLOCK, MOON};
+                    PROGRESS, CHART, POLLEN, CLOCK, MOON};
 
             private Type() {
             }
         }
+    }
+
+    /**
+     * Whether either arrangement draws on one family of things: {@code news}, {@code market},
+     * {@code poll}, {@code pollen}.
+     * <p>
+     * Asked before the picture is drawn, so that a design that shows the headlines has its
+     * headlines fetched and a design that shows the weather does not pay for a request it has
+     * no use for. Names are matched whole: {@code poll} does not answer for {@code pollen},
+     * which would otherwise cost every allergy panel a download of the poll archive.
+     */
+    public boolean draws(final String family) {
+        return draws(elements, family) || draws(portrait, family);
+    }
+
+    private static boolean draws(final List<Element> side, final String family) {
+        for (final Element e : side) {
+            if (family.equals(e.type) || names(e.source, family)) {
+                return true;
+            }
+            int i = 0;
+            while (i < e.text.length()) {
+                final int open = e.text.indexOf("{{", i);
+                final int close = open < 0 ? -1 : e.text.indexOf("}}", open + 2);
+                if (close < 0) {
+                    break;
+                }
+                for (final String one : e.text.substring(open + 2, close).split("\\|")) {
+                    if (names(one.trim(), family)) {
+                        return true;
+                    }
+                }
+                i = close + 2;
+            }
+        }
+        return false;
+    }
+
+    /** Whether one name belongs to a family: the family itself, or something under it. */
+    private static boolean names(@Nullable final String name, final String family) {
+        return name != null && (family.equals(name) || name.startsWith(family + "."));
     }
 
     // ------------------------------------------------------------------ reading and writing
@@ -222,6 +272,12 @@ public final class DesignSpec {
         return json;
     }
 
+    /** The kinds that draw a number of something: rows of a list, points, days. */
+    private static boolean countsRows(final String type) {
+        return Element.Type.LIST.equals(type) || Element.Type.CHART.equals(type)
+                || Element.Type.POLLEN.equals(type);
+    }
+
     /** The kinds whose look is decided by fill and thickness, and so have to keep both. */
     private static boolean drawsAShape(final String type) {
         return Element.Type.BOX.equals(type) || Element.Type.LINE.equals(type)
@@ -272,10 +328,16 @@ public final class DesignSpec {
             if (!e.icon.isEmpty()) {
                 o.put("icon", e.icon);
             }
-            // A chart always carries its series and how many points of it, because an empty
-            // source is a chart of the hours ahead rather than a chart of nothing.
+            // A chart always carries its series, because an empty source is a chart of the
+            // hours ahead rather than a chart of nothing.
             if (!e.source.isEmpty() || Element.Type.CHART.equals(e.type)) {
                 o.put("source", e.source);
+            }
+            // And every kind that counts something keeps the count. The allergy calendar has
+            // no source of its own - it draws what was ticked under Content - so hanging the
+            // count off the source quietly turned its four columns back into three every time
+            // a design was saved.
+            if (countsRows(e.type)) {
                 o.put("rows", e.rows);
             }
             if (Element.Type.IMAGE.equals(e.type)) {

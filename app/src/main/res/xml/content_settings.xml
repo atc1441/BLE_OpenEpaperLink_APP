@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Content: what the designs on every panel draw on, set once for the app.
+
+    Each section is the same shape - pick something ready-made, or write your own underneath,
+    and then ask for it once to see that it answers. The button is not decoration: a watch list
+    with a misspelled symbol and a feed that has moved both look exactly like a working setting
+    until a panel somewhere comes out half empty.
+-->
+<androidx.preference.PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="@string/content_news">
+        <ListPreference
+            android:defaultValue=""
+            android:entries="@array/content_news_feeds"
+            android:entryValues="@array/content_news_feeds_values"
+            android:key="pref_content_news_pick"
+            android:title="@string/content_news_pick_title" />
+        <EditTextPreference
+            android:defaultValue=""
+            android:key="pref_content_news_url"
+            android:summary="@string/content_news_url_summary"
+            android:title="@string/content_news_url_title"
+            android:dialogTitle="@string/content_news_url_title" />
+        <Preference
+            android:key="pref_content_news_test"
+            android:title="@string/content_news_test" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/content_markets">
+        <ListPreference
+            android:defaultValue=""
+            android:entries="@array/content_market_baskets"
+            android:entryValues="@array/content_market_baskets_values"
+            android:key="pref_content_market_pick"
+            android:title="@string/content_market_pick_title" />
+        <EditTextPreference
+            android:defaultValue=""
+            android:key="pref_content_market_symbols"
+            android:summary="@string/content_market_symbols_summary"
+            android:title="@string/content_market_symbols_title"
+            android:dialogTitle="@string/content_market_symbols_title" />
+        <Preference
+            android:key="pref_content_market_test"
+            android:title="@string/content_market_test" />
+        <Preference
+            android:key="pref_content_market_about"
+            android:selectable="false"
+            android:summary="@string/content_market_about" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/content_polls">
+        <ListPreference
+            android:defaultValue="0"
+            android:entries="@array/content_poll_parliaments"
+            android:entryValues="@array/content_poll_parliaments_values"
+            android:key="pref_content_poll_parliament"
+            android:title="@string/content_poll_parliament_title"
+            app:useSimpleSummaryProvider="true" />
+        <Preference
+            android:key="pref_content_poll_test"
+            android:title="@string/content_poll_test" />
+        <Preference
+            android:key="pref_content_poll_about"
+            android:selectable="false"
+            android:summary="@string/content_poll_about" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/content_pollen">
+        <MultiSelectListPreference
+            android:entries="@array/content_allergies"
+            android:entryValues="@array/content_allergies_values"
+            android:key="pref_content_allergies"
+            android:title="@string/content_allergies_title"
+            android:dialogTitle="@string/content_allergies_title" />
+        <EditTextPreference
+            android:defaultValue=""
+            android:key="pref_content_pollen_place"
+            android:summary="@string/content_pollen_place_summary"
+            android:title="@string/content_pollen_place_title"
+            android:dialogTitle="@string/content_pollen_place_title" />
+        <Preference
+            android:key="pref_content_pollen_test"
+            android:title="@string/content_pollen_test" />
+        <Preference
+            android:key="pref_content_pollen_about"
+            android:selectable="false"
+            android:summary="@string/content_pollen_about" />
+    </PreferenceCategory>
+</androidx.preference.PreferenceScreen>

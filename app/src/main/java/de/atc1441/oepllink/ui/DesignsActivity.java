@@ -108,6 +108,36 @@ public class DesignsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         fill();
+        fetchWhatTheyShow();
+    }
+
+    /**
+     * Fetches the headlines, prices, polls and pollen that the designs on the shelf draw on,
+     * and draws the shelf again when they are in.
+     * <p>
+     * Unlike the forecast, which is kept in the display's own settings and so survives the app
+     * being closed, these live in memory for as long as the app does. Without this the shelf
+     * came up with empty news panels until something had been pushed to a tag, which is the
+     * wrong way round: the shelf is where somebody decides whether a design is worth pushing.
+     */
+    private void fetchWhatTheyShow() {
+        final List<DesignSpec> designs = DesignStore.all(this);
+        if (designs.isEmpty()) {
+            return;
+        }
+        final OeplDisplay display = displayOrFirst();
+        final android.content.SharedPreferences prefs = SamplePanel.prefsOf(this, display);
+        new Thread(() -> {
+            final boolean anything = de.atc1441.oepllink.oepl.OEPLContentSync.freshenFor(
+                    designs, prefs, 8000L);
+            if (anything) {
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        fill();
+                    }
+                });
+            }
+        }, "oepl-designs-content").start();
     }
 
     // ------------------------------------------------------------------ the list

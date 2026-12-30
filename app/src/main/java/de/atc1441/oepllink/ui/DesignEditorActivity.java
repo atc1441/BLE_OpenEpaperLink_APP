@@ -75,6 +75,7 @@ public class DesignEditorActivity extends BaseActivity {
             design = stored;
         }
         setTitle(design.name.isEmpty() ? getString(R.string.editor_unnamed) : design.name);
+        fetchWhatItShows();
 
         elements = findViewById(R.id.editor_elements);
         preview = findViewById(R.id.editor_preview);
@@ -160,6 +161,31 @@ public class DesignEditorActivity extends BaseActivity {
     private void refresh() {
         drawPreview();
         fillList();
+    }
+
+    /**
+     * Fetches whatever this design draws on - headlines, prices, polls, pollen - and draws the
+     * preview again once it is in.
+     * <p>
+     * Only the sources this one design names, and only when it names any: somebody editing a
+     * weather card should not have the phone go out and download a poll archive. These caches
+     * are the app's and live only as long as it does, so without this the preview of a news
+     * design was an empty box the first time it was opened after a restart.
+     */
+    private void fetchWhatItShows() {
+        final OeplDisplay panel = displayOrFirst();
+        final android.content.SharedPreferences source = SamplePanel.prefsOf(this, panel);
+        final DesignSpec shown = design;
+        new Thread(() -> {
+            if (de.atc1441.oepllink.oepl.OEPLContentSync.freshenFor(
+                    java.util.Collections.singletonList(shown), source, 8000L)) {
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        drawPreview();
+                    }
+                });
+            }
+        }, "oepl-editor-content").start();
     }
 
     /** The arrangement being worked on. */

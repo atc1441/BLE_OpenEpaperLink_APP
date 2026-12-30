@@ -1,0 +1,112 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_ticker",
+  "name": "Prices",
+  "author": "BLE OpenEPaperLink",
+  "note": "The watch list under Content, one row each with what it stands at. Switch the list to the percentages instead, or add a row, in the element below.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "icon",
+      "x": 2,
+      "y": 2,
+      "w": 9,
+      "h": 13,
+      "icon": "coin",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "x": 13,
+      "y": 2,
+      "w": 50,
+      "h": 13,
+      "text": "{{display.name}}",
+      "size": 70,
+      "bold": true,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "x": 64,
+      "y": 2,
+      "w": 34,
+      "h": 13,
+      "text": "{{market.updated|now.time}}",
+      "size": 68,
+      "align": "right",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "line",
+      "x": 2,
+      "y": 17,
+      "w": 96,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "list",
+      "x": 3,
+      "y": 20,
+      "w": 94,
+      "h": 77,
+      "source": "markets",
+      "rows": 4
+    }
+  ],
+  "portrait": [
+    {
+      "type": "icon",
+      "x": 3,
+      "y": 1,
+      "w": 12,
+      "h": 8,
+      "icon": "coin",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "x": 17,
+      "y": 1,
+      "w": 40,
+      "h": 8,
+      "text": "{{display.name}}",
+      "size": 70,
+      "bold": true,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "x": 58,
+      "y": 1,
+      "w": 39,
+      "h": 8,
+      "text": "{{market.updated|now.time}}",
+      "size": 66,
+      "align": "right",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 10,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "stroke": 0.4
+    },
+    {
+      "type": "list",
+      "x": 3,
+      "y": 13,
+      "w": 94,
+      "h": 84,
+      "source": "markets",
+      "rows": 6
+    }
+  ]
+}

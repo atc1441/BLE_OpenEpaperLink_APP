@@ -44,6 +44,7 @@ public final class OeplRssClient {
     private static List<Item> cached = Collections.emptyList();
     private static long cachedAt;
     private static String cachedUrl = "";
+    private static String cachedTitle = "";
 
     private OeplRssClient() {
     }
@@ -52,10 +53,26 @@ public final class OeplRssClient {
         return cached;
     }
 
+    /**
+     * What the feed calls itself, which is the heading a design wants above the headlines.
+     * <p>
+     * Taken from the feed rather than typed in: a panel that is switched from one newspaper to
+     * another should say so without anybody having to remember a caption as well.
+     */
+    public static synchronized String channelTitle() {
+        return cachedTitle;
+    }
+
+    /** When the headlines in hand were fetched, 0 when none ever were. */
+    public static synchronized long cachedAtMillis() {
+        return cachedAt;
+    }
+
     public static synchronized void invalidate() {
         cached = Collections.emptyList();
         cachedAt = 0;
         cachedUrl = "";
+        cachedTitle = "";
     }
 
     /** @return true when headlines are available afterwards */
@@ -71,12 +88,15 @@ public final class OeplRssClient {
             }
         }
         try {
-            final List<Item> items = parse(get(feed));
+            final String xml = get(feed);
+            final List<Item> items = parse(xml);
+            final String title = parseChannelTitle(xml);
             synchronized (OeplRssClient.class) {
                 if (!items.isEmpty()) {
                     cached = items;
                     cachedAt = System.currentTimeMillis();
                     cachedUrl = feed;
+                    cachedTitle = title;
                 }
                 return !cached.isEmpty();
             }
@@ -107,6 +127,45 @@ public final class OeplRssClient {
             }
         }
         return items;
+    }
+
+    /**
+     * The name the feed gives itself, out of the channel rather than out of an entry.
+     * <p>
+     * The first title in the document is the channel's own in both families; an Atom feed has
+     * it directly under the root and RSS has it under the channel, so the first one that is
+     * not inside an item is the one wanted.
+     */
+    public static String parseChannelTitle(final String xml) {
+        final Document doc = Jsoup.parse(xml, "", Parser.xmlParser());
+        for (final Element element : doc.select("channel > title, feed > title")) {
+            final String said = Jsoup.parse(Parser.unescapeEntities(element.text(), false))
+                    .text().trim();
+            if (!said.isEmpty()) {
+                return masthead(said);
+            }
+        }
+        return "";
+    }
+
+    /**
+     * The name out of the name: a feed calls itself "tagesschau.de - die erste Adresse fuer
+     * Nachrichten und Information", and a panel wants the masthead rather than the slogan.
+     * <p>
+     * Cut at the first dash, bar or colon that has a space on each side, which is how these
+     * are written, and then at a length a heading can carry. A feed whose whole title is
+     * short - "BBC News" - comes through untouched.
+     */
+    static String masthead(final String title) {
+        String name = title;
+        for (final String mark : new String[]{" - ", " | ", " \u2013 ", ": "}) {
+            final int at = name.indexOf(mark);
+            if (at > 2) {
+                name = name.substring(0, at);
+            }
+        }
+        name = name.trim();
+        return name.length() <= 28 ? name : name.substring(0, 28).trim();
     }
 
     /** Feed text often carries markup and entities, neither of which belongs on a tag. */

@@ -20,6 +20,7 @@ import java.util.Set;
 
 import de.atc1441.oepllink.core.log.Logger;
 import de.atc1441.oepllink.core.log.LoggerFactory;
+import de.atc1441.oepllink.oepl.card.OeplDays;
 
 /**
  * The phone's own calendar, read straight from the provider.
@@ -144,23 +145,18 @@ public final class CalendarReader {
                     continue;
                 }
                 final boolean allDay = cursor.getInt(8) != 0;
-                final long eventBegin = cursor.getLong(0);
-                final long eventEnd = cursor.getLong(1);
-                // an appointment that is over is of no interest; an all-day entry counts as
-                // over only once the whole day is
-                if (!allDay && eventEnd <= now) {
-                    continue;
-                }
-                if (allDay && eventEnd <= begin) {
-                    continue;
-                }
                 final String title = cursor.getString(3);
                 if (title == null || title.trim().isEmpty()) {
                     continue;
                 }
-                events.add(new CalendarEvent(eventBegin, eventEnd, cursor.getLong(2),
+                final CalendarEvent event = new CalendarEvent(cursor.getLong(0),
+                        cursor.getLong(1), cursor.getLong(2),
                         title.trim(), cursor.getString(4), cursor.getString(5),
-                        calendar, cursor.isNull(7) ? 0 : cursor.getInt(7), allDay));
+                        calendar, cursor.isNull(7) ? 0 : cursor.getInt(7), allDay);
+                if (isOver(event, begin, now)) {
+                    continue;
+                }
+                events.add(event);
             }
         } catch (final Exception e) {
             LOG.warn("could not read the calendar", e);
@@ -168,6 +164,22 @@ public final class CalendarReader {
         }
         Collections.sort(events);
         return events;
+    }
+
+    /**
+     * Whether an appointment is behind us and has no business on a panel.
+     * <p>
+     * An all-day entry counts as over only once the whole of its last day is, and that
+     * question goes through {@link OeplDays} because the end of an all-day entry is a UTC
+     * midnight. Read as a plain moment, yesterday's entry ends at one in the morning today in
+     * Berlin and therefore still looked current for the whole of today - which is exactly what
+     * this did until it was given a day to compare rather than an instant.
+     *
+     * @param midnight the local midnight today began with
+     * @param now      this moment
+     */
+    static boolean isOver(final CalendarEvent event, final long midnight, final long now) {
+        return OeplDays.ends(event) <= (event.isAllDay() ? midnight : now);
     }
 
     public int lookaheadDays() {

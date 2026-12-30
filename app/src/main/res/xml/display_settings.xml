@@ -118,6 +118,12 @@
         <PreferenceScreen
             android:key="pref_oepl_weather_screen_feed"
             android:title="@string/pref_oepl_weather_screen_feed">
+            <ListPreference
+                android:defaultValue=""
+                android:entries="@array/content_news_feeds"
+                android:entryValues="@array/content_news_feeds_values"
+                android:key="pref_oepl_weather_news_pick"
+                android:title="@string/content_news_pick_title" />
             <EditTextPreference
                 android:key="pref_oepl_weather_rss_url"
                 android:title="@string/pref_oepl_weather_rss_url_title"

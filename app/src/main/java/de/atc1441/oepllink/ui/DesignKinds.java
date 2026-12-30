@@ -64,6 +64,13 @@ final class DesignKinds {
                 element.fill = false;
                 element.stroke = 1f;
                 break;
+            case DesignSpec.Element.Type.POLLEN:
+                element.x = 4;
+                element.y = 24;
+                element.w = 92;
+                element.h = 68;
+                element.rows = 4;
+                break;
             case DesignSpec.Element.Type.CLOCK:
             case DesignSpec.Element.Type.MOON:
             case DesignSpec.Element.Type.CIRCLE:
@@ -91,6 +98,7 @@ final class DesignKinds {
             case DesignSpec.Element.Type.BARS: return R.string.editor_bars;
             case DesignSpec.Element.Type.PROGRESS: return R.string.editor_progress;
             case DesignSpec.Element.Type.CHART: return R.string.editor_chart;
+            case DesignSpec.Element.Type.POLLEN: return R.string.editor_pollen;
             case DesignSpec.Element.Type.CLOCK: return R.string.editor_clock;
             case DesignSpec.Element.Type.MOON: return R.string.editor_moon;
             default: return 0;
@@ -111,6 +119,7 @@ final class DesignKinds {
             case DesignSpec.Element.Type.BARS: return R.string.editor_about_bars;
             case DesignSpec.Element.Type.PROGRESS: return R.string.editor_about_progress;
             case DesignSpec.Element.Type.CHART: return R.string.editor_about_chart;
+            case DesignSpec.Element.Type.POLLEN: return R.string.editor_about_pollen;
             case DesignSpec.Element.Type.CLOCK: return R.string.editor_about_clock;
             case DesignSpec.Element.Type.MOON: return R.string.editor_about_moon;
             default: return 0;

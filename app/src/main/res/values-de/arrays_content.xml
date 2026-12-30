@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The lists behind the Content screen: feeds to read, prices to watch, parliaments to poll
+    and the pollen a person may react to.
+
+    The feed names and the symbols are proper names and are not translated; the order is, so
+    that each language opens on the papers its readers are likeliest to want. Every address was
+    fetched once before being put here, so a feed in this list is a feed that answers.
+-->
+<resources>
+    <string-array name="content_news_feeds">
+        <item>@string/content_news_pick_own</item>
+        <item>tagesschau</item>
+        <item>Spiegel</item>
+        <item>ZEIT ONLINE</item>
+        <item>FAZ</item>
+        <item>S&#252;ddeutsche Zeitung</item>
+        <item>n-tv</item>
+        <item>Deutschlandfunk</item>
+        <item>heise online</item>
+        <item>Golem</item>
+        <item>Der Postillon</item>
+        <item>BBC World</item>
+        <item>BBC Technology</item>
+        <item>The Guardian World</item>
+        <item>New York Times World</item>
+        <item>Al Jazeera</item>
+        <item>Euronews</item>
+        <item>Hacker News</item>
+        <item>Ars Technica</item>
+        <item>The Verge</item>
+        <item>NASA</item>
+    </string-array>
+    <string-array name="content_news_feeds_values" translatable="false">
+        <item></item>
+        <item>https://www.tagesschau.de/index~rss2.xml</item>
+        <item>https://www.spiegel.de/schlagzeilen/index.rss</item>
+        <item>https://newsfeed.zeit.de/index</item>
+        <item>https://www.faz.net/rss/aktuell/</item>
+        <item>https://rss.sueddeutsche.de/rss/Topthemen</item>
+        <item>https://www.n-tv.de/rss</item>
+        <item>https://www.deutschlandfunk.de/nachrichten-100.rss</item>
+        <item>https://www.heise.de/rss/heise-atom.xml</item>
+        <item>https://rss.golem.de/rss.php?feed=RSS2.0</item>
+        <item>https://www.der-postillon.com/feeds/posts/default</item>
+        <item>https://feeds.bbci.co.uk/news/world/rss.xml</item>
+        <item>https://feeds.bbci.co.uk/news/technology/rss.xml</item>
+        <item>https://www.theguardian.com/world/rss</item>
+        <item>https://rss.nytimes.com/services/xml/rss/nyt/World.xml</item>
+        <item>https://www.aljazeera.com/xml/rss/all.xml</item>
+        <item>https://feeds.feedburner.com/euronews/en/news/</item>
+        <item>https://news.ycombinator.com/rss</item>
+        <item>https://feeds.arstechnica.com/arstechnica/index</item>
+        <item>https://www.theverge.com/rss/index.xml</item>
+        <item>https://www.nasa.gov/news-release/feed/</item>
+    </string-array>
+
+    <string-array name="content_market_baskets">
+        <item>@string/content_market_pick_own</item>
+        <item>Bitcoin, DAX, S&amp;P 500, Gold</item>
+        <item>Bitcoin, Ethereum, Solana, XRP</item>
+        <item>DAX, Euro Stoxx 50, S&amp;P 500, Nasdaq</item>
+        <item>SAP, Siemens, VW, Allianz</item>
+        <item>Apple, Microsoft, Nvidia, Tesla</item>
+        <item>Gold, Silber, &#214;l, Euro/Dollar</item>
+    </string-array>
+    <string-array name="content_market_baskets_values">
+        <item></item>
+        <item>BTC-EUR|Bitcoin, ^GDAXI|DAX, ^GSPC|S&amp;P 500, GC=F|Gold</item>
+        <item>BTC-EUR|Bitcoin, ETH-EUR|Ethereum, SOL-EUR|Solana, XRP-EUR|XRP</item>
+        <item>^GDAXI|DAX, ^STOXX50E|Euro Stoxx, ^GSPC|S&amp;P 500, ^IXIC|Nasdaq</item>
+        <item>SAP.DE|SAP, SIE.DE|Siemens, VOW3.DE|VW, ALV.DE|Allianz</item>
+        <item>AAPL|Apple, MSFT|Microsoft, NVDA|Nvidia, TSLA|Tesla</item>
+        <item>GC=F|Gold, SI=F|Silber, CL=F|&#214;l, EURUSD=X|Euro/Dollar</item>
+    </string-array>
+
+    <!-- as dawum.de numbers them -->
+    <string-array name="content_poll_parliaments" translatable="false">
+        <item>Bundestag</item>
+        <item>Baden-W&#252;rttemberg</item>
+        <item>Bayern</item>
+        <item>Berlin</item>
+        <item>Brandenburg</item>
+        <item>Bremen</item>
+        <item>Hamburg</item>
+        <item>Hessen</item>
+        <item>Mecklenburg-Vorpommern</item>
+        <item>Niedersachsen</item>
+        <item>Nordrhein-Westfalen</item>
+        <item>Rheinland-Pfalz</item>
+        <item>Saarland</item>
+        <item>Sachsen</item>
+        <item>Sachsen-Anhalt</item>
+        <item>Schleswig-Holstein</item>
+        <item>Th&#252;ringen</item>
+        <item>Europ&#228;isches Parlament</item>
+    </string-array>
+    <string-array name="content_poll_parliaments_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>
+        <item>16</item>
+        <item>17</item>
+    </string-array>
+
+    <string-array name="content_allergies">
+        <item>@string/pollen_alder</item>
+        <item>@string/pollen_birch</item>
+        <item>@string/pollen_grass</item>
+        <item>@string/pollen_mugwort</item>
+        <item>@string/pollen_ragweed</item>
+        <item>@string/pollen_olive</item>
+    </string-array>
+    <string-array name="content_allergies_values" translatable="false">
+        <item>alder</item>
+        <item>birch</item>
+        <item>grass</item>
+        <item>mugwort</item>
+        <item>ragweed</item>
+        <item>olive</item>
+    </string-array>
+</resources>

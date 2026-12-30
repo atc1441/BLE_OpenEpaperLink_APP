@@ -383,6 +383,9 @@ public abstract class BaseActivity extends AppCompatActivity {
         final android.view.SubMenu app = menu.addSubMenu(R.string.app_name);
         section(app, R.string.nav_designs, R.drawable.ic_design,
                 DesignsActivity.class, current == null ? null : current.getAddress());
+        // what the panels show that is not about one panel: headlines, prices, polls, pollen
+        section(app, R.string.nav_content, R.drawable.ic_news,
+                ContentSettingsActivity.class, null);
         section(app, R.string.nav_app_settings, R.drawable.ic_settings,
                 AppSettingsActivity.class, null);
         section(app, R.string.nav_background, R.drawable.ic_shield,

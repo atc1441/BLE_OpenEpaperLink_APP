@@ -83,7 +83,9 @@ public class DesignGalleryTest {
                 .putString(OEPLPrefs.PREF_CUSTOM_TEXT, "Werkstatt")
                 .apply();
         data = new DesignData(context, display, prefs, OeplDemo.weather(), OeplDemo.events(),
-                OeplDemo.readings(true, true), OeplDemo.notes(false), 64);
+                OeplDemo.readings(true, true), OeplDemo.notes(false), 64,
+                OeplDemo.headlines(), "Nachrichten", OeplDemo.quotes(), OeplDemo.poll(),
+                OeplDemo.pollen());
     }
 
     @Test

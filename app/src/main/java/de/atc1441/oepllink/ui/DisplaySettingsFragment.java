@@ -115,6 +115,21 @@ public class DisplaySettingsFragment extends PreferenceFragmentCompat
         click("pref_oepl_weather_info", () -> open(DisplayInfoActivity.class));
         click(CalendarReader.PREF_BLACKLIST, this::pickCalendars);
 
+        // A feed picked from the list is written into the address field, which stays the one
+        // place this display's feed is read from. The list under Content is what the designs
+        // use; this is for a panel that wants a different paper from the rest of the flat.
+        final Preference feed = findPreference(OEPLPrefs.PREF_NEWS_PICK);
+        if (feed != null) {
+            feed.setOnPreferenceChangeListener((p, value) -> {
+                final String picked = value == null ? "" : String.valueOf(value);
+                final Preference address = findPreference(OEPLPrefs.PREF_RSS_URL);
+                if (!picked.isEmpty() && address instanceof androidx.preference.EditTextPreference) {
+                    ((androidx.preference.EditTextPreference) address).setText(picked);
+                }
+                return true;
+            });
+        }
+
         // asking for the calendar permission is part of switching the calendar on
         final Preference sync = findPreference(CalendarReader.PREF_SYNC_CALENDAR);
         if (sync != null) {

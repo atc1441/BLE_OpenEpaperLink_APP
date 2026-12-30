@@ -1,0 +1,122 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_coin",
+  "name": "One coin",
+  "author": "BLE OpenEPaperLink",
+  "note": "The first of the watch list, as large as the panel allows, with the last weeks drawn under it. Put market.2 everywhere to show the second instead.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "text",
+      "x": 3,
+      "y": 3,
+      "w": 58,
+      "h": 14,
+      "text": "{{market.1.name}}",
+      "size": 78,
+      "bold": true,
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "x": 62,
+      "y": 3,
+      "w": 35,
+      "h": 14,
+      "text": "{{market.1.change}}",
+      "size": 76,
+      "bold": true,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 19,
+      "w": 94,
+      "h": 36,
+      "text": "{{market.1.money}}",
+      "bold": true,
+      "valign": "middle"
+    },
+    {
+      "type": "chart",
+      "x": 3,
+      "y": 58,
+      "w": 94,
+      "h": 32,
+      "source": "market.1",
+      "rows": 30,
+      "fill": false,
+      "stroke": 0.9,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 90,
+      "w": 94,
+      "h": 9,
+      "text": "{{market.1.symbol}} {{market.updated}}",
+      "size": 68,
+      "valign": "middle"
+    }
+  ],
+  "portrait": [
+    {
+      "type": "text",
+      "x": 3,
+      "y": 3,
+      "w": 94,
+      "h": 9,
+      "text": "{{market.1.name}}",
+      "size": 78,
+      "bold": true,
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 13,
+      "w": 94,
+      "h": 20,
+      "text": "{{market.1.money}}",
+      "bold": true,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 34,
+      "w": 94,
+      "h": 10,
+      "text": "{{market.1.change}}",
+      "size": 76,
+      "bold": true,
+      "valign": "middle"
+    },
+    {
+      "type": "chart",
+      "x": 3,
+      "y": 47,
+      "w": 94,
+      "h": 30,
+      "source": "market.1",
+      "rows": 30,
+      "fill": false,
+      "stroke": 0.9,
+      "color": "ink"
+    },
+    {
+      "type": "list",
+      "x": 3,
+      "y": 80,
+      "w": 94,
+      "h": 18,
+      "source": "markets",
+      "rows": 2
+    }
+  ]
+}

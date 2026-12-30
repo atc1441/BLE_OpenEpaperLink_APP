@@ -99,6 +99,7 @@ final class DesignElementSheet {
         final boolean isChart = DesignSpec.Element.Type.CHART.equals(type);
         final boolean isList = DesignSpec.Element.Type.LIST.equals(type);
         final boolean isIcon = DesignSpec.Element.Type.ICON.equals(type);
+        final boolean isPollen = DesignSpec.Element.Type.POLLEN.equals(type);
 
         // ---------------------------------------------------------- what it says
         if (isText || isQr || isProgress || isIcon || isList || isChart) {
@@ -126,8 +127,10 @@ final class DesignElementSheet {
         }
         if (isList) {
             choice(form, context, R.string.editor_field_source,
-                    new String[]{"calendar", "notifications", "readings", "forecast"},
-                    new String[]{"calendar", "notes", "values", "forecast"},
+                    new String[]{"calendar", "notifications", "readings", "forecast",
+                            "news", "markets", "markets.change", "polls", "pollen"},
+                    new String[]{"calendar", "notes", "values", "forecast",
+                            "news", "prices", "prices %", "poll", "pollen"},
                     element.source.isEmpty() ? "calendar" : element.source, picked -> {
                         element.source = picked;
                         done.changed();
@@ -135,17 +138,24 @@ final class DesignElementSheet {
         }
         if (isChart) {
             choice(form, context, R.string.editor_field_series,
-                    new String[]{"hours.temp", "hours.rain", "days.max", "days.min", "days.rain"},
-                    new String[]{"h \u00b0", "h mm", "d max", "d min", "d mm"},
+                    new String[]{"hours.temp", "hours.rain", "days.max", "days.min", "days.rain",
+                            "market.1", "market.2", "market.3", "polls"},
+                    new String[]{"h \u00b0", "h mm", "d max", "d min", "d mm",
+                            "price 1", "price 2", "price 3", "poll"},
                     element.source.isEmpty() ? "hours.temp" : element.source, picked -> {
                         element.source = picked;
                         done.changed();
                     });
         }
-        if (isList || isChart) {
+        if (isList || isChart || isPollen) {
+            // the allergy calendar counts days rather than rows: its rows are whatever was
+            // ticked under Content, and there are only four days of forecast to show
             dial(form, context,
-                    isChart ? R.string.editor_field_points : R.string.editor_field_rows,
-                    element.rows, 1, 16, value -> String.valueOf(Math.round(value)),
+                    isChart ? R.string.editor_field_points
+                            : isPollen ? R.string.editor_field_days
+                            : R.string.editor_field_rows,
+                    element.rows, 1, isPollen ? 4 : 16,
+                    value -> String.valueOf(Math.round(value)),
                     value -> {
                         element.rows = Math.round(value);
                         done.nudged();

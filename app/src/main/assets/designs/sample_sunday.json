@@ -1,0 +1,138 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_sunday",
+  "name": "If there were an election",
+  "author": "BLE OpenEPaperLink",
+  "note": "The newest poll for the parliament set under Content, as a list and as columns. The line at the foot credits whoever published the figures and belongs there.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 15,
+      "color": "accent",
+      "fill": true
+    },
+    {
+      "type": "text",
+      "x": 2,
+      "y": 1,
+      "w": 62,
+      "h": 13,
+      "text": "{{poll.parliament}}",
+      "size": 72,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "x": 64,
+      "y": 1,
+      "w": 34,
+      "h": 13,
+      "text": "{{poll.date}}",
+      "size": 68,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "list",
+      "x": 3,
+      "y": 18,
+      "w": 50,
+      "h": 70,
+      "source": "polls",
+      "rows": 5
+    },
+    {
+      "type": "chart",
+      "x": 56,
+      "y": 18,
+      "w": 41,
+      "h": 68,
+      "source": "polls",
+      "rows": 5,
+      "fill": true,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 90,
+      "w": 94,
+      "h": 8,
+      "text": "{{poll.institute}} - {{poll.source}}",
+      "size": 66,
+      "valign": "middle"
+    }
+  ],
+  "portrait": [
+    {
+      "type": "box",
+      "x": 0,
+      "y": 0,
+      "w": 100,
+      "h": 9,
+      "color": "accent",
+      "fill": true
+    },
+    {
+      "type": "text",
+      "x": 2,
+      "y": 0,
+      "w": 60,
+      "h": 9,
+      "text": "{{poll.parliament}}",
+      "size": 70,
+      "bold": true,
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "text",
+      "x": 62,
+      "y": 0,
+      "w": 36,
+      "h": 9,
+      "text": "{{poll.date}}",
+      "size": 66,
+      "align": "right",
+      "valign": "middle",
+      "color": "paper"
+    },
+    {
+      "type": "list",
+      "x": 3,
+      "y": 11,
+      "w": 94,
+      "h": 56,
+      "source": "polls",
+      "rows": 6
+    },
+    {
+      "type": "chart",
+      "x": 3,
+      "y": 69,
+      "w": 94,
+      "h": 21,
+      "source": "polls",
+      "rows": 6,
+      "fill": true,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "x": 3,
+      "y": 91,
+      "w": 94,
+      "h": 7,
+      "text": "{{poll.institute}} - {{poll.source}}",
+      "size": 64,
+      "valign": "middle"
+    }
+  ]
+}

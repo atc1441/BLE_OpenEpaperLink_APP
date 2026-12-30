@@ -84,6 +84,35 @@ public class DesignSamplesTest {
                 names.add("weather.h" + i + "." + tail);
             }
         }
+        for (int i = 1; i <= 16; i++) {
+            for (final String tail : new String[]{"title", "body"}) {
+                names.add("news." + i + "." + tail);
+            }
+        }
+        for (int i = 1; i <= 10; i++) {
+            for (final String tail : new String[]{"name", "symbol", "price", "cur", "money",
+                    "change", "changeAbs", "sign"}) {
+                names.add("market." + i + "." + tail);
+            }
+            for (final String tail : new String[]{"party", "value", "number"}) {
+                names.add("poll." + i + "." + tail);
+            }
+        }
+        for (int i = 1; i <= 6; i++) {
+            for (final String tail : new String[]{"name", "level", "band", "value"}) {
+                names.add("pollen." + i + "." + tail);
+            }
+        }
+        // the pollen is also nameable by plant, and the calendar's columns by number
+        for (final String plant : new String[]{"alder", "birch", "grass", "mugwort", "ragweed",
+                "olive"}) {
+            for (final String tail : new String[]{"name", "level", "band", "value"}) {
+                names.add("pollen." + plant + "." + tail);
+            }
+        }
+        for (int i = 1; i <= 4; i++) {
+            names.add("pollen.d" + i + ".name");
+        }
         return names;
     }
 
@@ -217,9 +246,12 @@ public class DesignSamplesTest {
         final Set<String> types = new HashSet<>(
                 Arrays.asList(DesignSpec.Element.Type.ALL));
         final Set<String> sources = new HashSet<>(Arrays.asList(
-                "calendar", "notifications", "readings", "forecast"));
+                "calendar", "notifications", "readings", "forecast", "news", "markets",
+                "markets.change", "polls", "pollen"));
         final Set<String> series = new HashSet<>(Arrays.asList(
-                "hours.temp", "hours.rain", "days.max", "days.min", "days.rain"));
+                "hours.temp", "hours.rain", "days.max", "days.min", "days.rain", "polls",
+                "market.1", "market.2", "market.3", "pollen.alder", "pollen.birch",
+                "pollen.grass", "pollen.mugwort", "pollen.ragweed", "pollen.olive"));
         final Set<String> icons = new HashSet<>();
         for (final OeplGlyphs.Glyph glyph : OeplGlyphs.Glyph.values()) {
             icons.add(glyph.name().toLowerCase(Locale.ROOT));
@@ -243,6 +275,10 @@ public class DesignSamplesTest {
                             sources.contains(e.source));
                     assertTrue(id + ": a list of " + e.rows + " rows",
                             e.rows >= 1 && e.rows <= 12);
+                }
+                if (DesignSpec.Element.Type.POLLEN.equals(e.type)) {
+                    assertTrue(id + ": a calendar of " + e.rows + " days",
+                            e.rows >= 1 && e.rows <= 4);
                 }
                 if (DesignSpec.Element.Type.CHART.equals(e.type)) {
                     assertTrue(id + ": unknown chart series " + e.source,

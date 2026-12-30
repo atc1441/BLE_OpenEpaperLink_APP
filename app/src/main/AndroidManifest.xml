@@ -86,6 +86,7 @@
         <activity android:name=".ui.DisplayInfoActivity" android:exported="false" />
         <activity android:name=".ui.DisplaySettingsActivity" android:exported="false" />
         <activity android:name=".ui.AppSettingsActivity" android:exported="false" />
+        <activity android:name=".ui.ContentSettingsActivity" android:exported="false" />
         <activity android:name=".ui.HealthActivity" android:exported="false" />
         <activity android:name=".ui.AboutActivity" android:exported="false" />
         <activity android:name=".ui.CrashActivity" android:exported="false" />

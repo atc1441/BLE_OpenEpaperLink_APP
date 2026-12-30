@@ -67,6 +67,11 @@ public final class OEPLPrefs {
     public static final String PREF_RSS_URL = "pref_oepl_weather_rss_url";
     public static final String PREF_RSS_TITLE = "pref_oepl_weather_rss_title";
     public static final String PREF_RSS_SUMMARY = "pref_oepl_weather_rss_summary";
+    /**
+     * A list of feeds to choose from rather than an address to type. Picking one writes it
+     * into {@link #PREF_RSS_URL}, which stays the one place this display's feed is read from.
+     */
+    public static final String PREF_NEWS_PICK = "pref_oepl_weather_news_pick";
     public static final String PREF_QR_CONTENT = "pref_oepl_weather_qr_content";
     public static final String PREF_QR_TITLE = "pref_oepl_weather_qr_title";
     public static final String PREF_CALENDAR_TITLE = "pref_oepl_weather_calendar_title";
@@ -780,6 +785,19 @@ public final class OEPLPrefs {
 
     public static boolean rssSummaries(final SharedPreferences prefs) {
         return prefs.getBoolean(PREF_RSS_SUMMARY, false);
+    }
+
+    /**
+     * The feed the written designs read their headlines from.
+     * <p>
+     * Unlike the headline card, a design falls back to the feed the app ships with for this
+     * language. A design is picked from a shelf and sent to a panel in one gesture, and a
+     * panel that says "Schlagzeilen" over an empty box because nobody has typed an address
+     * into a settings screen two levels down reads as a fault rather than as a question.
+     */
+    public static String newsUrl(final SharedPreferences prefs) {
+        final String own = rssUrl(prefs);
+        return own.isEmpty() ? ContentSources.newsUrl() : own;
     }
 
     public static String qrContent(final SharedPreferences prefs) {

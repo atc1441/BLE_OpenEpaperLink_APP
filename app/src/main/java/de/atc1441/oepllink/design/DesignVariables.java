@@ -10,7 +10,12 @@ import java.util.List;
 import java.util.Locale;
 
 import de.atc1441.oepllink.core.CalendarEvent;
+import de.atc1441.oepllink.oepl.ContentSources;
+import de.atc1441.oepllink.oepl.MarketsClient;
+import de.atc1441.oepllink.oepl.PollenClient;
+import de.atc1441.oepllink.oepl.PollsClient;
 import de.atc1441.oepllink.oepl.PhoneStateStore;
+import de.atc1441.oepllink.oepl.card.OeplRssClient;
 import de.atc1441.oepllink.oepl.WmoConditions;
 import de.atc1441.oepllink.oepl.card.OeplDays;
 import de.atc1441.oepllink.oepl.card.OeplReading;
@@ -107,6 +112,9 @@ public final class DesignVariables {
                 || name.startsWith("display.") || name.startsWith("event.")
                 || name.startsWith("note.") || name.startsWith("reading.")
                 || name.startsWith("phone.") || name.startsWith("app.")
+                || name.startsWith("news.") || name.startsWith("market.")
+                || name.startsWith("poll.") || name.startsWith("pollen.")
+                || name.startsWith("air.")
                 || "text".equals(name);
     }
 
@@ -158,6 +166,21 @@ public final class DesignVariables {
         }
         if (name.startsWith("app.")) {
             return app(name.substring(4), data);
+        }
+        if (name.startsWith("news.")) {
+            return news(name.substring(5), data);
+        }
+        if (name.startsWith("market.")) {
+            return market(name.substring(7), data);
+        }
+        if (name.startsWith("pollen.")) {
+            return pollen(name.substring(7), data);
+        }
+        if (name.startsWith("poll.")) {
+            return poll(name.substring(5), data);
+        }
+        if (name.startsWith("air.")) {
+            return air(name.substring(4), data);
         }
         if ("text".equals(name)) {
             return data.ownText();
@@ -348,6 +371,234 @@ public final class DesignVariables {
         }
     }
 
+    /** The feed: how many headlines there are, what the feed is called, and each headline. */
+    private static String news(final String key, final DesignData data) {
+        if ("count".equals(key)) {
+            return String.valueOf(data.headlines.size());
+        }
+        if ("source".equals(key)) {
+            return data.feedTitle;
+        }
+        if ("updated".equals(key)) {
+            final long at = OeplRssClient.cachedAtMillis();
+            return at <= 0 ? "" : format("HH:mm", new Date(at));
+        }
+        final int dot = key.indexOf('.');
+        if (dot <= 0) {
+            return "";
+        }
+        final int index;
+        try {
+            index = Integer.parseInt(key.substring(0, dot));
+        } catch (final NumberFormatException e) {
+            return "";
+        }
+        if (index < 1 || index > data.headlines.size()) {
+            return "";
+        }
+        final OeplRssClient.Item item = data.headlines.get(index - 1);
+        switch (key.substring(dot + 1)) {
+            case "title": return item.title == null ? "" : item.title;
+            case "body": return item.description == null ? "" : item.description;
+            default: return "";
+        }
+    }
+
+    /**
+     * The watch list. A row is named by its place in the list, {@code market.1.price}, or by
+     * the symbol itself, {@code market.BTC-EUR.price} - the first is what a design written for
+     * anybody's list wants, the second what a design written for one's own list wants.
+     */
+    private static String market(final String key, final DesignData data) {
+        if ("count".equals(key)) {
+            return String.valueOf(data.quotes.size());
+        }
+        if ("updated".equals(key)) {
+            final long at = de.atc1441.oepllink.oepl.MarketsClient.cachedAtMillis();
+            return at <= 0 ? "" : format("HH:mm", new Date(at));
+        }
+        final int dot = key.lastIndexOf('.');
+        if (dot <= 0) {
+            return "";
+        }
+        final MarketsClient.Quote quote = quoteOf(key.substring(0, dot), data);
+        if (quote == null) {
+            return "";
+        }
+        switch (key.substring(dot + 1)) {
+            case "name": return quote.label;
+            case "symbol": return quote.symbol;
+            case "price": return quote.price();
+            case "cur": return quote.currency();
+            case "money": return quote.currency().isEmpty() ? quote.price()
+                    : quote.price() + " " + quote.currency();
+            case "change": return quote.percent();
+            case "changeAbs": return quote.moved();
+            case "sign": return quote.rising() ? "+" : "-";
+            default: return "";
+        }
+    }
+
+    @Nullable
+    private static MarketsClient.Quote quoteOf(final String which, final DesignData data) {
+        try {
+            final int index = Integer.parseInt(which);
+            return index < 1 || index > data.quotes.size() ? null : data.quotes.get(index - 1);
+        } catch (final NumberFormatException notANumber) {
+            for (final MarketsClient.Quote quote : data.quotes) {
+                if (quote.symbol.equalsIgnoreCase(which)
+                        || quote.label.equalsIgnoreCase(which)) {
+                    return quote;
+                }
+            }
+            return null;
+        }
+    }
+
+    /**
+     * The polls. As with the watch list, a party is named by its rank, {@code poll.1.party},
+     * or by its own abbreviation, {@code poll.SPD.value}.
+     */
+    private static String poll(final String key, final DesignData data) {
+        final PollsClient.Poll poll = data.poll;
+        if (poll == null) {
+            return "";
+        }
+        switch (key) {
+            case "count": return String.valueOf(poll.shares.size());
+            case "parliament": return poll.parliament;
+            case "institute": return poll.institute;
+            case "source": return poll.publisher;
+            case "persons": return poll.persons <= 0 ? "" : String.valueOf(poll.persons);
+            case "date": return day(poll.date);
+            case "lead": return poll.shares.isEmpty() ? ""
+                    : poll.shares.get(0).party;
+            case "margin": {
+                if (poll.shares.size() < 2) {
+                    return "";
+                }
+                final float gap = poll.shares.get(0).percent - poll.shares.get(1).percent;
+                return String.format(Locale.getDefault(), "%+.0f", gap);
+            }
+            default: break;
+        }
+        final int dot = key.lastIndexOf('.');
+        if (dot <= 0) {
+            return "";
+        }
+        final PollsClient.Share share = shareOf(key.substring(0, dot), poll);
+        if (share == null) {
+            return "";
+        }
+        switch (key.substring(dot + 1)) {
+            case "party": return share.party;
+            case "value": return share.percent();
+            case "number": return String.format(Locale.getDefault(), "%.0f", share.percent);
+            default: return "";
+        }
+    }
+
+    @Nullable
+    private static PollsClient.Share shareOf(final String which, final PollsClient.Poll poll) {
+        try {
+            final int index = Integer.parseInt(which);
+            return index < 1 || index > poll.shares.size() ? null : poll.shares.get(index - 1);
+        } catch (final NumberFormatException notANumber) {
+            for (final PollsClient.Share share : poll.shares) {
+                if (share.party.equalsIgnoreCase(which)) {
+                    return share;
+                }
+            }
+            return null;
+        }
+    }
+
+    /**
+     * What is in the air. The rows run over the pollen that was ticked under Content, so
+     * {@code pollen.1.name} is the first of somebody's own allergies rather than the first of
+     * six; naming one of them, {@code pollen.birch.level}, works whether it was ticked or not.
+     */
+    private static String pollen(final String key, final DesignData data) {
+        final PollenClient.Pollen pollen = data.pollen;
+        if (pollen == null) {
+            return "";
+        }
+        switch (key) {
+            case "count": return String.valueOf(ContentSources.allergies().size());
+            case "place": return pollen.place.isEmpty()
+                    ? de.atc1441.oepllink.oepl.OEPLPrefs.weatherPlaceName(data.prefs)
+                    : pollen.place;
+            case "updated": return format("HH:mm", new Date(pollen.fetchedAt));
+            case "worst": {
+                final String worst = pollen.worst();
+                return worst.isEmpty() ? "" : ContentSources.allergenName(data.context, worst);
+            }
+            case "level": return PollenClient.bandName(data.context, pollen.worstBand());
+            default: break;
+        }
+        if (key.startsWith("d") && key.length() > 2 && key.charAt(2) == '.') {
+            final int day = key.charAt(1) - '1';
+            if (day < 0 || day >= pollen.dayNames.length) {
+                return "";
+            }
+            return "name".equals(key.substring(3)) ? pollen.dayNames[day] : "";
+        }
+        final int dot = key.lastIndexOf('.');
+        if (dot <= 0) {
+            return "";
+        }
+        final String allergen = allergenOf(key.substring(0, dot));
+        if (allergen.isEmpty()) {
+            return "";
+        }
+        final float count = pollen.now(allergen);
+        switch (key.substring(dot + 1)) {
+            case "name": return ContentSources.allergenName(data.context, allergen);
+            case "level": return count < 0f ? ""
+                    : PollenClient.bandName(data.context, PollenClient.band(allergen, count));
+            case "band": return count < 0f ? ""
+                    : String.valueOf(PollenClient.band(allergen, count));
+            case "value": return count < 0f ? "" : Math.round(count) + "";
+            default: return "";
+        }
+    }
+
+    /** A row of the pollen list by rank, or one of the six by name. */
+    private static String allergenOf(final String which) {
+        try {
+            final int index = Integer.parseInt(which);
+            final java.util.List<String> wanted = ContentSources.allergies();
+            return index < 1 || index > wanted.size() ? "" : wanted.get(index - 1);
+        } catch (final NumberFormatException notANumber) {
+            return PollenClient.indexOf(which) < 0 ? "" : which.toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /** The air itself, which comes with the pollen in the same answer. */
+    private static String air(final String key, final DesignData data) {
+        final PollenClient.Pollen pollen = data.pollen;
+        if (pollen == null) {
+            return "";
+        }
+        switch (key) {
+            case "aqi": return pollen.aqi < 0 ? "" : String.valueOf(pollen.aqi);
+            case "pm10": return pollen.pm10 < 0f ? "" : Math.round(pollen.pm10) + "";
+            case "pm25": return pollen.pm25 < 0f ? "" : Math.round(pollen.pm25) + "";
+            case "uv": return pollen.uv < 0f ? "" : one(pollen.uv);
+            default: return "";
+        }
+    }
+
+    /** A yyyy-MM-dd as the app writes a date. */
+    private static String day(final String iso) {
+        try {
+            final Date when = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).parse(iso);
+            return when == null ? iso : format("dd.MM.", when);
+        } catch (final Exception ignored) {
+            return iso;
+        }
+    }
+
     private static String event(final String key, final DesignData data) {
         if ("count".equals(key)) {
             return String.valueOf(data.events.size());
@@ -525,6 +776,54 @@ public final class DesignVariables {
         add(all, data, "note.1.title", "its title");
         add(all, data, "note.1.body", "its text");
         add(all, data, "note.1.time", "when it arrived");
+
+        add(all, data, "news.source", "what the feed calls itself");
+        add(all, data, "news.count", "how many headlines are in hand");
+        add(all, data, "news.updated", "when they were fetched");
+        add(all, data, "news.1.title", "the newest headline (1 to 16)");
+        add(all, data, "news.1.body", "the sentence under it");
+
+        add(all, data, "market.count", "how many prices are watched");
+        add(all, data, "market.updated", "when they were fetched");
+        add(all, data, "market.1.name", "what the first of them is called (1 to 10)");
+        add(all, data, "market.1.symbol", "the symbol it is asked for under");
+        add(all, data, "market.1.price", "what it stands at");
+        add(all, data, "market.1.cur", "the currency sign that belongs to it");
+        add(all, data, "market.1.money", "the price with that sign");
+        add(all, data, "market.1.change", "how much it moved today, in percent");
+        add(all, data, "market.1.changeAbs", "the same move in money");
+        add(all, data, "market.1.sign", "+ while it is up, - while it is down");
+        add(all, data, "market.BTC-EUR.price", "any of them by symbol instead of by place");
+
+        add(all, data, "poll.parliament", "which parliament the poll is about");
+        add(all, data, "poll.institute", "who asked");
+        add(all, data, "poll.date", "when it was published");
+        add(all, data, "poll.persons", "how many people were asked");
+        add(all, data, "poll.source", "who published the figures");
+        add(all, data, "poll.count", "how many parties are in it");
+        add(all, data, "poll.lead", "the strongest party");
+        add(all, data, "poll.margin", "how far ahead of the second it is");
+        add(all, data, "poll.1.party", "the strongest party's name (1 to 10)");
+        add(all, data, "poll.1.value", "its share, with the percent sign");
+        add(all, data, "poll.1.number", "its share as a bare figure, for a bar");
+        add(all, data, "poll.SPD.value", "any party by its own abbreviation");
+
+        add(all, data, "pollen.place", "where the pollen count is for");
+        add(all, data, "pollen.count", "how many allergies are ticked under Content");
+        add(all, data, "pollen.worst", "which of them is worst right now");
+        add(all, data, "pollen.level", "how bad that is, in words");
+        add(all, data, "pollen.updated", "when the count was fetched");
+        add(all, data, "pollen.1.name", "the first ticked allergy (1 to 6)");
+        add(all, data, "pollen.1.level", "its load in words");
+        add(all, data, "pollen.1.band", "its load as 0 to 4, for a bar");
+        add(all, data, "pollen.1.value", "its count in grains per cubic metre");
+        add(all, data, "pollen.birch.level", "any of the six by name");
+        add(all, data, "pollen.d1.name", "the weekday of the first calendar column (1 to 4)");
+
+        add(all, data, "air.aqi", "the European air quality index");
+        add(all, data, "air.pm10", "coarse dust");
+        add(all, data, "air.pm25", "fine dust");
+        add(all, data, "air.uv", "the UV index");
 
         add(all, data, "reading.count", "how many dashboard values there are");
         add(all, data, "reading.1.label", "what the value is called (1 to 12)");

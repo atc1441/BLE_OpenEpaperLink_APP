@@ -96,6 +96,14 @@ public final class OEPLContentSync {
             ok &= run(() -> OEPLImageSource.refreshIfStale(context, address, url), deadline,
                     "picture");
         }
+        // A written design says for itself what it draws on, so each of these is fetched only
+        // for the panels that show it. A design is one file that may want the headlines, the
+        // prices, the polls and the pollen in any combination, and none of that is visible
+        // from the content id the way the built-in cards are.
+        final de.atc1441.oepllink.design.DesignSpec design = designOf(prefs);
+        if (design != null) {
+            ok &= whatTheseDesignsDrawOn(Collections.singletonList(design), prefs, deadline);
+        }
         if (needsHomeAssistant(prefs, contents)) {
             final String url = OEPLPrefs.homeAssistantUrl(prefs);
             final String token = OEPLPrefs.homeAssistantToken(prefs);
@@ -104,6 +112,79 @@ public final class OEPLContentSync {
                     "home assistant");
         }
         return ok;
+    }
+
+    /**
+     * Fetches what a set of designs draws on, whether or not any display is set to them.
+     * <p>
+     * The screens that show designs need this: the shelf draws every design against this
+     * display's own data, and a shelf whose news panels are blank because nobody has pushed
+     * one to a tag yet is a shelf nobody picks from. The caches are the app's rather than one
+     * display's, so what is fetched here serves the next push as well.
+     *
+     * @return true when there was something of theirs to fetch and it was fetched, so that a
+     *         caller knows whether drawing them again would show anything new
+     */
+    public static boolean freshenFor(final List<de.atc1441.oepllink.design.DesignSpec> designs,
+                                     final SharedPreferences prefs, final long budgetMillis) {
+        final boolean[] wanted = whatTheyWant(designs);
+        if (!wanted[0] && !wanted[1] && !wanted[2] && !wanted[3]) {
+            return false;
+        }
+        return whatTheseDesignsDrawOn(designs, prefs,
+                System.currentTimeMillis() + budgetMillis);
+    }
+
+    /** Which of the four families a set of designs draws on: news, prices, polls, pollen. */
+    private static boolean[] whatTheyWant(
+            final List<de.atc1441.oepllink.design.DesignSpec> designs) {
+        final boolean[] wanted = new boolean[4];
+        for (final de.atc1441.oepllink.design.DesignSpec design : designs) {
+            wanted[0] |= design.draws("news");
+            wanted[1] |= design.draws("market") || design.draws("markets");
+            wanted[2] |= design.draws("poll") || design.draws("polls");
+            wanted[3] |= design.draws("pollen");
+        }
+        return wanted;
+    }
+
+    private static boolean whatTheseDesignsDrawOn(
+            final List<de.atc1441.oepllink.design.DesignSpec> designs,
+            final SharedPreferences prefs, final long deadline) {
+        final boolean[] wanted = whatTheyWant(designs);
+        final boolean news = wanted[0];
+        final boolean prices = wanted[1];
+        final boolean polls = wanted[2];
+        final boolean pollen = wanted[3];
+        boolean ok = true;
+        if (news) {
+            final String feed = OEPLPrefs.newsUrl(prefs);
+            ok &= run(() -> OeplRssClient.refreshIfStale(feed), deadline, "news feed");
+        }
+        if (prices) {
+            final String symbols = ContentSources.marketSymbols();
+            ok &= run(() -> MarketsClient.refreshIfStale(symbols), deadline, "prices");
+        }
+        if (polls) {
+            final String parliament = ContentSources.pollParliament();
+            ok &= run(() -> PollsClient.refreshIfStale(parliament), deadline, "polls");
+        }
+        if (pollen) {
+            final String place = ContentSources.pollenPlace(prefs);
+            ok &= run(() -> PollenClient.refreshIfStale(place), deadline, "pollen count");
+        }
+        return ok;
+    }
+
+    /** The design this display is set to, or null when it is set to one of the cards. */
+    @Nullable
+    private static de.atc1441.oepllink.design.DesignSpec designOf(final SharedPreferences prefs) {
+        final String content = OEPLPrefs.contentType(prefs);
+        final Context context = App.getContext();
+        if (context == null || !de.atc1441.oepllink.design.DesignStore.isDesign(content)) {
+            return null;
+        }
+        return de.atc1441.oepllink.design.DesignStore.forContent(context, content);
     }
 
     /**
@@ -151,6 +232,9 @@ public final class OEPLContentSync {
     public static void invalidateAll(@Nullable final String address) {
         OpenMeteoClient.invalidate();
         OeplRssClient.invalidate();
+        MarketsClient.invalidate();
+        PollsClient.invalidate();
+        PollenClient.invalidate();
         HomeAssistantClient.invalidate();
         final Context context = App.getContext();
         if (context != null && address != null) {

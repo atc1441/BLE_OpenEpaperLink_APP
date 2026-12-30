@@ -722,6 +722,95 @@ public final class OeplDemo {
         return notes;
     }
 
+    /**
+     * Headlines, as a feed would hand them over.
+     * <p>
+     * Put through the feed reader rather than built by hand, because the reader is what the app
+     * uses and its item class is not something another package may make. That the canned feed
+     * has to survive the parser as well is a bonus rather than the point.
+     */
+    public static List<de.atc1441.oepllink.oepl.card.OeplRssClient.Item> headlines() {
+        final String[][] items = {
+                {"Tarifrunde im Nahverkehr geht in die dritte Woche",
+                        "Die Verhandlungen wurden am Abend ohne Ergebnis vertagt."},
+                {"Neue Bruecke ueber die Elbe wird einen Monat frueher fertig",
+                        "Die Freigabe ist nun fuer Ende Maerz geplant."},
+                {"Rekordwinter fuer die Windkraft",
+                        "Zum ersten Mal kam mehr als die Haelfte des Stroms aus dem Wind."},
+                {"Forscher entschluesseln den Duft alter Buecher",
+                        "Dahinter stecken vor allem zerfallende Klebstoffe."},
+                {"Zweite Liga: Aufsteiger gewinnt zum siebten Mal in Folge",
+                        "Der Trainer spricht von einem Lauf, der irgendwann endet."},
+                {"Wetterdienst warnt vor Glatteis in der Nacht",
+                        "Betroffen ist vor allem der Norden."},
+        };
+        final StringBuilder xml = new StringBuilder(
+                "<rss version=\"2.0\"><channel><title>Nachrichten</title>");
+        for (final String[] item : items) {
+            xml.append("<item><title>").append(item[0]).append("</title><description>")
+                    .append(item[1]).append("</description></item>");
+        }
+        xml.append("</channel></rss>");
+        return de.atc1441.oepllink.oepl.card.OeplRssClient.parse(xml.toString());
+    }
+
+    /** A watch list that has just been fetched: a coin, two indices and an ounce of gold. */
+    public static List<MarketsClient.Quote> quotes() {
+        final List<MarketsClient.Quote> quotes = new ArrayList<>();
+        quotes.add(new MarketsClient.Quote("BTC-EUR", "Bitcoin", 45963.09f, 789.72f, 1.75f,
+                walk(44000f, 31, 0.9f)));
+        quotes.add(new MarketsClient.Quote("^GDAXI", "DAX", 26559.65f, 65.84f, 0.25f,
+                walk(25800f, 21, 0.4f)));
+        quotes.add(new MarketsClient.Quote("^GSPC", "S&P 500", 7393.4f, -25.6f, -0.35f,
+                walk(7500f, 21, 0.3f)));
+        quotes.add(new MarketsClient.Quote("GC=F", "Gold", 3555.6f, -8.6f, -0.24f,
+                walk(3480f, 21, 0.5f)));
+        return quotes;
+    }
+
+    /** A plausible series: a drift with a wobble on it, settled rather than random. */
+    private static float[] walk(final float from, final int points, final float swing) {
+        final float[] out = new float[points];
+        for (int i = 0; i < points; i++) {
+            final float along = i / (float) (points - 1);
+            out[i] = from * (1f + along * swing / 20f
+                    + (float) Math.sin(i * 1.3f) * swing / 140f);
+        }
+        return out;
+    }
+
+    /** The newest poll, as the archive would have it. */
+    public static PollsClient.Poll poll() {
+        final List<PollsClient.Share> shares = new ArrayList<>();
+        final Object[][] data = {{"AfD", 28f}, {"CDU/CSU", 20f}, {"Gruene", 16f}, {"SPD", 15f},
+                {"Linke", 10f}, {"Sonstige", 8f}, {"FDP", 3f}};
+        for (final Object[] one : data) {
+            shares.add(new PollsClient.Share((String) one[0], (Float) one[1]));
+        }
+        return new PollsClient.Poll("Bundestag", "Forsa", "2026-12-22", 2502, shares,
+                "dawum.de");
+    }
+
+    /**
+     * A spring morning's pollen count, with one allergen the forecast says nothing about.
+     * <p>
+     * The gap matters: a panel has to read as "nobody knows" rather than as "nothing in the
+     * air", and the only way to see that it does is to draw it.
+     */
+    public static PollenClient.Pollen pollen() {
+        final float[] now = {12f, 180f, 3f, 0f, -1f, -1f};
+        final float[][] days = {
+                {14f, 22f, 9f, 4f},
+                {210f, 340f, 120f, 60f},
+                {4f, 6f, 18f, 24f},
+                {0f, 0f, 0f, 1f},
+                {-1f, -1f, -1f, -1f},
+                {-1f, -1f, -1f, -1f},
+        };
+        return new PollenClient.Pollen("Hamburg", now, days,
+                new String[]{"Mi", "Do", "Fr", "Sa"}, 32, 18.4f, 9.2f, 1.4f);
+    }
+
     public static MusicInfo music() {
         return new MusicInfo("Marconi Union", "Ambient Transmissions Vol. 2", "Weightless");
     }
