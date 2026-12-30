@@ -393,6 +393,14 @@
     <string name="sample_night_note">The moon as it stands tonight, with the phase in words, sunset and sunrise. The moon is right whether or not a forecast ever arrives - it falls back to the date.</string>
     <string name="sample_week">The week</string>
     <string name="sample_week_note">Whether the week is climbing or falling, read as a shape: the highs as a line, the rain as columns, the days underneath. Set the chart source to days.min to follow the nights instead.</string>
+    <string name="sample_playing">Now playing</string>
+    <string name="sample_playing_note">What the phone has on, with its cell underneath. While nothing is playing the title falls back to the display\'s name, so the card is never blank - put {{text}} there instead and it says whatever you typed in the display\'s settings.</string>
+    <string name="sample_next">Next up</string>
+    <string name="sample_next_note">One appointment, as large as the panel allows: the card for a door. The line under it is where the appointment is, or the display\'s name when the calendar does not say.</string>
+    <string name="sample_quarters">Four corners</string>
+    <string name="sample_quarters_note">The clock, the sky, what is next and what came in, one to a corner, with a cross drawn between them. Any corner can be swapped for something else and the other three stay where they are.</string>
+    <string name="sample_hours">Next hours</string>
+    <string name="sample_hours_note">The next four hours in columns - the hour, how warm, how much rain - with the whole day\'s temperature as a line underneath. Change the columns to h2, h4, h6 and h8 for a longer look ahead.</string>
     <string name="editor_circle">Circle</string>
     <string name="editor_progress">Bar</string>
     <string name="editor_chart">Chart</string>

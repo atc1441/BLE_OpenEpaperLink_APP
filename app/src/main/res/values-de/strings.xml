@@ -381,6 +381,14 @@
     <string name="sample_night_note">Der Mond, wie er heute Nacht steht, dazu die Phase in Worten, Sonnenunter- und -aufgang. Der Mond stimmt auch ohne Vorhersage - dann rechnet er ihn aus dem Datum.</string>
     <string name="sample_week">Die Woche</string>
     <string name="sample_week_note">Ob die Woche steigt oder fällt, als Form statt als Zahlen: die Höchstwerte als Linie, der Regen als Säulen, die Tage darunter. Mit days.min als Quelle folgt der Verlauf den Nächten.</string>
+    <string name="sample_playing">Läuft gerade</string>
+    <string name="sample_playing_note">Was auf dem Handy läuft, darunter dessen Akku. Solange nichts läuft, steht der Name des Displays da, damit die Karte nie leer ist - mit {{text}} statt dessen steht dort, was in den Einstellungen des Displays getippt wurde.</string>
+    <string name="sample_next">Als Nächstes</string>
+    <string name="sample_next_note">Ein Termin, so groß wie das Panel es zulässt: die Karte für eine Tür. Die Zeile darunter sagt, wo er ist, oder nennt das Display, wenn der Kalender es nicht sagt.</string>
+    <string name="sample_quarters">Vier Felder</string>
+    <string name="sample_quarters_note">Uhr, Wetter, nächster Termin und was hereinkam, je eins pro Ecke, mit einem Kreuz dazwischen. Jede Ecke lässt sich gegen etwas anderes tauschen, die anderen drei bleiben, wo sie sind.</string>
+    <string name="sample_hours">Die nächsten Stunden</string>
+    <string name="sample_hours_note">Die nächsten vier Stunden als Spalten - Uhrzeit, wie warm, wie viel Regen - und darunter der Temperaturverlauf des ganzen Tages als Linie. Mit h2, h4, h6 und h8 reicht der Blick weiter.</string>
     <string name="editor_circle">Kreis</string>
     <string name="editor_progress">Balken</string>
     <string name="editor_chart">Verlauf</string>

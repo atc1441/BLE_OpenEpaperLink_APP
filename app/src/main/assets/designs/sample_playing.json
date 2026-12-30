@@ -1,0 +1,232 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_playing",
+  "name": "Now playing",
+  "author": "BLE OpenEPaperLink",
+  "note": "What the phone is playing, with its cell underneath. The track falls back to the display's name while nothing is playing, so the card is never empty.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "icon",
+      "icon": "music",
+      "x": 3,
+      "y": 6,
+      "w": 16,
+      "h": 34,
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "text": "{{phone.track|display.name}}",
+      "x": 22,
+      "y": 4,
+      "w": 75,
+      "h": 30,
+      "size": 95,
+      "bold": true,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{phone.artist|phone.model}}",
+      "x": 22,
+      "y": 36,
+      "w": 75,
+      "h": 17,
+      "size": 85,
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "line",
+      "x": 3,
+      "y": 57,
+      "w": 94,
+      "h": 0,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.4
+    },
+    {
+      "type": "icon",
+      "icon": "phone",
+      "x": 3,
+      "y": 62,
+      "w": 9,
+      "h": 15,
+      "color": "ink"
+    },
+    {
+      "type": "progress",
+      "text": "{{phone.battery}}",
+      "x": 14,
+      "y": 65,
+      "w": 38,
+      "h": 9,
+      "color": "ink",
+      "stroke": 0.6
+    },
+    {
+      "type": "text",
+      "text": "{{phone.battery}}",
+      "x": 54,
+      "y": 62,
+      "w": 18,
+      "h": 15,
+      "size": 80,
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{now.time}}",
+      "x": 74,
+      "y": 62,
+      "w": 23,
+      "h": 15,
+      "size": 85,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "box",
+      "x": 0,
+      "y": 82,
+      "w": 100,
+      "h": 18,
+      "color": "accent",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "text",
+      "text": "{{now.weekday}}, {{now.date}}",
+      "x": 3,
+      "y": 82,
+      "w": 94,
+      "h": 18,
+      "size": 58,
+      "valign": "middle",
+      "color": "paper"
+    }
+  ],
+  "portrait": [
+    {
+      "type": "icon",
+      "icon": "music",
+      "x": 36,
+      "y": 3,
+      "w": 28,
+      "h": 9,
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "text": "{{phone.track|display.name}}",
+      "x": 4,
+      "y": 14,
+      "w": 92,
+      "h": 14,
+      "size": 95,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{phone.artist|phone.model}}",
+      "x": 4,
+      "y": 29,
+      "w": 92,
+      "h": 9,
+      "size": 85,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "line",
+      "x": 8,
+      "y": 41,
+      "w": 84,
+      "h": 0,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.4
+    },
+    {
+      "type": "text",
+      "text": "{{now.time}}",
+      "x": 4,
+      "y": 45,
+      "w": 92,
+      "h": 14,
+      "size": 95,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{now.weekday}}, {{now.dateShort}}",
+      "x": 4,
+      "y": 60,
+      "w": 92,
+      "h": 8,
+      "size": 80,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "icon",
+      "icon": "phone",
+      "x": 8,
+      "y": 72,
+      "w": 14,
+      "h": 8,
+      "color": "ink"
+    },
+    {
+      "type": "progress",
+      "text": "{{phone.battery}}",
+      "x": 26,
+      "y": 73,
+      "w": 66,
+      "h": 6,
+      "color": "ink",
+      "stroke": 0.6
+    },
+    {
+      "type": "text",
+      "text": "{{phone.battery}}",
+      "x": 4,
+      "y": 81,
+      "w": 92,
+      "h": 8,
+      "size": 80,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "box",
+      "x": 0,
+      "y": 91,
+      "w": 100,
+      "h": 9,
+      "color": "accent",
+      "fill": true,
+      "stroke": 0.5
+    },
+    {
+      "type": "text",
+      "text": "{{display.name}}",
+      "x": 3,
+      "y": 91,
+      "w": 94,
+      "h": 9,
+      "size": 70,
+      "align": "center",
+      "valign": "middle",
+      "color": "paper"
+    }
+  ]
+}

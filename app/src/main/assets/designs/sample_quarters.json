@@ -1,0 +1,243 @@
+{
+  "format": "oepl-design/1",
+  "id": "sample_quarters",
+  "name": "Four corners",
+  "author": "BLE OpenEPaperLink",
+  "note": "The clock, the sky, what is next and what came in, one to a corner, with a cross drawn between them. Swap any corner for something else and the other three stay where they are.",
+  "fullBleed": true,
+  "elements": [
+    {
+      "type": "line",
+      "x": 0,
+      "y": 49,
+      "w": 100,
+      "h": 0,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.4
+    },
+    {
+      "type": "line",
+      "x": 50,
+      "y": 2,
+      "w": 0,
+      "h": 96,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.4
+    },
+    {
+      "type": "text",
+      "text": "{{now.time}}",
+      "x": 2,
+      "y": 3,
+      "w": 45,
+      "h": 30,
+      "size": 95,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{now.weekdayShort}} {{now.dateShort}}",
+      "x": 2,
+      "y": 34,
+      "w": 45,
+      "h": 13,
+      "size": 75,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "weather_icon",
+      "x": 54,
+      "y": 4,
+      "w": 16,
+      "h": 29,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.tempRound}}",
+      "x": 72,
+      "y": 4,
+      "w": 26,
+      "h": 29,
+      "size": 95,
+      "bold": true,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.condition}}",
+      "x": 52,
+      "y": 34,
+      "w": 46,
+      "h": 13,
+      "size": 70,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{event.1.when|now.weekday}}",
+      "x": 2,
+      "y": 53,
+      "w": 45,
+      "h": 12,
+      "size": 80,
+      "bold": true,
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "text": "{{event.1.title|text|display.name}}",
+      "x": 2,
+      "y": 66,
+      "w": 45,
+      "h": 30,
+      "wrap": true
+    },
+    {
+      "type": "icon",
+      "icon": "bell",
+      "x": 54,
+      "y": 55,
+      "w": 9,
+      "h": 15,
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "text": "{{note.count}}",
+      "x": 66,
+      "y": 53,
+      "w": 32,
+      "h": 18,
+      "size": 90,
+      "bold": true,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{note.1.title|weather.place}}",
+      "x": 52,
+      "y": 74,
+      "w": 46,
+      "h": 22,
+      "wrap": true
+    }
+  ],
+  "portrait": [
+    {
+      "type": "line",
+      "x": 0,
+      "y": 49,
+      "w": 100,
+      "h": 0,
+      "color": "ink",
+      "fill": true,
+      "stroke": 0.4
+    },
+    {
+      "type": "text",
+      "text": "{{now.time}}",
+      "x": 3,
+      "y": 3,
+      "w": 94,
+      "h": 16,
+      "size": 95,
+      "bold": true,
+      "align": "center",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{now.weekday}}, {{now.dateShort}}",
+      "x": 3,
+      "y": 20,
+      "w": 94,
+      "h": 8,
+      "size": 75,
+      "align": "center",
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "weather_icon",
+      "x": 8,
+      "y": 30,
+      "w": 26,
+      "h": 16,
+      "color": "ink"
+    },
+    {
+      "type": "text",
+      "text": "{{weather.tempRound}}",
+      "x": 38,
+      "y": 29,
+      "w": 58,
+      "h": 18,
+      "size": 95,
+      "bold": true,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{event.1.when|now.weekday}}",
+      "x": 3,
+      "y": 52,
+      "w": 94,
+      "h": 8,
+      "size": 80,
+      "bold": true,
+      "valign": "middle",
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "text": "{{event.1.title|text|display.name}}",
+      "x": 3,
+      "y": 61,
+      "w": 94,
+      "h": 16,
+      "wrap": true
+    },
+    {
+      "type": "icon",
+      "icon": "bell",
+      "x": 3,
+      "y": 79,
+      "w": 12,
+      "h": 8,
+      "color": "accent"
+    },
+    {
+      "type": "text",
+      "text": "{{note.count}}",
+      "x": 18,
+      "y": 78,
+      "w": 78,
+      "h": 10,
+      "size": 85,
+      "align": "right",
+      "valign": "middle"
+    },
+    {
+      "type": "text",
+      "text": "{{note.1.title|weather.place}}",
+      "x": 3,
+      "y": 89,
+      "w": 94,
+      "h": 9,
+      "size": 70,
+      "valign": "middle"
+    }
+  ]
+}
