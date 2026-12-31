@@ -281,6 +281,9 @@ public class DesignsActivity extends BaseActivity {
         de.atc1441.oepllink.ble.TagSession.settingChanged(getApplicationContext(), display,
                 OEPLPrefs.PREF_CONTENT);
         Notify.toast(getString(R.string.designs_used, design.name), 2500, Notify.INFO);
+        // and what it will not be able to draw yet, which is worth a word here rather than a
+        // hole on the panel
+        DesignNeedsNotice.tell(this, display, DesignStore.contentIdOf(design), design.name);
         fill();
     }
 

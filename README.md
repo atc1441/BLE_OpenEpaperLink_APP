@@ -36,6 +36,21 @@ and the phone can reach the access point.
   in the list before you add anything, so you know what you are adding.
 - **Every display has its own settings** - content, look, interval, quiet hours.
   Two panels on the same wall can show different things on different schedules.
+- **A new display starts out with a design off the shelf**, drawn at random
+  rather than the same weather card every time, so the first thing a panel shows
+  is one of the things it can do. The dice are loaded in one direction only: a
+  design that has an arrangement for that panel's shape comes first, and of
+  those the ones that can draw everything they show right now - no point handing
+  a brand new display a design whose subject is a calendar the app may not read
+  yet.
+- **Choosing a design says what it is still waiting for.** A design is picked
+  from a shelf of pictures drawn with made up data, so the one that looked best
+  in the list is often the one that arrives on the panel with a hole where the
+  weather was. If it draws the forecast and no place is set, or appointments and
+  the calendar was never allowed, or a picture that was never chosen, a notice
+  says so and the one tap that puts it right is on it. Nothing is shown when
+  nothing is missing, and it is never a gate: the design is on the panel either
+  way.
 - **Around forty card layouts**, every one previewed live with that display's own
   data: weather now, forecast, rain, clock, date, appointments, a week view, a
   month sheet, a news feed, a QR code, countdowns, dashboards, a poster, a

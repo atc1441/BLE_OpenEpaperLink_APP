@@ -99,6 +99,7 @@ public final class SettingsCustomizer {
         // not in the preferences yet when it runs, which is why it is passed along explicitly.
         handler.onChangeOf(OEPLPrefs.PREF_CONTENT, newValue -> {
             apply(handler, String.valueOf(newValue));
+            handler.sayWhatIsMissing(String.valueOf(newValue));
             return true;
         });
         // The minimum gap is only ever consulted while live updates are on.

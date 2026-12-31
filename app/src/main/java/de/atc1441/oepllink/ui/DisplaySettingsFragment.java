@@ -96,6 +96,40 @@ public class DisplaySettingsFragment extends PreferenceFragmentCompat
         boolean changed(Object newValue);
     }
 
+    /**
+     * Says what the card or design just picked here is still waiting for.
+     * <p>
+     * The same notice the design shelf and the picker show, because this list is the third way
+     * to set the same thing and a hole on the panel is just as puzzling whichever of the three
+     * it came from.
+     */
+    void sayWhatIsMissing(final String content) {
+        final androidx.fragment.app.FragmentActivity activity = getActivity();
+        if (activity == null) {
+            return;
+        }
+        DesignNeedsNotice.tell(activity, display(), content, nameOf(content));
+    }
+
+    /** What to call the thing that was picked: a design by its name, a card by its entry. */
+    private String nameOf(final String content) {
+        final de.atc1441.oepllink.design.DesignSpec design =
+                de.atc1441.oepllink.design.DesignStore.forContent(requireContext(), content);
+        if (design != null) {
+            return design.name;
+        }
+        final Preference picked = findPreference(OEPLPrefs.PREF_CONTENT);
+        if (picked instanceof androidx.preference.ListPreference) {
+            final androidx.preference.ListPreference list =
+                    (androidx.preference.ListPreference) picked;
+            final int at = list.findIndexOfValue(content);
+            if (at >= 0 && list.getEntries() != null && at < list.getEntries().length) {
+                return String.valueOf(list.getEntries()[at]);
+            }
+        }
+        return content;
+    }
+
     /** The entries that are buttons rather than values. */
     private void wireButtons() {
         click(OEPLPrefs.PREF_READ_CONFIG, () -> {

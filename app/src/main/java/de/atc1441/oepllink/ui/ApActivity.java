@@ -129,9 +129,14 @@ public class ApActivity extends BaseActivity {
                     .apply();
         }
         OEPLPrefs.seedPlace(address);
+        // and a design off the shelf, so the panel starts out showing something of its own
+        final de.atc1441.oepllink.design.DesignSpec first =
+                de.atc1441.oepllink.design.FirstDesign.give(this, address);
         UpdateScheduler.reschedule(this, display);
         UpdateScheduler.requestUpdateNow(this, display);
-        Notify.toast(getString(R.string.ap_added, display.getAliasOrName()), 2500, Notify.INFO);
+        Notify.toast(getString(R.string.ap_added, display.getAliasOrName())
+                + (first == null ? "" : " - " + getString(R.string.needs_random, first.name)),
+                3000, Notify.INFO);
         buildMenu();
         adapter.notifyDataSetChanged();
     }

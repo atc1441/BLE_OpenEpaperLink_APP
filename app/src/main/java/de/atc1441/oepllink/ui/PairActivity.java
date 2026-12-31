@@ -133,11 +133,16 @@ public class PairActivity extends BaseActivity implements TagScanner.Listener {
         }
         // and the town the last display was given, which is almost always this one's as well
         OEPLPrefs.seedPlace(tag.address);
+        // what it shows until somebody picks something: one of the designs, drawn at random
+        final de.atc1441.oepllink.design.DesignSpec first =
+                de.atc1441.oepllink.design.FirstDesign.give(this, tag.address);
         // it was heard a second ago - that is how it got into this list at all
         de.atc1441.oepllink.oepl.OEPLStatusStore.recordHeard(tag.address);
         UpdateScheduler.reschedule(this, display);
         UpdateScheduler.requestUpdateNow(this, display);
-        Notify.toast(getString(R.string.pair_added, display.getAliasOrName()), 2500, Notify.INFO);
+        Notify.toast(getString(R.string.pair_added, display.getAliasOrName())
+                + (first == null ? "" : " - " + getString(R.string.needs_random, first.name)),
+                3000, Notify.INFO);
         buildMenu();
         adapter.notifyDataSetChanged();
     }

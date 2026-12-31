@@ -371,6 +371,11 @@ public class OEPLDesignPickerActivity extends BaseActivity {
         // the picture on the panel is now the wrong one, so do not wait for the next timer
         UpdateScheduler.requestUpdateNow(this, device);
         Notify.toast(getString(R.string.oepl_design_chosen, name), 2500, Notify.INFO);
-        finish();
+        // A design that cannot draw part of itself yet says so before this screen closes: the
+        // notice belongs to the choice that was just made, and holding the screen open under
+        // it is what keeps the two together.
+        if (!DesignNeedsNotice.tell(this, device, id, name, this::finish)) {
+            finish();
+        }
     }
 }
