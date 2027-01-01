@@ -14,6 +14,17 @@
     <string name="service_next">Nächste: %1$s</string>
     <string name="service_working">%1$s: %2$s</string>
     <string name="service_stop">Pausieren</string>
+    <!-- was die laufende Benachrichtigung ueber verstummte Panels sagt -->
+    <string name="service_offline">%1$d offline</string>
+    <string name="service_quiet">%1$d still</string>
+    <string name="service_counts">Aktuell %1$d \u00b7 still %2$d \u00b7 offline %3$d</string>
+    <string name="service_silent_names">Nichts von: %1$s</string>
+    <string name="service_more">+%1$d</string>
+    <string name="service_last_picture">Letztes Bild: %1$s</string>
+    <plurals name="service_battery_low">
+        <item quantity="one">%d Display mit schwacher Zelle</item>
+        <item quantity="other">%d Displays mit schwacher Zelle</item>
+    </plurals>
     <string name="service_update_all">Alle aktualisieren</string>
 
     <string name="nav_displays">Displays</string>

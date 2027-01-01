@@ -62,7 +62,11 @@ and the phone can reach the access point.
   panel set to once a day is not in trouble for being a day old and one set to
   every quarter of an hour is in trouble long before that. The mark clears
   itself the moment anything is heard again, and the background screen counts up
-  whatever is still quiet.
+  whatever is still quiet. So does the notification the app keeps in the shade:
+  folded up it leads with how many are offline and how many have merely gone
+  quiet, and pulled open it names them with how long each has been silent. The
+  shade is the one place the app is on screen without being opened, and a panel
+  that has stopped answering is exactly the thing nobody goes looking for.
 - **Around forty card layouts**, every one previewed live with that display's own
   data: weather now, forecast, rain, clock, date, appointments, a week view, a
   month sheet, a news feed, a QR code, countdowns, dashboards, a poster, a
@@ -238,7 +242,10 @@ setting is in the way.
    weather from earlier.
 2. **A foreground service** of type `connectedDevice` with its notification at
    `IMPORTANCE_MIN`. It does almost nothing; it tells Android the app has a
-   reason to exist, and shows which display is due next.
+   reason to exist. It is also the shortest report the app gives: how many
+   panels are current, how many have gone quiet and which, when the next update
+   is due, how long ago the last picture got through, and whether a cell is
+   nearly empty.
 3. **Battery optimisation**, read out and fixed with one tap - including
    Samsung's own "sleeping apps" list, which Android does not know about and no
    app can read.

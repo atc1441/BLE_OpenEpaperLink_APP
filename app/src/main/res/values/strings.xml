@@ -18,6 +18,17 @@
     <string name="service_next">Next: %1$s</string>
     <string name="service_working">%1$s: %2$s</string>
     <string name="service_stop">Pause</string>
+    <!-- what the ongoing notification says about panels that have stopped answering -->
+    <string name="service_offline">%1$d offline</string>
+    <string name="service_quiet">%1$d quiet</string>
+    <string name="service_counts">Up to date %1$d \u00b7 quiet %2$d \u00b7 offline %3$d</string>
+    <string name="service_silent_names">Nothing from: %1$s</string>
+    <string name="service_more">+%1$d</string>
+    <string name="service_last_picture">Last picture: %1$s</string>
+    <plurals name="service_battery_low">
+        <item quantity="one">%d display low on battery</item>
+        <item quantity="other">%d displays low on battery</item>
+    </plurals>
     <string name="service_update_all">Update all</string>
 
     <!-- navigation -->

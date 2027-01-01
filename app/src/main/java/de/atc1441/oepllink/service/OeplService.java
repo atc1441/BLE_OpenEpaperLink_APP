@@ -15,9 +15,6 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
-import java.text.DateFormat;
-import java.util.Date;
-
 import de.atc1441.oepllink.R;
 import de.atc1441.oepllink.core.App;
 import de.atc1441.oepllink.core.AppPrefs;
@@ -25,7 +22,6 @@ import de.atc1441.oepllink.core.Displays;
 import de.atc1441.oepllink.core.OeplDisplay;
 import de.atc1441.oepllink.core.log.Logger;
 import de.atc1441.oepllink.core.log.LoggerFactory;
-import de.atc1441.oepllink.oepl.OEPLStatusStore;
 import de.atc1441.oepllink.ui.MainActivity;
 
 /**
@@ -171,35 +167,18 @@ public class OeplService extends Service {
     }
 
     /**
-     * The notification itself: how many panels are being looked after, and either what is
-     * happening right now or when the next thing is due.
+     * The notification itself: how the panels stand, and either what is happening right now or
+     * when the next thing is due.
+     * <p>
+     * Folded up it is one line, and that line leads with the panels that have stopped being
+     * heard from - see {@link ServiceNotice}, which is also where the longer version opened out
+     * in the shade comes from.
      */
     private Notification build() {
+        final ServiceNotice notice = ServiceNotice.take();
         final int count = Displays.count();
         final String displays = getResources().getQuantityString(
                 R.plurals.service_displays, count, count);
-
-        String line = getString(R.string.service_idle);
-        String busy = null;
-        long soonest = Long.MAX_VALUE;
-        for (final OeplDisplay display : Displays.all()) {
-            if (display.isBusy()) {
-                busy = getString(R.string.service_working, display.getAliasOrName(),
-                        display.getBusyTask());
-                break;
-            }
-            final long due = App.getDeviceSpecificSharedPrefs(display.getAddress())
-                    .getLong(OEPLStatusStore.NEXT_DUE_MILLIS, 0L);
-            if (due > 0 && due < soonest) {
-                soonest = due;
-            }
-        }
-        if (busy != null) {
-            line = busy;
-        } else if (soonest != Long.MAX_VALUE) {
-            final DateFormat clock = android.text.format.DateFormat.getTimeFormat(this);
-            line = getString(R.string.service_next, clock.format(new Date(soonest)));
-        }
 
         final PendingIntent open = PendingIntent.getActivity(this, 0,
                 new Intent(this, MainActivity.class)
@@ -212,7 +191,9 @@ public class OeplService extends Service {
         return new NotificationCompat.Builder(this, App.CHANNEL_SERVICE)
                 .setSmallIcon(R.drawable.ic_stat_oepl)
                 .setContentTitle(getString(R.string.service_title, displays))
-                .setContentText(line)
+                .setContentText(notice.line(this))
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(notice.detail(this)))
+                .setColor(androidx.core.content.ContextCompat.getColor(this, notice.colour()))
                 .setContentIntent(open)
                 .addAction(R.drawable.ic_refresh, getString(R.string.service_update_all),
                         updateAll)

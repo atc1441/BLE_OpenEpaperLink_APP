@@ -11,11 +11,11 @@ import de.atc1441.oepllink.R;
  * almost never the point: what matters is whether the display was heard a moment ago or two days
  * ago, and "2 d" says that at a glance where a date does not.
  */
-final class Ago {
+public final class Ago {
     private Ago() {
     }
 
-    static String of(final Context context, final long millis) {
+    public static String of(final Context context, final long millis) {
         if (millis <= 0) {
             return "-";
         }
@@ -40,7 +40,7 @@ final class Ago {
      * hours run to two days before turning into days, because "36 h" is the more useful
      * figure of the two for something that is being watched.
      */
-    static String span(final Context context, final long millis) {
+    public static String span(final Context context, final long millis) {
         final long seconds = Math.max(0, millis) / 1000L;
         if (seconds < 3600) {
             return context.getString(R.string.span_minutes, Math.max(1, seconds / 60));
