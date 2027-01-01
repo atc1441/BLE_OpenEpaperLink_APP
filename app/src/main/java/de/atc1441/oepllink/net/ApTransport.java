@@ -108,6 +108,7 @@ public final class ApTransport {
             OEPLStatusStore.recordTransfer(address, card.getWidth() * card.getHeight(),
                     0, false, System.currentTimeMillis() - started,
                     OEPLPrefs.contentType(prefs));
+            display.sendDeviceUpdateIntent(context);
             return true;
         }
         final String said = result.status == 409
@@ -117,6 +118,11 @@ public final class ApTransport {
         LOG.warn("{} for {}: {}", said, address, result.message);
         OEPLEventLog.note(address, OEPLEventLog.FAIL, said);
         OEPLStatusStore.recordFailure(address, said);
+        // Both ways out say so. A display served over the network has no link whose coming and
+        // going the list could follow, so without this the card in front of somebody keeps the
+        // state it had when the screen was opened - including a mark for a silence that has
+        // just ended, which is the one thing a mark must never do.
+        display.sendDeviceUpdateIntent(context);
         return false;
     }
 
