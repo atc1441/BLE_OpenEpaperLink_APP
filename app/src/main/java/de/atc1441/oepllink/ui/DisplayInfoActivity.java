@@ -37,6 +37,7 @@ import de.atc1441.oepllink.oepl.OEPLProtocol;
 import de.atc1441.oepllink.oepl.OEPLQuietHours;
 import de.atc1441.oepllink.oepl.OEPLStatusStore;
 import de.atc1441.oepllink.oepl.OEPLTagTypes;
+import de.atc1441.oepllink.oepl.Silence;
 import de.atc1441.oepllink.service.UpdateScheduler;
 import de.atc1441.oepllink.oepl.OpenMeteoClient;
 import de.atc1441.oepllink.core.Notify;
@@ -315,6 +316,22 @@ public class DisplayInfoActivity extends BaseActivity {
     }
 
     /**
+     * How long this display has been quiet, once that has gone past the point of being normal.
+     * <p>
+     * Left out entirely while everything is in order: a display is out of reach almost all of
+     * the time, so a line reporting a silence of twenty minutes on every screen would teach
+     * the reader to skip exactly the line that matters on the day it turns red.
+     */
+    private void quietRow(final SharedPreferences p) {
+        final Silence.Level level = Silence.of(p);
+        if (!level.worthMarking()) {
+            return;
+        }
+        row(getString(R.string.oepl_info_quiet_for), Ago.span(this, Silence.quietFor(p)),
+                Silence.colour(level));
+    }
+
+    /**
      * What the link is doing, in words. A display is out of reach almost all of the time and
      * that is the healthy state, so this says "not connected" without any alarm about it - the
      * lines under it are the ones that say whether anything is wrong.
@@ -344,6 +361,7 @@ public class DisplayInfoActivity extends BaseActivity {
         }
         header(R.string.oepl_info_section_radio);
         row(getString(R.string.oepl_info_state), stateInWords());
+        quietRow(p);
         final long seen = p.getLong(OEPLPrefs.LAST_SEEN_MILLIS, 0L);
         row(getString(R.string.oepl_info_last_seen), seen > 0 ? ago(seen) : dash());
         // Kept apart from the line above, which counts being talked to as being seen. This one
@@ -399,6 +417,7 @@ public class DisplayInfoActivity extends BaseActivity {
         row(getString(R.string.oepl_info_ap_url), base.isEmpty() ? dash() : base);
         row(getString(R.string.oepl_info_ap_mac), ApTransport.macOf(device.getAddress()));
         row(getString(R.string.oepl_info_state), getString(R.string.ap_transport));
+        quietRow(p);
     }
 
     private void schedule(final SharedPreferences p) {
@@ -694,10 +713,22 @@ public class DisplayInfoActivity extends BaseActivity {
     }
 
     private void row(final String label, final String value) {
+        row(label, value, 0);
+    }
+
+    /**
+     * The same line with its value in one of the marks. Used for the one figure on this screen
+     * that is a verdict rather than a reading: how long the display has been quiet.
+     */
+    private void row(final String label, final String value, final int colourRes) {
         final View view = LayoutInflater.from(this)
                 .inflate(R.layout.item_oepl_info_row, (ViewGroup) sections, false);
         ((TextView) view.findViewById(R.id.oepl_info_row_label)).setText(label);
-        ((TextView) view.findViewById(R.id.oepl_info_row_value)).setText(value);
+        final TextView text = view.findViewById(R.id.oepl_info_row_value);
+        text.setText(value);
+        if (colourRes != 0) {
+            text.setTextColor(androidx.core.content.ContextCompat.getColor(this, colourRes));
+        }
         sections.addView(view);
     }
 

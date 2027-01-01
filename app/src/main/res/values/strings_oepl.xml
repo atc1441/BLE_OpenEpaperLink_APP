@@ -180,6 +180,7 @@
     <string name="oepl_info_queued">Queued: the display is contacted as soon as it answers</string>
     <string name="oepl_info_queued_behind_firmware">Queued behind the firmware: the display gets that first, the card follows</string>
     <string name="oepl_info_quiet">Quiet hours</string>
+    <string name="oepl_info_quiet_for">Quiet for</string>
     <string name="oepl_info_reached">%1$d %% reached</string>
     <string name="oepl_info_refreshing">%1$s: refreshing the content, the display follows as soon as it answers</string>
     <string name="oepl_info_refreshing_after_firmware">%1$s: the firmware goes out first, the new card follows right after it</string>

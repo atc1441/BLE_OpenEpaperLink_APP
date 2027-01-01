@@ -201,6 +201,9 @@ public final class Displays {
         final OeplDisplay display = new OeplDisplay(address, name);
         DISPLAYS.add(display);
         save(context);
+        // When its clock starts. Until the first advertisement arrives this is the only moment
+        // there is to answer "quiet since when" with, and the marks in the list need one.
+        de.atc1441.oepllink.oepl.OEPLStatusStore.recordAdded(address);
         LOG.info("added {}", display);
         return display;
     }

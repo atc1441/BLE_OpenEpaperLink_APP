@@ -51,6 +51,18 @@ and the phone can reach the access point.
   says so and the one tap that puts it right is on it. Nothing is shown when
   nothing is missing, and it is never a gate: the design is on the panel either
   way.
+- **A display that has gone quiet is marked for it**, amber first and then red.
+  A panel on a wall fails silently: the battery runs out, somebody takes it
+  down, Android stops letting the app wake up for it, and the card carries on
+  showing last Tuesday in perfect weather. The list now says so - the dot, the
+  card's own edge and the line under the name, which stops reporting when it was
+  last heard and says how long it has not been. The thresholds are that
+  display's own rhythm rather than a fixed number of hours: three rounds of its
+  interval for amber, eight for red, with the quiet window added on top, so a
+  panel set to once a day is not in trouble for being a day old and one set to
+  every quarter of an hour is in trouble long before that. The mark clears
+  itself the moment anything is heard again, and the background screen counts up
+  whatever is still quiet.
 - **Around forty card layouts**, every one previewed live with that display's own
   data: weather now, forecast, rain, clock, date, appointments, a week view, a
   month sheet, a news feed, a QR code, countdowns, dashboards, a poster, a

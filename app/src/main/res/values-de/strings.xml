@@ -40,6 +40,11 @@
     <string name="list_updated">Aktualisiert %1$s</string>
     <string name="list_heard">Gehört %1$s</string>
     <string name="list_never_heard">Noch nicht gehört</string>
+    <string name="list_quiet">Seit %1$s nicht gehört</string>
+    <string name="list_lost">Verstummt - seit %1$s nichts</string>
+    <string name="span_minutes">%1$d min</string>
+    <string name="span_hours">%1$d h</string>
+    <string name="span_days">%1$d d</string>
     <string name="list_sending">Sendet…</string>
     <string name="list_connecting">Verbindet…</string>
 
@@ -81,6 +86,13 @@
     <string name="health_ok">In Ordnung</string>
     <string name="health_missing">Braucht Aufmerksamkeit</string>
     <string name="health_fix">Erledigen</string>
+    <string name="health_quiet">Verstummte Displays</string>
+    <string name="health_quiet_about">Von ihnen kam viel länger nichts, als ihr eigener Zeitplan erklärt - leere Zelle, abgehängtes Panel oder ein Telefon, das nie in Reichweite war.</string>
+    <string name="health_quiet_open">Liste zeigen</string>
+    <plurals name="health_quiet_count">
+        <item quantity="one">1 Display</item>
+        <item quantity="other">%1$d Displays</item>
+    </plurals>
     <string name="health_bluetooth">Bluetooth-Berechtigungen</string>
     <string name="health_bluetooth_about">Nötig, um die Displays zu hören und sie zu erreichen.</string>
     <string name="health_battery">Akku-Optimierung</string>

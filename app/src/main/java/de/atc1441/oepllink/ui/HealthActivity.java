@@ -19,6 +19,7 @@ import de.atc1441.oepllink.core.CrashLog;
 import de.atc1441.oepllink.core.Diagnostics;
 import de.atc1441.oepllink.core.Permissions;
 import de.atc1441.oepllink.service.NotificationBridge;
+import de.atc1441.oepllink.oepl.Silence;
 import de.atc1441.oepllink.service.OeplService;
 
 /**
@@ -69,6 +70,8 @@ public class HealthActivity extends BaseActivity {
                         () -> startActivity(new Intent(this, CrashActivity.class)));
             }
         }
+
+        quietDisplays();
 
         row(R.string.health_bluetooth, R.string.health_bluetooth_about, R.drawable.ic_signal,
                 Permissions.hasBluetooth(this),
@@ -134,6 +137,40 @@ public class HealthActivity extends BaseActivity {
         }
     }
 
+    /**
+     * The displays that have gone quiet, counted up into one line.
+     * <p>
+     * This screen exists because a display that stops being updated usually has nothing wrong
+     * with it, so the panels themselves belong on it: every switch below can be in order and a
+     * panel still be hanging there with a flat cell. The line only appears when there is one,
+     * and it leads to the list, where the cards say which.
+     */
+    private void quietDisplays() {
+        int quiet = 0;
+        int lost = 0;
+        for (final de.atc1441.oepllink.core.OeplDisplay display
+                : de.atc1441.oepllink.core.Displays.all()) {
+            final Silence.Level level = Silence.of(de.atc1441.oepllink.core.App
+                    .getDeviceSpecificSharedPrefs(display.getAddress()));
+            if (level == Silence.Level.LOST) {
+                lost++;
+            } else if (level == Silence.Level.QUIET) {
+                quiet++;
+            }
+        }
+        if (quiet + lost == 0) {
+            return;
+        }
+        row(R.string.health_quiet, R.string.health_quiet_about, R.drawable.ic_display,
+                lost > 0 ? State.MISSING : State.OPTIONAL,
+                getResources().getQuantityString(R.plurals.health_quiet_count,
+                        quiet + lost, quiet + lost),
+                lost > 0 ? ContextCompat.getColor(this, R.color.mark_failing)
+                        : ContextCompat.getColor(this, R.color.mark_watch),
+                R.string.health_quiet_open,
+                () -> startActivity(new Intent(this, MainActivity.class)));
+    }
+
     /** Whether any display is set to show appointments, which is the only reason to ask. */
     private boolean calendarWanted() {
         for (final de.atc1441.oepllink.core.OeplDisplay display
@@ -183,22 +220,36 @@ public class HealthActivity extends BaseActivity {
      */
     private void row(final int title, final int about, final int icon, final State state,
                      final int statusText, final int buttonText, final Runnable action) {
+        row(title, about, icon, state, getString(statusText), 0, buttonText, action);
+    }
+
+    /**
+     * The same line with its own words and its own colour, for the one entry whose status is a
+     * count rather than a yes or a no.
+     */
+    private void row(final int title, final int about, final int icon, final State state,
+                     final CharSequence statusText, final int tintOverride, final int buttonText,
+                     final Runnable action) {
         final View view = LayoutInflater.from(this)
                 .inflate(R.layout.item_health_row, items, false);
         ((TextView) view.findViewById(R.id.health_name)).setText(title);
         ((TextView) view.findViewById(R.id.health_about)).setText(about);
         final int tint;
-        switch (state) {
-            case OK:
-                tint = ContextCompat.getColor(this, R.color.state_ok);
-                break;
-            case MISSING:
-                tint = ContextCompat.getColor(this, R.color.state_warn);
-                break;
-            default:
-                tint = com.google.android.material.color.MaterialColors.getColor(view,
-                        android.R.attr.textColorSecondary);
-                break;
+        if (tintOverride != 0) {
+            tint = tintOverride;
+        } else {
+            switch (state) {
+                case OK:
+                    tint = ContextCompat.getColor(this, R.color.state_ok);
+                    break;
+                case MISSING:
+                    tint = ContextCompat.getColor(this, R.color.state_warn);
+                    break;
+                default:
+                    tint = com.google.android.material.color.MaterialColors.getColor(view,
+                            android.R.attr.textColorSecondary);
+                    break;
+            }
         }
         final TextView status = view.findViewById(R.id.health_status);
         status.setText(statusText);

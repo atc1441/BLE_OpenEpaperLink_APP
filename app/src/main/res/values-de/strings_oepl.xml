@@ -180,6 +180,7 @@
     <string name="oepl_info_queued">Eingereiht: das Display wird kontaktiert, sobald es antwortet</string>
     <string name="oepl_info_queued_behind_firmware">Hinter der Firmware eingereiht: das Display bekommt erst die Firmware, die Karte folgt</string>
     <string name="oepl_info_quiet">Ruhephase</string>
+    <string name="oepl_info_quiet_for">Still seit</string>
     <string name="oepl_info_reached">%1$d %% erreicht</string>
     <string name="oepl_info_refreshing">%1$s: Inhalte werden aktualisiert, das Display folgt, sobald es antwortet</string>
     <string name="oepl_info_refreshing_after_firmware">%1$s: erst geht die Firmware raus, die neue Karte folgt direkt danach</string>

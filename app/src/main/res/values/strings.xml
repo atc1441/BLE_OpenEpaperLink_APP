@@ -46,6 +46,14 @@
     <string name="list_updated">Updated %1$s</string>
     <string name="list_heard">Heard %1$s</string>
     <string name="list_never_heard">Not heard yet</string>
+    <!-- The amber and the red mark: a display that has gone quiet for far longer than its own
+         rhythm explains. The span is a plain one, not an "ago" - it is how long the silence
+         has lasted, which is the figure being complained about. -->
+    <string name="list_quiet">Not heard for %1$s</string>
+    <string name="list_lost">Gone quiet - nothing for %1$s</string>
+    <string name="span_minutes">%1$d min</string>
+    <string name="span_hours">%1$d h</string>
+    <string name="span_days">%1$d d</string>
     <string name="list_sending">Sending…</string>
     <string name="list_connecting">Connecting…</string>
 
@@ -90,6 +98,13 @@
     <string name="health_ok">In order</string>
     <string name="health_missing">Needs attention</string>
     <string name="health_fix">Settle this</string>
+    <string name="health_quiet">Displays that have gone quiet</string>
+    <string name="health_quiet_about">Nothing has been heard from them in far longer than their own schedule explains - a flat cell, a panel taken down, or a phone that was never in reach.</string>
+    <string name="health_quiet_open">Show the list</string>
+    <plurals name="health_quiet_count">
+        <item quantity="one">1 display</item>
+        <item quantity="other">%1$d displays</item>
+    </plurals>
     <string name="health_bluetooth">Bluetooth permissions</string>
     <string name="health_bluetooth_about">Needed to hear the displays and to connect to them.</string>
     <string name="health_battery">Battery optimisation</string>

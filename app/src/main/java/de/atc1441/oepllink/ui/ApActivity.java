@@ -29,6 +29,7 @@ import de.atc1441.oepllink.core.OeplDisplay;
 import de.atc1441.oepllink.net.ApClient;
 import de.atc1441.oepllink.net.ApTransport;
 import de.atc1441.oepllink.oepl.OEPLPrefs;
+import de.atc1441.oepllink.oepl.OEPLStatusStore;
 import de.atc1441.oepllink.oepl.OEPLTagTypes;
 import de.atc1441.oepllink.service.UpdateScheduler;
 
@@ -103,6 +104,16 @@ public class ApActivity extends BaseActivity {
                         info.version, found.size()));
                 tags.clear();
                 tags.addAll(found);
+                // The access point does the listening for these displays, and it writes down
+                // when it last heard each of them. For a display we serve over the network
+                // that figure is the only sign of life there is, so it is kept: without it a
+                // panel reached this way could go flat without the list ever saying so.
+                for (final ApClient.Tag tag : found) {
+                    final String address = ApTransport.addressOf(tag.mac);
+                    if (tag.lastSeen > 0 && Displays.byAddress(address) != null) {
+                        OEPLStatusStore.recordHeardAt(address, tag.lastSeen * 1000L);
+                    }
+                }
                 adapter.notifyDataSetChanged();
                 if (found.isEmpty()) {
                     state.append("\n" + getString(R.string.ap_no_tags));

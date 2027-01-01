@@ -42,6 +42,7 @@ import de.atc1441.oepllink.net.AppUpdates;
 import de.atc1441.oepllink.oepl.OEPLPrefs;
 import de.atc1441.oepllink.oepl.OEPLStatusStore;
 import de.atc1441.oepllink.oepl.OEPLTagTypes;
+import de.atc1441.oepllink.oepl.Silence;
 import de.atc1441.oepllink.service.OeplService;
 import de.atc1441.oepllink.service.UpdateCheck;
 import de.atc1441.oepllink.service.UpdateScheduler;
@@ -558,8 +559,18 @@ public class MainActivity extends BaseActivity {
                         ? getString(R.string.list_updated, Ago.of(MainActivity.this, updated))
                         : getString(R.string.list_never_updated));
             }
-            detail.setText(detailLine(prefs, display));
-            health(prefs, display, busy || connecting);
+            // How long it has been since anything was heard of this display, which is the one
+            // thing a list of panels cannot show by itself: a card that went stale last week
+            // looks exactly like one that was drawn ten minutes ago.
+            final Silence.Level quiet = busy || connecting
+                    ? Silence.Level.FINE : Silence.of(prefs);
+            detail.setText(detailLine(prefs, display, quiet));
+            detail.setTextColor(quiet.worthMarking()
+                    ? androidx.core.content.ContextCompat.getColor(MainActivity.this,
+                            Silence.colour(quiet))
+                    : com.google.android.material.color.MaterialColors.getColor(detail,
+                            android.R.attr.textColorSecondary));
+            health(prefs, display, busy || connecting, quiet);
 
             final Bitmap bitmap = OEPLStatusStore.readPreview(MainActivity.this,
                     display.getAddress());
@@ -581,10 +592,17 @@ public class MainActivity extends BaseActivity {
             // screen is for while several are being ticked; left there it would be three live
             // buttons on a card whose whole surface means "tick me".
             actions.setVisibility(picking ? View.GONE : View.VISIBLE);
+            // The card's own edge carries the mark as well. The dot in front of the name is
+            // nine density pixels of colour; on a screen held at arm's length and scrolled
+            // past, the outline is what actually gets noticed, and a display that has not been
+            // heard from in days has earned being noticed.
             ((com.google.android.material.card.MaterialCardView) itemView).setStrokeColor(
-                    com.google.android.material.color.MaterialColors.getColor(itemView, ticked
-                            ? androidx.appcompat.R.attr.colorPrimary
-                            : com.google.android.material.R.attr.colorOutlineVariant));
+                    ticked || !quiet.worthMarking()
+                            ? com.google.android.material.color.MaterialColors.getColor(itemView,
+                                    ticked ? androidx.appcompat.R.attr.colorPrimary
+                                            : com.google.android.material.R.attr.colorOutlineVariant)
+                            : androidx.core.content.ContextCompat.getColor(MainActivity.this,
+                                    Silence.colour(quiet)));
 
             itemView.setOnClickListener(v -> {
                 if (picked != null) {
@@ -672,15 +690,15 @@ public class MainActivity extends BaseActivity {
          * that only updates once a day is not in trouble for being a day old.
          */
         private void health(final SharedPreferences prefs, final OeplDisplay display,
-                            final boolean working) {
+                            final boolean working, final Silence.Level quiet) {
             final int failures = prefs.getInt(OEPLStatusStore.CONSECUTIVE_FAILURES, 0);
             final long updated = prefs.getLong(OEPLPrefs.LAST_UPDATE_MILLIS, 0L);
             final int mark;
             if (working) {
                 mark = R.color.mark_working;
-            } else if (failures >= 3) {
+            } else if (failures >= 3 || quiet == Silence.Level.LOST) {
                 mark = R.color.mark_failing;
-            } else if (failures > 0 || updated == 0L) {
+            } else if (failures > 0 || updated == 0L || quiet == Silence.Level.QUIET) {
                 mark = R.color.mark_watch;
             } else {
                 mark = R.color.mark_fine;
@@ -730,23 +748,36 @@ public class MainActivity extends BaseActivity {
         }
 
         /** When it last spoke up, and what its cell was at then. */
-        private String detailLine(final SharedPreferences prefs, final OeplDisplay display) {
+        private String detailLine(final SharedPreferences prefs, final OeplDisplay display,
+                                  final Silence.Level quiet) {
             final StringBuilder line = new StringBuilder();
-            if (ApTransport.isAccessPoint(display.getAddress())) {
+            if (quiet.worthMarking()) {
+                // The complaint, not the fact. "Heard 3 d ago" is something a person has to
+                // work out the meaning of; "not heard for 3 d" already says it. This comes
+                // before the line about the access point below, because which way a display is
+                // reached matters rather less once it has stopped being reached at all.
+                line.append(getString(quiet == Silence.Level.LOST
+                                ? R.string.list_lost : R.string.list_quiet,
+                        Ago.span(MainActivity.this, Silence.quietFor(prefs))));
+            } else if (ApTransport.isAccessPoint(display.getAddress())) {
                 // "not heard yet" would be true of this display for ever: the phone has no
                 // radio link to it and never will. What it is worth saying instead is how it
                 // is reached at all.
                 return getString(R.string.ap_transport);
+            } else {
+                final long heard = prefs.getLong(OEPLStatusStore.LAST_ADVERT_MILLIS, 0L);
+                line.append(heard > 0
+                        ? getString(R.string.list_heard, Ago.of(MainActivity.this, heard))
+                        : getString(R.string.list_never_heard));
             }
-            final long heard = prefs.getLong(OEPLStatusStore.LAST_ADVERT_MILLIS, 0L);
-            line.append(heard > 0
-                    ? getString(R.string.list_heard, Ago.of(MainActivity.this, heard))
-                    : getString(R.string.list_never_heard));
             // The cell used to be written out here as well, in volts and per cent. The bar
             // under this line now says it, and saying it twice pushed the line onto a second
             // row on every card. The volts are still a tap away, on the display's own page.
+            // Not while it is quiet: the reading is from whenever it was last heard, and a
+            // signal strength printed beside "nothing for three days" reads as if something
+            // were still coming in.
             final int rssi = prefs.getInt(OEPLStatusStore.LAST_RSSI, 0);
-            if (rssi != 0) {
+            if (rssi != 0 && !quiet.worthMarking()) {
                 line.append(" · ").append(rssi).append(" dBm");
             }
             return line.toString();

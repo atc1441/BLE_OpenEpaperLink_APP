@@ -102,6 +102,15 @@ public final class OEPLStatusStore {
     public static final String CAPABILITIES = "oepl_stat_capabilities";
     public static final String SETTINGS_VERSION = "oepl_stat_settings_version";
     public static final String LAST_CONNECT_MILLIS = "oepl_stat_connect_millis";
+    /**
+     * When this display was added to the app, which is where its clock starts.
+     * <p>
+     * Read by {@link Silence}: a display that has never been heard at all has no moment to
+     * count from, and without one it would either be marked as lost the second it is added or
+     * never be marked at all. The moment it was taken on is the honest answer to "quiet since
+     * when" until the first advertisement arrives.
+     */
+    public static final String ADDED_MILLIS = "oepl_stat_added_millis";
 
     private OEPLStatusStore() {
     }
@@ -175,9 +184,32 @@ public final class OEPLStatusStore {
 
     /** An advertisement was heard, whatever it turned out to say. */
     public static void recordHeard(final String address) {
-        prefs(address).edit()
-                .putLong(LAST_ADVERT_MILLIS, System.currentTimeMillis())
-                .apply();
+        recordHeardAt(address, System.currentTimeMillis());
+    }
+
+    /**
+     * The same, for a display somebody else did the listening for: an access point reports when
+     * it last heard each of its tags, and that moment is worth exactly as much as one of our
+     * own scans. Only ever moves the mark forward, so a stale figure from a list that was
+     * fetched a while ago cannot undo a fresher one.
+     */
+    public static void recordHeardAt(final String address, final long millis) {
+        if (millis <= 0) {
+            return;
+        }
+        final SharedPreferences p = prefs(address);
+        if (p.getLong(LAST_ADVERT_MILLIS, 0L) >= millis) {
+            return;
+        }
+        p.edit().putLong(LAST_ADVERT_MILLIS, millis).apply();
+    }
+
+    /** The display has just been taken on; see {@link #ADDED_MILLIS}. */
+    public static void recordAdded(final String address) {
+        final SharedPreferences p = prefs(address);
+        if (p.getLong(ADDED_MILLIS, 0L) <= 0) {
+            p.edit().putLong(ADDED_MILLIS, System.currentTimeMillis()).apply();
+        }
     }
 
     public static void recordAdvertisementCounter(final String address, final int counter) {
