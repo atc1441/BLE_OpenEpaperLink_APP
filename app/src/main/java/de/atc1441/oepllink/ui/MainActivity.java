@@ -56,6 +56,15 @@ import de.atc1441.oepllink.service.UpdateScheduler;
  */
 public class MainActivity extends BaseActivity {
 
+    /**
+     * Set on the intent behind the "there is a newer build" notification, so that tapping it
+     * lands on the offer to fetch the file rather than on a release page in a browser.
+     * <p>
+     * Somebody who taps that notification has already decided to deal with it; sending them to
+     * GitHub makes them find the right file themselves and then repeat the decision in the app.
+     */
+    public static final String EXTRA_SHOW_UPDATE = "de.atc1441.oepllink.SHOW_UPDATE";
+
     private RecyclerView list;
     private View empty;
     private SwipeRefreshLayout refresh;
@@ -122,6 +131,9 @@ public class MainActivity extends BaseActivity {
      * the app after a week and would otherwise wait for the next slot.
      */
     private void lookForANewerBuild() {
+        if (updateWasTapped()) {
+            return;
+        }
         // What is already known is said at once, without asking anybody: the answer may have
         // come in hours ago, while the app was shut.
         final AppUpdates.Release known = AppUpdates.pending(this);
@@ -139,6 +151,32 @@ public class MainActivity extends BaseActivity {
             }
             runOnUiThread(() -> tellAboutIt(release));
         }, "update-check").start();
+    }
+
+    /**
+     * Deals with an opening that came from the update notification: the offer goes up straight
+     * away, whatever the app had decided to keep quiet about. A tap on that notification is the
+     * plainest way there is of asking to be shown it.
+     *
+     * @return whether it was such an opening and has been dealt with here
+     */
+    private boolean updateWasTapped() {
+        final Intent intent = getIntent();
+        if (intent == null || !intent.getBooleanExtra(EXTRA_SHOW_UPDATE, false)) {
+            return false;
+        }
+        // Once: coming back to this screen later must not put the dialog up again.
+        intent.removeExtra(EXTRA_SHOW_UPDATE);
+        Notify.removeNotification(UpdateCheck.NOTIFICATION_ID, this);
+        AppUpdates.askAgain();
+        final AppUpdates.Release release = AppUpdates.pending(this);
+        if (release == null) {
+            // Installed in the meantime, or the answer has been forgotten; either way there is
+            // nothing left to offer, and the ordinary check can have its turn.
+            return false;
+        }
+        tellAboutIt(release);
+        return true;
     }
 
     private void tellAboutIt(final AppUpdates.Release release) {
@@ -421,6 +459,15 @@ public class MainActivity extends BaseActivity {
                     // nothing is swiped away here; removing a display asks first
                 }
             });
+
+    @Override
+    protected void onNewIntent(final Intent intent) {
+        super.onNewIntent(intent);
+        // The screen is already open - which is the usual case for a notification tap - so the
+        // new intent has to replace the one the activity was started with, or nothing below
+        // would ever see it.
+        setIntent(intent);
+    }
 
     @Override
     protected void onResume() {

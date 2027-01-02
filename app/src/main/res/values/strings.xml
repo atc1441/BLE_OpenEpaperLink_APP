@@ -355,7 +355,8 @@
     <string name="pref_app_check_now_never">Version %1$s is installed. Not looked yet.</string>
     <string name="pref_app_check_now_running">Asking the release page…</string>
     <string name="update_available_title">A newer version is out</string>
-    <string name="update_available_body">Version %1$s has been published; this one is %2$s. The release page has the file and says what changed.</string>
+    <string name="update_available_body">Version %1$s has been published; this one is %2$s. What changed is on the release page.</string>
+    <string name="update_available_notice">Version %1$s has been published; this one is %2$s. Tap to fetch and install it.</string>
     <string name="update_open">Open the release page</string>
     <string name="update_later">Not now</string>
     <string name="update_none">This is the newest version.</string>

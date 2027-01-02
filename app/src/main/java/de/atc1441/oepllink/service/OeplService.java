@@ -47,6 +47,16 @@ public class OeplService extends Service {
     public static final String ACTION_STOP = "de.atc1441.oepllink.service.STOP";
     public static final String ACTION_UPDATE_ALL = "de.atc1441.oepllink.service.UPDATE_ALL";
 
+    /**
+     * Request codes for this notification's two taps. They are named rather than written as
+     * bare numbers because every pending intent of this app shares one space: two that point at
+     * the same screen with the same request code are one object, and the one built later
+     * overwrites the other's extras. {@link UpdateCheck#TAP_REQUEST} has to stay out of the way
+     * of the first of these for exactly that reason.
+     */
+    static final int OPEN_REQUEST = 0;
+    static final int UPDATE_ALL_REQUEST = 1;
+
     private static volatile boolean running;
     private static volatile boolean inForeground;
 
@@ -180,11 +190,11 @@ public class OeplService extends Service {
         final String displays = getResources().getQuantityString(
                 R.plurals.service_displays, count, count);
 
-        final PendingIntent open = PendingIntent.getActivity(this, 0,
+        final PendingIntent open = PendingIntent.getActivity(this, OPEN_REQUEST,
                 new Intent(this, MainActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        final PendingIntent updateAll = PendingIntent.getService(this, 1,
+        final PendingIntent updateAll = PendingIntent.getService(this, UPDATE_ALL_REQUEST,
                 new Intent(this, OeplService.class).setAction(ACTION_UPDATE_ALL),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 

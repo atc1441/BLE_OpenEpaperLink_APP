@@ -180,6 +180,13 @@ and the phone can reach the access point.
   Several designs in one answer are offered as a list to pick from or saved all
   at once.
 - **Firmware updates over the air**, one display or several.
+- **The app updates itself.** Installed from a file it has nobody to tell it
+  that it has aged, so it asks the release page every few hours and once when it
+  is opened. A newer build is worth one notification, and a tap on that
+  notification lands on the offer to fetch the file and hand it to Android's
+  installer - not on a release page in a browser, where picking the right file
+  out of the assets would be your job again. What changed is still one button
+  away for whoever wants to read it first.
 - **The whole setup in one file.** Every display, every per display setting and
   every design written out where you choose, and read back on another phone or
   after a reinstall. The app does this itself rather than leaving it to Android's

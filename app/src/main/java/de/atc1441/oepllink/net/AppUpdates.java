@@ -28,8 +28,9 @@ import de.atc1441.oepllink.core.log.LoggerFactory;
  * An app installed from a file has nobody to tell it that it has aged: there is no store behind
  * it and no update ever arrives on its own. So it asks, rarely - a few times a day and once when
  * it is opened if the last answer is old - and when there is something newer it says so, once,
- * and leaves the decision alone. Nothing is downloaded and nothing is installed here; the button
- * opens the release page in a browser.
+ * and leaves the decision alone. Nothing is downloaded and nothing is installed in here; that is
+ * {@link de.atc1441.oepllink.service.UpdateDownload}'s part, and it starts with a tap on the
+ * offer rather than with this.
  * <p>
  * No credential is involved and none could be: a token shipped inside an app is a token given
  * away. That means the release page has to be readable without one. While it is not - a private

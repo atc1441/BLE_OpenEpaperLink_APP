@@ -340,7 +340,8 @@
     <string name="pref_app_check_now_never">Fassung %1$s ist installiert. Noch nicht nachgesehen.</string>
     <string name="pref_app_check_now_running">Frage die Release-Seite…</string>
     <string name="update_available_title">Es gibt eine neuere Fassung</string>
-    <string name="update_available_body">Fassung %1$s ist erschienen, diese hier ist %2$s. Auf der Release-Seite liegt die Datei, und dort steht auch, was sich geändert hat.</string>
+    <string name="update_available_body">Fassung %1$s ist erschienen, diese hier ist %2$s. Was sich geändert hat, steht auf der Release-Seite.</string>
+    <string name="update_available_notice">Fassung %1$s ist erschienen, diese hier ist %2$s. Zum Holen und Installieren antippen.</string>
     <string name="update_open">Release-Seite öffnen</string>
     <string name="update_later">Jetzt nicht</string>
     <string name="update_none">Das ist die neueste Fassung.</string>
